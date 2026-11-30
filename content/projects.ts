@@ -5,38 +5,315 @@ export type Project = {
   title: string;
   summary: string;
   tags: string[];
-  draft?: boolean;
   glance?: string[];
   facts?: [label: string, value: string][];
+  links?: [label: string, href: string][];
   sections: { heading: string; body: Block[] }[];
 };
-
-const outline = ['Problem', 'Constraints', 'Architecture', 'My part', 'Trade-offs', 'Results', 'Lessons']
-  .map(heading => ({ heading, body: [] as Block[] }));
 
 export const projects: Project[] = [
   {
     slug: 'meeting-transcription',
-    title: 'Meeting transcription and speaker attribution',
-    summary: 'Turning recorded meetings into transcripts that say who said what.',
-    tags: ['speech', 'applied AI'],
-    draft: true,
-    sections: outline,
+    title: 'Making meeting transcription more reliable',
+    summary: 'Investigating how to make Indonesian meeting transcription more accurate, especially when several people are talking and the recording quality is unpredictable.',
+    tags: ['Speech AI', 'ASR', 'Diarisation', 'Evaluation'],
+    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work'], ['Stack', 'Python, TypeScript, Whisper, Faster-Whisper, WhisperX, OpenRouter, Docker']],
+    glance: [
+      'Compared three speech recognition models on real meeting recordings.',
+      'Experimented with voice activity detection, speaker diarisation, and word-level alignment.',
+      'Investigated transcription errors and how they affect a downstream sales compliance assessment.',
+    ],
+    sections: [
+      {
+        heading: 'Problem',
+        body: [
+          'Getting a transcript from a meeting recording sounds straightforward until you start dealing with actual conversations.',
+          'People interrupt each other, switch between Indonesian and English, speak away from their microphones, and sometimes share the same audio input. Background noise makes things even more complicated.',
+          'The transcript was also being used by another AI system to assess whether certain sales procedures had been followed. A missing sentence or a wrongly attributed speaker could change the final assessment.',
+        ],
+      },
+      {
+        heading: 'Constraints',
+        body: [
+          'The system had to handle Indonesian conversations with occasional English terminology. Audio quality varied between meetings, and the recordings we had were imperfect.',
+          'We also had to think about processing cost, latency, and how much complexity we were adding to the pipeline.',
+        ],
+      },
+      {
+        heading: 'Architecture',
+        body: [
+          'The processing flow collects meeting audio, finds the parts with speech, transcribes them, and ties the resulting text to speakers and timestamps.',
+          'I explored approaches involving voice activity detection to find speech, automatic speech recognition for the transcript, speaker diarisation to find speaker changes, forced alignment for more precise word timestamps, and the downstream step that runs the sales compliance assessment.',
+          { code: `audio capture
+  → speech segmentation
+  → transcription
+  → speaker attribution and alignment
+  → downstream assessment`, caption: 'A conceptual processing flow. These pieces were tried in separate experiments; this is not one finished production architecture.' },
+        ],
+      },
+      {
+        heading: 'My part',
+        body: [
+          'I investigated transcription quality, compared models, worked on speech segmentation and alignment experiments, and debugged cases where speakers or timestamps came out wrong.',
+          'I also reproduced problems from actual meeting recordings to understand where the pipeline was failing.',
+        ],
+      },
+      {
+        heading: 'Trade-offs',
+        body: [
+          'A more accurate model can cost more to run. Smaller audio segments make processing easier, but they can also remove context the model needs to recognise a sentence correctly.',
+          'Diarisation adds another layer of uncertainty, particularly when several speakers come through the same microphone.',
+          'A lot of the work was figuring out which component was responsible for a particular error before deciding what to change.',
+        ],
+      },
+      {
+        heading: 'Results',
+        body: [
+          'We compared Whisper large-v3-turbo, Deepgram Nova-3 and ElevenLabs Scribe v2 against a transcript of an Indonesian meeting reviewed by someone who was in it.',
+          { table: [['Model', 'Word accuracy'], ['Whisper large-v3-turbo', '≈ 54%'], ['Deepgram Nova-3', '≈ 70%'], ['ElevenLabs Scribe v2', '≈ 99%']], caption: 'One participant-reviewed meeting transcript.' },
+          'Then we ran the same comparison on a separate, more difficult recording. The results came out much closer together.',
+          { table: [['Model', 'Word accuracy'], ['Whisper large-v3-turbo', '≈ 66–68%'], ['Deepgram Nova-3', '≈ 69–72%'], ['ElevenLabs Scribe v2', '≈ 81–85%']], caption: 'A harder recording.' },
+          'These were individual comparisons on a couple of recordings, not a general verdict on how well any of these models handles Indonesian speech.',
+        ],
+      },
+      {
+        heading: 'Lessons',
+        body: [
+          'I first thought improving transcription would mostly come down to finding a better model. After working with real recordings, I started paying more attention to the quality of the input, the segmentation, and how the transcript would eventually be used.',
+          'A transcript can look perfectly readable and still contain errors that matter to the system downstream.',
+          'I’d like to explore more rigorous ways to evaluate these systems.',
+        ],
+      },
+    ],
   },
   {
     slug: 'sales-agent',
     title: 'A sales agent with retrieval',
-    summary: 'An applied-AI sales agent that answers from retrieved material.',
-    tags: ['retrieval', 'agents'],
-    draft: true,
-    sections: outline,
+    summary: 'Building an AI sales assistant that can retrieve product information, calculate financing options, and keep context throughout customer conversations.',
+    tags: ['Agents', 'RAG', 'Tool calling', 'Backend'],
+    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work in financial services'], ['Stack', 'TypeScript, Bun, PostgreSQL, Redis, OpenRouter, Groq, hybrid RAG']],
+    glance: [
+      'Five specialised tools wired into an AI sales agent.',
+      'Persistent customer context and automated follow-up workflows.',
+      'Deterministic rules for lead scoring, and human approval for selected actions.',
+    ],
+    sections: [
+      {
+        heading: 'Problem',
+        body: [
+          'A sales assistant needs to understand more than the customer’s latest message.',
+          'It needs product information, pricing, financing calculations, and previous conversations. Some of its actions also have consequences for the business, particularly when customer information or applications are involved.',
+          'The challenge was working out which decisions the model should make and which ones needed explicit application logic.',
+        ],
+      },
+      {
+        heading: 'Constraints',
+        body: [
+          'Product information could change over time. Financial calculations had to be consistent, and customer context had to survive across conversations.',
+          'Certain actions needed human review. Model providers could also go down or hit rate limits.',
+        ],
+      },
+      {
+        heading: 'Architecture',
+        body: [
+          'The system combines an LLM-based agent with retrieval, specialised tools, persistent customer memory, and backend workflows.',
+          'Product knowledge comes from hybrid retrieval. The agent calls tools when it needs information or a calculation.',
+          'Lead scoring and some workflow transitions are explicit application rules. Follow-up jobs run separately from the conversational agent.',
+          { code: `                 knowledge retrieval
+                          │
+   specialised tools ── agent ── customer memory
+                          │
+     business rules · human review · background jobs`, caption: 'A conceptual view of what the agent is connected to. Not the internal design.' },
+        ],
+      },
+      {
+        heading: 'My part',
+        body: [
+          'I worked on the agent’s tools, retrieval, customer memory, lead scoring, automated follow-ups, fallback between model providers, and backend integration.',
+          'I also wrote evaluation cases to see how the agent behaved in different conversation scenarios.',
+        ],
+      },
+      {
+        heading: 'Trade-offs',
+        body: [
+          'Giving an agent more tools increases what it can do, but it also gives it more chances to pick the wrong tool or do something unexpected.',
+          'Retrieval quality depends on how the source information is represented. Adding more documents can make the relevant one harder to find.',
+          'For financial calculations and workflow decisions, explicit application logic made the behaviour easier to reason about.',
+        ],
+      },
+      {
+        heading: 'Results',
+        body: [
+          'What got built: five specialised agent tools, four deterministic lead-scoring signals, persistent customer memory, automated follow-up workflows, human review for selected customer application actions, and fallback handling between model providers.',
+          'Those are capabilities, not outcomes. I don’t have conversion or revenue figures to share.',
+        ],
+      },
+      {
+        heading: 'Lessons',
+        body: [
+          'This project made me more interested in the boundary between probabilistic model behaviour and deterministic software.',
+          'I spent quite a lot of time on ordinary engineering problems: data consistency, retries, permissions, and what happens when an external service fails halfway through an operation.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'porden',
+    title: 'Porden',
+    summary: 'Exploring how independent AI agents can hand tasks over to each other while keeping constraints, authorisation, and accountability intact.',
+    tags: ['Agentic AI', 'Authorisation', 'Safety', 'Open source'],
+    facts: [['Year', '2026'], ['Event', 'Cognizant Open Agentic Web Challenge'], ['Role', 'AI development'], ['Stack', 'TypeScript, Bun, Hono, PostgreSQL, Drizzle, Next.js']],
+    links: [['Repository', 'https://github.com/Clauseware/porden'], ['Hackathon', 'https://cognizant-agenticweb.devpost.com/']],
+    glance: [
+      'Structured task handoffs between independent agents.',
+      'Explicit acceptance criteria, versioned terms, and approval requirements.',
+      'Signed receipts, and ways to handle execution outcomes nobody is sure about.',
+    ],
+    sections: [
+      {
+        heading: 'Problem',
+        body: [
+          'Imagine an AI agent working for a merchant that needs another agent to arrange a delivery.',
+          'The merchant authorises a delivery costing $500. During the handoff, the receiving agent finds out that fulfilling the request would cost $550.',
+          'What happens next? Can it go ahead? Who needs to approve the new terms? How do both organisations know what was originally agreed?',
+          'I got interested in this while exploring how agents might work together across websites and organisations.',
+        ],
+      },
+      {
+        heading: 'Constraints',
+        body: [
+          'The agents may belong to different organisations, follow different policies, and have different permissions.',
+          'The receiving agent needs enough context to understand the task, including its constraints and acceptance criteria. Changes to the agreed terms have to be handled explicitly.',
+          'There also has to be a way to understand what happened when an operation fails or its outcome becomes uncertain.',
+        ],
+      },
+      {
+        heading: 'Architecture',
+        body: [
+          'Porden explores these problems with structured handoff packets, explicit lifecycle states, approval records, and signed receipts.',
+          'It provides APIs and an SDK that independent systems can use to exchange task information.',
+          'The receiving side can inspect the request, restate its understanding, accept or refuse the task, and ask for changes where needed.',
+          { code: `await client.createHandoff({
+  requestId: crypto.randomUUID(),
+  receiverOrganizationId,
+  terms: {
+    goal: 'Purchase replacement supplies',
+    constraints: ['Stay within authorized budget'],
+    acceptanceCriteria: ['Provide a purchase receipt'],
+  },
+});`, caption: 'Creating a handoff with Porden’s SDK, from the example in the repository. Sending the same requestId again repeats the identical request instead of making a new one.' },
+        ],
+      },
+      {
+        heading: 'My part',
+        body: [
+          'I was responsible for the AI development side of Porden: the agent workflows, the structured interactions, and how agents read task constraints and respond to changes in a handoff.',
+          'I also helped set the technical direction, particularly around authorisation boundaries, execution safety, and making agent behaviour easier to inspect.',
+        ],
+      },
+      {
+        heading: 'Trade-offs',
+        body: [
+          'We wanted it to be useful across different industries, which made it tempting to design something very broad. For the hackathon, we focused on a small set of handoff scenarios that show the underlying problem.',
+          'Another challenge was deciding how much responsibility belongs to the agent and how much should be enforced by the protocol and the application.',
+        ],
+      },
+      {
+        heading: 'Results',
+        body: [
+          'The project has structured task proposals, versioned terms and acceptance criteria, approval and refusal, signed execution receipts, and handling for cancellation and uncertain outcomes.',
+          'It doesn’t solve agent authorisation, and nobody is using it in industry. It’s a working exploration of the problem.',
+        ],
+      },
+      {
+        heading: 'Lessons',
+        body: [
+          'This project made me curious about how much of agent reliability can be improved through better system design.',
+          'An agent may understand an instruction perfectly well and still need something outside it that defines what it is allowed to do.',
+          'There’s a lot more I’d like to explore here, especially how to evaluate the way agents behave when instructions change or conflict.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'lentera',
+    title: 'Lentera',
+    summary: 'An AI-powered media and information literacy toolkit that helps Indonesian teachers make classroom materials from real misinformation cases.',
+    tags: ['Education', 'AI safety', 'Grounding', 'Misinformation'],
+    facts: [['Year', '2026'], ['Event', 'UNESCO Youth Hackathon'], ['Role', 'Software Engineer'], ['Stack', 'React, TypeScript, Supabase, OpenRouter, Tavily, Cloudflare Pages']],
+    links: [['Live app', 'https://jenjang.pages.dev/']],
+    glance: [
+      'Generates lesson plans from existing Indonesian fact-checking sources.',
+      'A public claim checker that is allowed to say it isn’t sure.',
+      'Teachers can revise what it generates, and students get interactive quizzes.',
+    ],
+    sections: [
+      {
+        heading: 'Problem',
+        body: [
+          'Misinformation spreads quickly in Indonesia, particularly through social media and messaging apps.',
+          'Teachers who want to discuss it in class have to find relevant examples, verify them, and turn them into something students can follow.',
+          'We wanted to see how AI could make that easier without bringing more misinformation into the classroom.',
+        ],
+      },
+      {
+        heading: 'Constraints',
+        body: [
+          'The main audience was Indonesian teachers, including people on low-end Android phones and slow connections.',
+          'The materials had to fit the Indonesian curriculum, and the misinformation examples had to come from existing sources.',
+          'Teachers also needed to be able to check and revise the generated material before sharing it with students.',
+        ],
+      },
+      {
+        heading: 'Architecture',
+        body: [
+          'The main workflow is verify before teach: search for relevant misinformation cases, pull information from fact-checking sources, check the claim in a separate model step, generate the lesson grounded in the retrieved source, then let the teacher review and revise it.',
+          'The same grounding is reused when generating quizzes or revising lessons.',
+          'The public claim checker follows a similar retrieve-and-verify flow. When it can’t find enough trusted evidence, it says the result is uncertain.',
+          { code: `search cases
+  → retrieve fact-checks
+  → verify the claim (separate model step)
+  → generate the lesson from the source
+  → teacher reviews and revises`, caption: 'Verify before teach: the order the lesson workflow runs in.' },
+        ],
+      },
+      {
+        heading: 'My part',
+        body: [
+          'I helped build the application and its AI workflows: lesson generation, source grounding, claim verification, conversational revision, and the ways teachers review what comes out.',
+        ],
+      },
+      {
+        heading: 'Trade-offs',
+        body: [
+          'The app depends on the quality and availability of existing fact-checking sources.',
+          'Some claims have little coverage, and retrieval can return irrelevant results. The system has to handle those cases without presenting unsupported conclusions as facts.',
+          'We also wanted it to stay usable on slow connections, which shaped how lessons and quizzes are shared.',
+        ],
+      },
+      {
+        heading: 'Results',
+        body: [
+          'It has AI-generated lesson plans, source-grounded misinformation examples, conversational lesson revision, public claim checking, ways to dispute a source or report content, interactive quizzes with shareable links, engagement statistics for teachers, and Indonesian and English interfaces.',
+          'There is no measured detection accuracy or classroom impact to report yet.',
+        ],
+      },
+      {
+        heading: 'Lessons',
+        body: [
+          'Building Lentera made me think more about what happens when generated information is used for teaching.',
+          'Where a claim comes from matters. Teachers also need enough information to decide whether they agree with what the system produced.',
+          'I’d like to find ways to evaluate the grounding and verification steps more systematically.',
+        ],
+      },
+    ],
   },
   {
     slug: 'pixel-room',
     title: 'This room',
-    summary: 'A portfolio that is one 480×270 pixel room, filling the screen, with every sound synthesised.',
-    tags: ['personal', 'Next.js', 'pixel art', 'Web Audio'],
-    facts: [['Year', '2026'], ['Part', 'Planning, art direction'], ['Stack', 'Next.js, React, Web Audio'], ['Art', '480×270, 29 colours']],
+    summary: 'A pixel-art portfolio inspired by the computers and games I grew up with.',
+    tags: ['Creative coding', 'Pixel art', 'Web', 'Experiments'],
+    facts: [['Year', '2026'], ['Role', 'Creator: concept, art direction, and engineering with AI assistance'], ['Stack', 'Next.js, React, Web Audio'], ['Art', '480×270, 29 colours']],
     glance: [
       'The whole site is one 480×270 Aseprite file, shown only at whole-pixel scales.',
       'Click targets and animated regions are stored in the art file, so they cannot drift from the drawing.',
@@ -46,7 +323,8 @@ export const projects: Project[] = [
       {
         heading: 'Problem',
         body: [
-          'A portfolio is usually a grid of cards. I wanted one that felt like a place: a desk at night, a CRT still on, rain on the window.',
+          'I wanted somewhere to keep my projects and writing, and I wanted to enjoy building it.',
+          'I’ve always liked the feeling of exploring a game, clicking on random objects and finding things hidden inside them. A portfolio is usually a grid of cards. I wanted one that felt like a place: a desk at night, a CRT still on, rain on the window.',
           'A pixel room is easy to make charming and hard to make usable. Someone hiring needs to reach the work in one click, on a phone, with a keyboard, with the sound off. The room had to be an extra way in, never the only way.',
         ],
       },
@@ -54,6 +332,12 @@ export const projects: Project[] = [
         heading: 'Constraints',
         body: [
           'No dependency without a reason: the site runs on Next.js, React and nothing else. Every section has its own URL. Everything works with JavaScript off. The palette starts from seven colours. Sound can always be switched off.',
+        ],
+      },
+      {
+        heading: 'My part',
+        body: [
+          'I came up with the concept, planned the experience, directed the visual design, and built it with an AI coding assistant. The room is an ongoing personal project.',
         ],
       },
       {
@@ -91,9 +375,16 @@ export const projects: Project[] = [
         ],
       },
       {
+        heading: 'Lessons',
+        body: [
+          'I underestimated how many little details go into making a room feel alive. The sound, the way objects answer when you touch them, and how the transitions feel all add up.',
+          'I’ve enjoyed working on something where I can take my time over those details.',
+        ],
+      },
+      {
         heading: 'Credits',
         body: [
-          'Planned and art-directed by Rahman. Built in a pairing session with an AI coding agent. The print is fan art of Guts, from Kentaro Miura’s Berserk, and the visitor on five legs is fan art of Rocky, from Andy Weir’s Project Hail Mary.',
+          'Concept, planning and art direction by Rahman, built with an AI coding agent. The print is fan art of Guts, from Kentaro Miura’s Berserk, and the visitor on five legs is fan art of Rocky, from Andy Weir’s Project Hail Mary.',
         ],
       },
     ],

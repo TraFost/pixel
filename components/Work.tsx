@@ -27,7 +27,7 @@ export function WorkMenu() {
               <span>{p.summary}</span>
               <span className={s.tags}>{p.tags.map(tag => <i key={tag}>{tag}</i>)}</span>
             </span>
-            <span className={s.state}>{p.draft ? 'Outline' : `${minutes(p.sections.flatMap(sec => sec.body))} min read`}</span>
+            <span className={s.state}>{minutes(p.sections.flatMap(sec => sec.body))} min read</span>
           </Go>
         </li>
       ))}

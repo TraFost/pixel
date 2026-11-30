@@ -63,6 +63,20 @@ export function Prose({ blocks }: { blocks: Block[] }) {
   return blocks.map((block, i) => {
     if (typeof block === 'string') return <p key={i}>{block}</p>;
     if ('figure' in block) return <Figure key={i} name={block.figure} caption={block.caption} />;
+    if ('table' in block) {
+      const [head, ...rows] = block.table;
+      return (
+        <figure key={i} className="code table">
+          <div tabIndex={0}>
+            <table>
+              <thead><tr>{head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
+              <tbody>{rows.map(row => <tr key={row[0]}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+          <figcaption>{block.caption}</figcaption>
+        </figure>
+      );
+    }
     return (
       <figure key={i} className="code">
         <pre tabIndex={0}><code>{block.code}</code></pre>

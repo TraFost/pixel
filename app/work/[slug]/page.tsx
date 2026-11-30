@@ -20,7 +20,7 @@ export default async function ProjectPage({ params }: Props) {
   const project = getProject((await params).slug);
   if (!project) notFound();
   const chapters = project.sections.map(s => ({ ...s, id: s.heading.toLowerCase().replace(/[^a-z]+/g, '-') }));
-  const length = project.draft ? 'Outline' : `${minutes(project.sections.flatMap(s => s.body))} min read`;
+  const length = `${minutes(project.sections.flatMap(s => s.body))} min read`;
 
   return (
     <Screen
@@ -37,14 +37,14 @@ export default async function ProjectPage({ params }: Props) {
           <aside className="glance">
             <p className="label">Quick read</p>
             <ul>{project.glance.map(g => <li key={g}>{g}</li>)}</ul>
+            {project.links && <p className="links">{project.links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</p>}
           </aside>
         )}
-        {project.draft && <p className="draft">This case study is an outline. The chapters are here; the writing is not yet.</p>}
         <div className="prose">
           {chapters.map((c, i) => (
             <section key={c.id} id={c.id} className="chapter" tabIndex={-1}>
               <h2><span className="num" aria-hidden>{pad(i + 1)}</span>{c.heading}</h2>
-              {c.body.length ? <Prose blocks={c.body} /> : <p className="unwritten">Not written yet.</p>}
+              <Prose blocks={c.body} />
             </section>
           ))}
         </div>

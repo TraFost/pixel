@@ -273,6 +273,30 @@ body:has(main.home) {
   color: var(--muted);
   border-top: 3px solid var(--c-ink);
 }
+.table div {
+  overflow-x: auto;
+}
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 0.9rem/1.6 var(--font-mono), monospace;
+}
+.table th,
+.table td {
+  padding: 0.5rem 1.1rem;
+  text-align: left;
+}
+.table th {
+  font-weight: 600;
+  border-bottom: 3px solid var(--c-ink);
+}
+.table td + td,
+.table th + th {
+  text-align: right;
+}
+.table tr + tr td {
+  border-top: 1px solid var(--rule);
+}
 
 .glance {
   margin-bottom: 2rem;
@@ -328,12 +352,9 @@ body:has(main.home) {
   background: var(--c-ink);
   translate: 0 -0.2rem;
 }
-.unwritten {
-  color: var(--muted);
-}
-
-.draft {
-  margin-bottom: 2rem;
-  padding: 0.9rem 1.1rem;
-  border: 3px dashed var(--c-amber-deep);
+.glance .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0.9rem 0 0;
 }

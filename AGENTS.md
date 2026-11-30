@@ -126,7 +126,7 @@ Rahman chose these. Do not reopen them.
 |---|---|
 | `content/site.ts` | Name, contact details, the four sections, the tour lines |
 | `content/projects.ts`, `content/notes.ts` | Case studies and notes, as typed data |
-| `content/blocks.ts` | What a chapter or note body is made of: paragraphs, code, figures |
+| `content/blocks.ts` | What a chapter or note body is made of: paragraphs, code, tables, figures |
 | `app/` | Routes. `layout.tsx` loads fonts and mounts the transition overlay |
 | `components/room/PixelRoom.tsx` (+ `.module.css`) | The room, hotspots, radio, cat, Rocky, tour |
 | `components/room/room.json` | **Generated.** Sizes and boxes for hotspots, loops and crops |
@@ -163,7 +163,8 @@ Match these. If you are unsure how to do something, find where the repo already 
 
 **Content blocks**
 - A chapter or note body is a list of blocks (`content/blocks.ts`): a string is a paragraph,
-  `{ code, caption }` is a snippet, `{ figure, caption }` is an interactive figure.
+  `{ code, caption }` is a snippet, `{ table, caption }` is a table (first row is the header),
+  `{ figure, caption }` is an interactive figure.
 - A new figure is a new name in `FigureName` and a component in `Figure.tsx`. A figure must show
   something true about the site, work from the keyboard, and announce its result in text.
 
