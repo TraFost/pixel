@@ -1,7 +1,7 @@
 export const site = {
   name: 'Rahman',
   fullName: 'Rahman Nurudin',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://rmnnrdn.vercel.app',
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://itsrmn.vercel.app',
   description: 'Applied AI Engineer based in Indonesia, working on AI agents, retrieval systems, speech processing, and AI evaluation. Personal projects, technical notes, and experiments.',
   card: { title: 'Rahman\'s room', description: 'A little corner of the internet where I keep my projects, experiments, and things I\'ve learned along the way.' },
   role: 'Applied AI Engineer',
