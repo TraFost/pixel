@@ -2,9 +2,9 @@ export const site = {
   name: 'Rahman',
   fullName: 'Rahman Nurudin',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://rmnnrdn.vercel.app',
-  description: 'Step inside Rahman Nurudin’s room: software projects, applied AI experiments, technical rabbit holes, and a few things that talk back.',
-  card: { title: 'Rahman’s room · Come for the code. Stay for the rabbit holes.', description: 'Explore software projects, applied AI experiments, and notes from following a question a little too far. The room has company.' },
-  role: 'Software engineer · Applied AI',
+  description: 'Applied AI Engineer based in Indonesia, working on AI agents, retrieval systems, speech processing, and AI evaluation. Personal projects, technical notes, and experiments.',
+  card: { title: 'Rahman\'s room', description: 'A little corner of the internet where I keep my projects, experiments, and things I\'ve learned along the way.' },
+  role: 'Applied AI Engineer',
   headline: 'Rahman Nurudin is a software engineer based in Tangerang, Indonesia, currently working as a Data AI Engineer at Ifabula.', // Screen readers and search only.
   location: 'Tangerang, Indonesia',
   availability: 'I’m currently a Data AI Engineer at Ifabula. Get in touch to talk about software engineering, applied AI, or independent projects.',
