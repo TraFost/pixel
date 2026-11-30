@@ -54,7 +54,7 @@ export function NotesDesk() {
           {notes.filter(n => !tag || n.tag === tag).map(n => (
             <li key={n.slug}>
               <a href={`#${n.slug}`} onClick={() => play('floppy')}>
-                <i aria-hidden className={s.disk} data-tag={TAGS.indexOf(n.tag)} />
+                <i aria-hidden className={s.disk} data-tag={TAGS.indexOf(n.tag) % 3} />
                 <span>
                   <span className="label">{n.tag} · {day(n.date)} · {minutes(n.body)} min read</span>
                   <strong>{n.title}</strong>
