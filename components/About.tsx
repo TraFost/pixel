@@ -6,6 +6,56 @@ import { play } from '@/lib/sound';
 import s from './About.module.css';
 
 const YEARS = [...new Set(timeline.map(t => t.when))].map(when => ({ when, entries: timeline.filter(t => t.when === when) }));
+const CONTENTS = [
+  { id: 'about-me', title: 'About me' },
+  { id: 'beyond-engineering', title: 'Beyond engineering' },
+  { id: 'year-recap', title: 'Year recap' },
+  { id: 'technical-skills', title: 'Technical skills' },
+];
+
+export function AboutContents() {
+  const [at, setAt] = useState(0);
+  const [docked, setDocked] = useState(false);
+  const slot = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const sections = CONTENTS.map(section => document.getElementById(section.id)!);
+    const header = nav.current!.closest('.window')!.querySelector('.titlebar')!;
+    const sync = () => {
+      setDocked(slot.current!.getBoundingClientRect().top <= header.getBoundingClientRect().bottom);
+      let current = 0;
+      sections.forEach((section, i) => {
+        if (section.getBoundingClientRect().top <= innerHeight * 0.25) current = i;
+      });
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
+      setAt(current);
+    };
+    sync();
+    addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    return () => {
+      removeEventListener('scroll', sync);
+      removeEventListener('resize', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = nav.current!;
+    const link = el.children[at] as HTMLAnchorElement;
+    el.scrollTo({ left: link.offsetLeft - (el.clientWidth - link.offsetWidth) / 2 });
+  }, [at, docked]);
+
+  return (
+    <div ref={slot}>
+      <nav ref={nav} className={s.contents} data-docked={docked || undefined} aria-label="On this page">
+        {CONTENTS.map((section, i) => (
+          <a key={section.id} href={`#${section.id}`} aria-current={at === i ? 'location' : undefined} onClick={() => play('page')}>{section.title}</a>
+        ))}
+      </nav>
+    </div>
+  );
+}
 
 export function Timeline() {
   const [at, setAt] = useState(YEARS.length - 1);

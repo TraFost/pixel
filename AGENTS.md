@@ -109,7 +109,7 @@ Rahman chose these. Do not reopen them.
 - **Notes** has no per-note routes. `/notes` shows an index with category filters; `/notes#slug` shows
   that note alone, in the same window. "All notes" returns to the index, the browser's back button
   works, and Back or Esc still go to the room. Without JavaScript every note is listed under the index.
-- **About** is a full-screen notebook with chapter navigation: a professional introduction, a year recap with one tab per year, and grouped technical skills.
+- **About** is one scrollable, full-screen notebook: About me, Beyond engineering, Year recap, and Technical skills. The section index appears only in the blue title bar after scrolling past the introduction, in place of the file label. Back, the window dots, and progress stay accessible. The index tracks the current section and scrolls horizontally on narrow screens. All writing stays visible, with small reading headings and a separate skills exploration area. Year recap text fills the panel and its year tabs stretch between the arrow controls.
   ← → Home End and the ◀ ▶ buttons move between years; the wheel scrolls the row sideways.
   Entries sharing a year share a tab, and the chosen year scrolls to the middle.
 - **Contact** is a sheet of writing paper, with no picture on it. The links come first and are never hidden. The envelope

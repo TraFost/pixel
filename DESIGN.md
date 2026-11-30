@@ -60,7 +60,7 @@ Rahman chose these. Do not reopen them.
 - **Case studies** have a hero with facts, a chapter list that sticks (a rail on desktop, a strip under
   the title bar on narrow screens) and marks the chapter being read, then the chapters. Code and tables
   sit in bordered panels with a caption bar.
-- **About** is a full-screen notebook using the shared reading layout and chapter navigation: a concise professional introduction, a year recap, and grouped technical skills with a separate category for current exploration. The timeline is one line of year markers joined by a rule, scrolling sideways between ◀ ▶ buttons, with no visible scrollbar; a year with several entries shows them stacked on one page.
+- **About** is one scrollable, full-screen notebook with a compact single-row section index. The current section has a restrained underline. The index appears only inside the blue title bar after scrolling past the introduction, replacing the file label while leaving Back and the window dots accessible and progress below. It scrolls horizontally on phones and hides at the top; there is no second index below the About title. About me and Beyond engineering use small reading headings with all writing visible; no page or interest tabs. The year recap keeps its interactive year selector: year markers joined by a rule, scrolling sideways between ◀ ▶ buttons, with no visible scrollbar; a year with several entries shows them stacked on one page. Technical skills use compact rows, with current exploration separate from professional experience.
 - **Contact** is a sheet of writing paper, with no picture on it. The links come first and are never
   hidden. The envelope under them opens to a short letter.
 
