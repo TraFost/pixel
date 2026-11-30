@@ -3,7 +3,7 @@
 Guide for any agent working in this repo. Read it before changing files.
 
 `README.md` is the short project introduction. Contributor guidance belongs in this file.
-`.gitignore` excludes all other Markdown files. Do not add other Markdown files.
+Design guidance is also in `DESIGN.md`. `.gitignore` excludes all other Markdown files. Do not add other Markdown files.
 
 ## Hard rules
 
@@ -109,8 +109,9 @@ Rahman chose these. Do not reopen them.
 - **Notes** has no per-note routes. `/notes` shows an index with category filters; `/notes#slug` shows
   that note alone, in the same window. "All notes" returns to the index, the browser's back button
   works, and Back or Esc still go to the room. Without JavaScript every note is listed under the index.
-- **About** is a scrapbook: a timeline worked like tabs (← → move), and prints from the room taped to
-  the page. The cat's print meows.
+- **About** is a scrapbook: the story, a timeline with one tab per year, and grouped skills.
+  ← → Home End and the ◀ ▶ buttons move between years; the wheel scrolls the row sideways.
+  Entries sharing a year share a tab, and the chosen year scrolls to the middle.
 - **Contact** is a sheet of writing paper, with no picture on it. The links come first and are never hidden. The envelope
   under them opens to a short letter and a button that copies the address.
 - Chapters and notes can hold figures (interactive diagrams) and code, as well as paragraphs.
@@ -260,7 +261,7 @@ top-right pixel is the wall colour used above the art.
 - The print above the lamp is fan art of Guts, from Kentaro Miura's *Berserk*, and the visitor is fan art
   of Rocky, from Andy Weir's *Project Hail Mary* (a faceted sandstone boulder on five thick limbs, each
   an upper arm, an elbow knuckle and a forearm on a three-fingered hand; green mineral at the joints;
-  no face). Keep both credits on the About page and in the "This room" case study.
+  no face). Keep both credits in the "This room" case study.
 
 ### Changing the art safely
 
@@ -278,11 +279,7 @@ Once Rahman starts drawing in Aseprite, stop using the seed script.
 
 ## Content rules
 
-- Lines marked `DRAFT` in `content/site.ts` are guesses and still need Rahman's confirmation. Empty
-  contact fields stay empty until he fills them. The site URL there is a placeholder.
-- Two case studies are deliberate outlines. Do not write their bodies without real input from him.
-- The About timeline (`timeline` in `content/site.ts`) has one written entry. The others have a title
-  only and show as blank pages with `????` for the year. Fill them only with dates and stories he gives.
+- Change personal content and timeline entries only with Rahman’s input.
 - Text on the site about how it was built must stay true. When behaviour changes, update the "This room"
   case study and the notes in the same change.
 - Voice: specific and plain. No stock portfolio phrases.

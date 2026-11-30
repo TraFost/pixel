@@ -7,4 +7,5 @@ package-lock.json
 
 *.md
 !AGENTS.md
+!DESIGN.md
 !README.md

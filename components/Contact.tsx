@@ -27,7 +27,8 @@ export function Stationery() {
     <div className={s.sheet}>
       <header className={s.head}>
         <p className="label">From the desk of</p>
-        <p className={s.name}>{site.name}</p>
+        <p className={s.name}>{site.fullName}</p>
+        <p className="label">{site.location}</p>
       </header>
 
       {LINES.length > 0
@@ -74,6 +75,7 @@ export function Stationery() {
             ? (
               <>
                 <p>Write to <a href={`mailto:${site.email}`}>{site.email}</a>. It lands on this desk.</p>
+                <p>{site.availability}</p>
                 <button type="button" className="btn" onClick={copy}>{copied ? 'Copied' : 'Copy the address'}</button>
                 <span className="sr-only" aria-live="polite">{copied ? 'Address copied.' : ''}</span>
               </>

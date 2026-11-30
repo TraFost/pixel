@@ -12,10 +12,10 @@ const display = Pixelify_Sans({ subsets: ['latin'], variable: '--font-display' }
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} · ${site.role}`, template: `%s · ${site.name}` },
+  title: { default: `${site.fullName} · ${site.role}`, template: `%s · ${site.fullName}` },
   description: site.description,
-  openGraph: { siteName: site.name, type: 'website', images: [{ url: '/art/og.png', width: 1200, height: 630 }] },
-  twitter: { card: 'summary_large_image' },
+  openGraph: { title: site.card.title, description: site.card.description, siteName: site.card.title, type: 'website', images: [{ url: '/art/og.png', width: 1200, height: 630 }] },
+  twitter: { card: 'summary_large_image', title: site.card.title, description: site.card.description },
 };
 
 export const viewport: Viewport = { themeColor: '#242a38' };
