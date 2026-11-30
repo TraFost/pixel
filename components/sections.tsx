@@ -37,7 +37,7 @@ export function Screen({ section, file, eyebrow, title, lede, facts, sprite, sta
         <div className="pane">
           <div className="page-head">
             <div>
-              <p className="label">{eyebrow ?? sec?.object}</p>
+              {eyebrow && <p className="label">{eyebrow}</p>}
               <h1>{title}</h1>
               {lede && <p className="lede">{lede}</p>}
               {facts && (
