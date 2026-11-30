@@ -103,13 +103,13 @@ Rahman chose these. Do not reopen them.
   sections below the fold fade up as they arrive. Nothing already on screen is ever hidden.
 - **Work** is a game menu: a cursor steps in beside the hovered or focused row, and ↑ ↓ move between rows.
 - Pages that are read fill the whole screen, like a maximised window: every case study, and a note
-  once it is open. They mark their `Reader` as `full`. The lists, About and Contact stay windowed.
+  once it is open, and About. They mark their `Reader` as `full`. The lists and Contact stay windowed.
 - **Case studies** have a hero with facts, a chapter list that sticks (a rail on desktop, a strip
   under the title bar on narrow screens) and marks the chapter being read, then the chapters.
 - **Notes** has no per-note routes. `/notes` shows an index with category filters; `/notes#slug` shows
   that note alone, in the same window. "All notes" returns to the index, the browser's back button
   works, and Back or Esc still go to the room. Without JavaScript every note is listed under the index.
-- **About** is a scrapbook: the story, a timeline with one tab per year, and grouped skills.
+- **About** is a full-screen notebook with chapter navigation: a professional introduction, a year recap with one tab per year, and grouped technical skills.
   ← → Home End and the ◀ ▶ buttons move between years; the wheel scrolls the row sideways.
   Entries sharing a year share a tab, and the chosen year scrolls to the middle.
 - **Contact** is a sheet of writing paper, with no picture on it. The links come first and are never hidden. The envelope

@@ -55,12 +55,12 @@ Rahman chose these. Do not reopen them.
 - Reading pages fill a block bar under the title bar as they scroll, and sections below the fold fade up
   as they arrive. Nothing already on screen is ever hidden.
 - Pages that are read fill the whole screen, like a maximised window: every case study, and an open
-  note. The lists, About and Contact stay windowed.
+  note, and About. The lists and Contact stay windowed.
 - **Work** is a game menu: a cursor steps in beside the hovered or focused row.
 - **Case studies** have a hero with facts, a chapter list that sticks (a rail on desktop, a strip under
   the title bar on narrow screens) and marks the chapter being read, then the chapters. Code and tables
   sit in bordered panels with a caption bar.
-- **About** is a notebook: a concise professional introduction, a year recap, and grouped technical skills with a separate category for current exploration. The timeline is one line of year markers joined by a rule, scrolling sideways between ◀ ▶ buttons, with no visible scrollbar; a year with several entries shows them stacked on one page.
+- **About** is a full-screen notebook using the shared reading layout and chapter navigation: a concise professional introduction, a year recap, and grouped technical skills with a separate category for current exploration. The timeline is one line of year markers joined by a rule, scrolling sideways between ◀ ▶ buttons, with no visible scrollbar; a year with several entries shows them stacked on one page.
 - **Contact** is a sheet of writing paper, with no picture on it. The links come first and are never
   hidden. The envelope under them opens to a short letter.
 
