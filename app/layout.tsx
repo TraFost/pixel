@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.fullName} · ${site.role}`, template: `%s · ${site.fullName}` },
   description: site.description,
-  openGraph: { title: site.card.title, description: site.card.description, siteName: site.card.title, type: 'website', images: [{ url: '/art/og.png', width: 1200, height: 630 }] },
+  openGraph: { title: site.card.title, description: site.card.description, siteName: 'Rahman’s room', type: 'website', images: [{ url: '/art/og.png', width: 1200, height: 630, alt: 'Grace and Rocky from Project Hail Mary in pixel art, welcoming you to Rahman’s room.' }] },
   twitter: { card: 'summary_large_image', title: site.card.title, description: site.card.description },
 };
 

@@ -384,7 +384,7 @@ export const projects: Project[] = [
       {
         heading: 'Credits',
         body: [
-          'Concept, planning and art direction by Rahman, built with an AI coding agent. The print is fan art of Guts, from Kentaro Miura’s Berserk, and the visitor on five legs is fan art of Rocky, from Andy Weir’s Project Hail Mary.',
+          'Concept, planning and art direction by Rahman, built with an AI coding agent. The print is fan art of Guts, from Kentaro Miura’s Berserk, and the visitor on five legs is fan art of Rocky, from Andy Weir’s Project Hail Mary. The social preview features Grace and Rocky from the same book, with its own Aseprite source.',
         ],
       },
     ],

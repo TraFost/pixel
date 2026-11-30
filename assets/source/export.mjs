@@ -74,9 +74,9 @@ for (const [slice, box] of Object.entries(slices)) {
   actors[name] = { w: box.w, h: box.h, stops };
 }
 
+const grace = readAse(readFileSync('assets/source/grace.aseprite'));
 const og = Buffer.alloc(1200 * 630 * 4);
-for (let i = 0; i < 1200 * 630; i++) og.set([0x24, 0x2a, 0x38, 255], i * 4);
-blit(shots[0], W, { x: 0, y: 0, w: W, h: H }, og, 1200, 120, 45, 2);
+blit(flatten(grace, 0), grace.width, { x: 0, y: 0, w: grace.width, h: grace.height }, og, 1200, 0, 0, 5);
 out('og.png', 1200, 630, og);
 
 writeFileSync('components/room/room.json', JSON.stringify({

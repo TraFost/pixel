@@ -3,7 +3,7 @@ import { NotesDesk } from '@/components/Notes';
 import { Screen } from '@/components/sections';
 import { notes } from '@/content/notes';
 
-export const metadata: Metadata = { title: 'Notes', description: 'Technical writing and experiments.' };
+export const metadata: Metadata = { title: 'Notes', description: 'A stack of technical rabbit holes: experiments, discoveries, and notes from figuring things out.' };
 
 export default function Notes() {
   return (

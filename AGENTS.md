@@ -138,7 +138,8 @@ Rahman chose these. Do not reopen them.
 | `lib/sound.ts` | All sounds and the on/off state |
 | `styles/tokens.css`, `styles/global.css` | Colours and page styles |
 | `assets/source/room.aseprite` | **The art source** |
-| `assets/source/export.mjs` | `bun run art`: Aseprite file → PNGs and `room.json` |
+| `assets/source/grace.aseprite` | Social preview art: Grace and Rocky, separate from the room |
+| `assets/source/export.mjs` | `bun run art`: Aseprite sources → PNGs and `room.json` |
 | `assets/source/ase.mjs` | Small `.aseprite` reader/writer and PNG writer |
 | `assets/source/seed.mjs` | Script that generated the Aseprite file |
 | `public/art/*` | **Generated** by `bun run art` |

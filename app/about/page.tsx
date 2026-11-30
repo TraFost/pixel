@@ -5,7 +5,7 @@ import { Screen } from '@/components/sections';
 import { site, skills } from '@/content/site';
 import s from '@/components/About.module.css';
 
-export const metadata: Metadata = { title: 'About', description: `${site.fullName}: background, experience, and technical interests.` };
+export const metadata: Metadata = { title: 'About', description: `Meet ${site.fullName}, the engineer behind the room. A little background, a few detours, and the questions that keep him curious.` };
 
 export default function About() {
   return (
