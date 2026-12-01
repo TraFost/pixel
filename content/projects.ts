@@ -92,13 +92,13 @@ export const projects: Project[] = [
   },
   {
     slug: 'sales-agent',
-    title: 'A sales agent with retrieval',
+    title: 'An automotive sales agent with retrieval',
     summary: 'Building an AI sales assistant that can retrieve product information, calculate financing options, and keep context throughout customer conversations.',
     tags: ['Agents', 'RAG', 'Tool calling', 'Backend'],
     facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work in financial services'], ['Stack', 'TypeScript, Bun, PostgreSQL, Redis, OpenRouter, Groq, hybrid RAG']],
     glance: [
-      'Five specialised tools wired into an AI sales agent.',
-      'Persistent customer context and automated follow-up workflows.',
+      'Five tools for vehicle recommendations, promotions, financing, specifications, and budget-based searches.',
+      'Separate general and vehicle-specific customer preferences, used across conversations and in follow-ups.',
       'Deterministic rules for lead scoring, and human approval for selected actions.',
     ],
     sections: [
@@ -123,6 +123,8 @@ export const projects: Project[] = [
           'The system combines an LLM-based agent with retrieval, specialised tools, persistent customer memory, and backend workflows.',
           'Product knowledge comes from hybrid retrieval. The agent calls tools when it needs information or a calculation.',
           'Lead scoring and some workflow transitions are explicit application rules. Follow-up jobs run separately from the conversational agent.',
+          'Customer memory kept the customer’s name and phone number, general budget, and budgets and preferred financing periods for individual vehicles. This information also supported customer follow-ups.',
+          'I used the phone number to find the customer record and link it to a conversation. When the conversation concerned one vehicle, the memory tool could return that vehicle’s preferences together with the general customer details.',
           { code: `                 knowledge retrieval
                           │
    specialised tools ── agent ── customer memory
@@ -135,6 +137,10 @@ export const projects: Project[] = [
         body: [
           'I worked on the agent’s tools, retrieval, customer memory, lead scoring, automated follow-ups, fallback between model providers, and backend integration.',
           'I also wrote evaluation cases to see how the agent behaved in different conversation scenarios.',
+          'One problem I handled was separating a customer’s general preferences from the details of a particular vehicle. Someone might have a general monthly budget of Rp5 million but only want to spend Rp4 million per month on one vehicle. I stored those preferences separately so one did not replace the other.',
+          'I made the memory instructions distinguish a budget stated by the customer from a price or payment produced by a financing calculation. A calculated payment should not become a customer preference just because it appeared in the conversation.',
+          'The implementation allowed an existing vehicle preference to be updated or removed. Updating its budget did not require replacing its financing period. For follow-ups, I loaded the saved preferences and the latest application details so the message could refer to what the customer had discussed.',
+          'The five vehicle tools covered recommendations, promotions, financing, specifications, and budget-based searches. I also worked on financing calculations, retrieval testing, and follow-up automation.',
         ],
       },
       {
@@ -150,6 +156,9 @@ export const projects: Project[] = [
         body: [
           'What got built: five specialised agent tools, four deterministic lead-scoring signals, persistent customer memory, automated follow-up workflows, human review for selected customer application actions, and fallback handling between model providers.',
           'Those are capabilities, not outcomes. I don’t have conversion or revenue figures to share.',
+          'During retrieval testing, I investigated electric-vehicle information that existed in the source documents but was not being found. Short terms such as “EV” were dropped from keyword searches, and repeated background text mixed several vehicle records into large chunks. I changed the document processing to keep smaller records with their vehicle details. The saved notes still called for another check of the vehicle searches after reprocessing.',
+          'A later validation record reports 100 passing automated tests covering areas including financing, scoring, permissions, and submission review, with seven live tests excluded. The financing test checked that the calculation used the retrieved vehicle price and recognised a payment target that was not met. A separate live lead-extraction evaluation recorded 14 out of 14 cases and 18 out of 18 expected fields, with no unexpected extractions.',
+          'Those checks covered different parts of the application at different stages. They do not prove the earlier customer-memory implementation worked across conversations: the memory test document records what to check, but has no saved pass or fail result.',
         ],
       },
       {
@@ -157,6 +166,7 @@ export const projects: Project[] = [
         body: [
           'This project made me more interested in the boundary between probabilistic model behaviour and deterministic software.',
           'I spent quite a lot of time on ordinary engineering problems: data consistency, retries, permissions, and what happens when an external service fails halfway through an operation.',
+          'The memory work made the scope of a preference important: remembering a number is not enough if the agent loses which vehicle it belongs to.',
         ],
       },
     ],
