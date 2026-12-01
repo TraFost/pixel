@@ -55,7 +55,9 @@ export const projects: Project[] = [
         heading: 'My part',
         body: [
           'I investigated transcription quality, compared models, worked on speech segmentation and alignment experiments, and debugged cases where speakers or timestamps came out wrong.',
-          'I also reproduced problems from actual meeting recordings to understand where the pipeline was failing.',
+          'I replayed actual Google Meet recordings through different speech recognition models, completing 71 successful API requests during the comparison.',
+          'I also investigated speech being assigned to the wrong meeting participant, several speech segments being combined into long recordings, timing differences between audio and speaker detection, and missing recordings or transcription results.',
+          'I changed the batch processing to preserve the boundaries between separate speech clips and map transcript timestamps back to the original recording. I also worked on assigning transcripts to the participant associated with an audio channel, rather than relying only on a changing speaker indicator.',
         ],
       },
       {
@@ -69,11 +71,13 @@ export const projects: Project[] = [
       {
         heading: 'Results',
         body: [
-          'We compared Whisper large-v3-turbo, Deepgram Nova-3 and ElevenLabs Scribe v2 against a transcript of an Indonesian meeting reviewed by someone who was in it.',
-          { table: [['Model', 'Word accuracy'], ['Whisper large-v3-turbo', '≈ 54%'], ['Deepgram Nova-3', '≈ 70%'], ['ElevenLabs Scribe v2', '≈ 99%']], caption: 'One participant-reviewed meeting transcript.' },
-          'Then we ran the same comparison on a separate, more difficult recording. The results came out much closer together.',
-          { table: [['Model', 'Word accuracy'], ['Whisper large-v3-turbo', '≈ 66–68%'], ['Deepgram Nova-3', '≈ 69–72%'], ['ElevenLabs Scribe v2', '≈ 81–85%']], caption: 'A harder recording.' },
-          'These were individual comparisons on a couple of recordings, not a general verdict on how well any of these models handles Indonesian speech.',
+          'I compared Whisper large-v3-turbo, Deepgram Nova-3 and ElevenLabs Scribe v2 using actual Google Meet recordings. For the first comparison, I used a transcript reviewed by a meeting participant.',
+          'I counted words each model got wrong, missed, or added incorrectly. The original scorer used 458 words after cleaning the text and splitting it into words. Word accuracy here means 100% minus the word error rate: the number of errors divided by the number of reference words.',
+          { table: [['Model', 'Word error rate', 'Word accuracy'], ['Whisper large-v3-turbo', '46.5%', '53.5%'], ['Deepgram Nova-3', '29.7%', '70.3%'], ['ElevenLabs Scribe v2', '1.3%', '98.7%']], caption: 'Original strict scores and their corresponding word accuracy. The reference started from Scribe’s output and included the participant’s corrections, so it was not an independent reference.' },
+          'The second recording was harder to understand. A blind listening test hid the model names while passages with different outputs were reviewed. The scoring also included passages where the outputs already agreed.',
+          { table: [['Model', 'Strict word accuracy', 'Word variants accepted'], ['Whisper large-v3-turbo', '66.3%', '67.5%'], ['Deepgram Nova-3', '69.1%', '71.6%'], ['ElevenLabs Scribe v2', '80.7%', '85.2%']], caption: 'Converted from the original strict and lenient word error rates. The listening review scored 54 passages, including 10 containing only noise, against 243 reference words.' },
+          'The ranges come from two scoring rules. Strict scoring compares the cleaned words directly. The more forgiving version treats a fixed list of Indonesian forms, such as “nggak” and “gak” or “tau” and “tahu”, as equivalent. These are differences in scoring, not statistical confidence intervals.',
+          'Scribe performed best on the recordings we evaluated. The number of reviewed recordings was limited, and successful API requests are not the same as independently reviewed recordings. These results are not a general verdict on Indonesian speech recognition.',
         ],
       },
       {
