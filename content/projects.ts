@@ -172,6 +172,71 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'takar',
+    title: 'Takar',
+    summary: 'Helping procurement teams review purchasing documents, compare prices, and inspect potential pricing irregularities before committing to a purchase.',
+    tags: ['Procurement', 'Document processing', 'Applied AI', 'Hackathon'],
+    facts: [['Period', 'April–August 2026'], ['Recognition', 'PIDI DIGDAYA X 2026 Semifinalist · Bank Indonesia and OJK'], ['Context', 'Team project'], ['Stack', 'Next.js, TypeScript, Convex, OpenRouter, Tavily']],
+    links: [['Website', 'https://takar.vercel.app/'], ['Repository', 'https://github.com/TraFost/takar']],
+    glance: [
+      'Extracts purchasing items and compares proposed prices with available market information.',
+      'Lets users inspect sources, vendor price history, and findings before making a decision.',
+      'Includes a WhatsApp AI assistant. Our team reached the PIDI DIGDAYA X 2026 semifinals.',
+    ],
+    sections: [
+      {
+        heading: 'Problem',
+        body: [
+          'Procurement teams need to decide whether proposed prices are reasonable. The information they need can be spread across purchasing documents, market listings, and previous transactions.',
+          'We built Takar to bring that information together and flag items that needed a closer look. A price difference is a reason to review a purchase, not proof of wrongdoing.',
+        ],
+      },
+      {
+        heading: 'Constraints',
+        body: [
+          'Documents do not always describe items consistently. A useful price comparison needs to refer to the right product, including its model and specifications.',
+          'Market information is not always available. The system needed to say when it had insufficient data rather than present a missing price as evidence that a purchase was reasonable.',
+        ],
+      },
+      {
+        heading: 'Architecture',
+        body: [
+          'The workflow extracts items, quantities, and prices from a document, looks for market comparisons, and presents findings for review. External market information provides the benchmark; vendor price history gives the reviewer additional context from previous transactions.',
+          'Users can inspect the source document, comparison prices, and source links, then approve, reject, hold, or escalate a finding. Reports can be exported for further review.',
+          'The WhatsApp assistant provides another way to ask about procurement information and submit documents for analysis.',
+        ],
+      },
+      {
+        heading: 'My part',
+        body: [
+          'I worked on document extraction, including document numbers, dates, and vendor details, and on keeping price searches tied to the original product and its specifications.',
+          'I also worked on the findings and review screens, vendor price history, report exports, and the WhatsApp assistant. The review screens made source prices and missing-data explanations available for users to inspect.',
+        ],
+      },
+      {
+        heading: 'Trade-offs',
+        body: [
+          'A market listing can look relevant while describing a different model, condition, or specification. Finding a price is only useful when the comparison itself makes sense.',
+          'Previous transactions can provide context, but they are not an independent guarantee of a fair price. We kept external market comparisons and human review central to the workflow.',
+        ],
+      },
+      {
+        heading: 'Results',
+        body: [
+          'The project includes document processing, market price comparisons, findings and review screens, vendor price history, report exports, and a WhatsApp assistant. Our team reached the semifinals of PIDI DIGDAYA X 2026, organised by Bank Indonesia and OJK.',
+          'The repository includes two sample procurement budget PDFs, labelled as reasonable and anomalous, and automated extraction checks using example purchasing documents. Those checks use simulated model responses, including purchase-order details and product identity. They do not establish extraction accuracy on real documents.',
+          'I do not have a verified detection-accuracy result or measured procurement savings to report.',
+        ],
+      },
+      {
+        heading: 'Lessons',
+        body: [
+          'This work made it clear how much a price comparison depends on identifying the right item and showing where the evidence came from. Missing information also needs to be visible so the person reviewing the purchase can decide what to check next.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'porden',
     title: 'Porden',
     summary: 'Exploring how independent AI agents can hand tasks over to each other while keeping constraints, authorisation, and accountability intact.',
