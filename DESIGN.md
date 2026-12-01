@@ -75,6 +75,8 @@ exported to `public/art/og.png` at 5× by `bun run art`. It features pixel fan a
 and Rocky from Andy Weir’s *Project Hail Mary*. Edit this source separately from the room;
 the room seed does not generate it.
 
+The browser-tab icon uses the room’s waving Rocky pose, exported to `app/icon.png` by `bun run art`.
+
 **Layers**, back to front: shell, window, print, pinboard and clock, bed, person, floor things,
 bookshelf, radio, desk, lamp and mug, computer, floppies, notebook and photo, telephone, chair, cat.
 Then the hidden layers the page needs:

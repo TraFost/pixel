@@ -79,6 +79,11 @@ const og = Buffer.alloc(1200 * 630 * 4);
 blit(flatten(grace, 0), grace.width, { x: 0, y: 0, w: grace.width, h: grace.height }, og, 1200, 0, 0, 5);
 out('og.png', 1200, 630, og);
 
+const rocky = slices['actor/rocky'];
+const icon = Buffer.alloc(128 * 128 * 4);
+blit(layer('actor/rocky/wave'), W, rocky, icon, 128, 0, Math.floor((64 - rocky.h) / 2) * 2, 2);
+writeFileSync('app/icon.png', png(128, 128, icon));
+
 writeFileSync('components/room/room.json', JSON.stringify({
   w: W, h: H, frames: frames.length, ms: frames.reduce((sum, f) => sum + f.ms, 0),
   floor: { y: top, h: bottom - top }, wall: '#' + shots[0].subarray((W - 1) * 4, (W - 1) * 4 + 3).toString('hex'), hotspots, loops, actors, crops,

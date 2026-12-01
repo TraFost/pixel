@@ -143,7 +143,7 @@ Rahman chose these. Do not reopen them.
 | `assets/source/ase.mjs` | Small `.aseprite` reader/writer and PNG writer |
 | `assets/source/seed.mjs` | Script that generated the Aseprite file |
 | `public/art/*` | **Generated** by `bun run art` |
-| `app/icon.png` | Favicon. Written by the seed script only |
+| `app/icon.png` | Rocky favicon. Generated from the room’s waving Rocky layer by `bun run art` |
 | `licenses/` | Licence texts for the four fonts (all SIL OFL 1.1) |
 
 ## Conventions

@@ -4,7 +4,7 @@
 // Every pixel here is typed, not drawn. A pixel stores a material ramp and a level; a light map shifts
 // the level and a narrow ordered dither picks the palette colour. The result is split into layers and
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { blit, png, writeAse } from './ase.mjs';
+import { blit, writeAse } from './ase.mjs';
 
 const W = 480, H = 270;
 const F = 162; // y of the wall/floor line. Furniture against the wall: top-back edge = F - height.
@@ -740,14 +740,5 @@ slices['actor/rocky'] = ROCKY_BOX;
 for (const [name, feet] of Object.entries(STOPS)) slices[`stop/rocky/${name}`] = stop(feet);
 
 writeFileSync(OUT, writeAse({ width: W, height: H, palette: Object.values(rgb), layers, frames, tags: [{ name: 'loop', from: 0, to: FRAMES - 1 }], slices }));
-
-// Favicon: one floppy, drawn where no light reaches. Not part of the Aseprite file.
-reset();
-rect(440, 240, 24, 24, 'wall', 2);
-floppy(443, 243, 'blue', 5);
-const icon = Buffer.alloc(96 * 96 * 4);
-blit(render(), W, { x: 440, y: 240, w: 24, h: 24 }, icon, 96, 0, 0, 4);
-mkdirSync('app', { recursive: true });
-writeFileSync('app/icon.png', png(96, 96, icon));
 
 console.log(`seeded ${OUT}: ${layers.length} layers, ${FRAMES} frames, ${Object.keys(slices).length} slices`);
