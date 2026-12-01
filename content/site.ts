@@ -12,7 +12,7 @@ export const site = {
   email: 'rahwisdilfiqrak@gmail.com',
   github: 'https://github.com/TraFost',
   linkedin: 'https://linkedin.com/in/rahmannrdn',
-  cv: '', // '/cv.pdf' once the file is in public/
+  cv: '/cv.pdf',
 
   about: [
     'I’m Rahman Nurudin, a software engineer based in Tangerang, Indonesia, currently working as a Data AI Engineer at Ifabula.',
