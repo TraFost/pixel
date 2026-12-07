@@ -10,8 +10,10 @@ export const site = {
   availability: 'I’m currently a Data AI Engineer at Ifabula. Get in touch to talk about software engineering, applied AI, or independent projects.',
 
   email: 'rahwisdilfiqrak@gmail.com',
+  phone: '+62 89512907904',
   github: 'https://github.com/TraFost',
   linkedin: 'https://linkedin.com/in/rahmannrdn',
+  x: 'https://x.com/Nurudin1Rahman',
   cv: '/cv.pdf',
 
   about: [
