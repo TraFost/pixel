@@ -142,6 +142,50 @@ body:has(main.home) {
   clip-path: inset(50%);
 }
 
+@media (min-width: 56rem) and (min-height: 36rem) and (hover: hover) {
+  .screen:has([data-fit]):not(:has([data-full])) {
+    height: 100dvh;
+    padding-block: 1.5rem 2.5rem;
+  }
+  .screen:has([data-fit]):not(:has([data-full])) .window {
+    display: flex;
+    flex-direction: column;
+    max-width: 64rem;
+    max-height: 100%;
+  }
+  .screen:has([data-fit='fill']):not(:has([data-full])) .window {
+    height: 100%;
+  }
+  .screen:has([data-fit]):not(:has([data-full])) .pane {
+    --pad: 2rem;
+    overflow-y: auto;
+  }
+  .screen:has([data-fit]):not(:has([data-full])) :is(.pane, .pane :has([data-fit])) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .screen:has([data-fit]):not(:has([data-full])) [data-fit] {
+    flex: 1 0 auto;
+    min-height: 20rem;
+  }
+  .screen:has([data-fit]):not(:has([data-full])) .page-head {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+  }
+  .screen:has([data-fit]):not(:has([data-full])) .page-head > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.5rem;
+  }
+  .screen:has([data-fit]):not(:has([data-full])) .page-head h1 {
+    margin: 0;
+    font-size: 2.5rem;
+  }
+}
+
 .titlebar {
   position: sticky;
   top: 0;
