@@ -69,13 +69,25 @@ Rahman chose these. Do not reopen them.
   as they arrive. Nothing already on screen is ever hidden.
 - Pages that are read fill the whole screen, like a maximised window: every case study, and an open
   note, and About. The lists and Contact stay windowed.
-- **Work** is a game menu: a cursor steps in beside the hovered or focused row.
+- With a mouse, on a screen at least 56rem wide and 36rem tall, a windowed page is no taller than the
+  screen and up to 64rem wide, so the page itself never scrolls. The two lists fill the screen's
+  height; Contact's window is only as tall as its sheet (stretched, it left a lot of empty paper): Rahman did not want to scroll to see what a
+  page holds. Its heading and lede share one line. If the content still does not fit, the window's pane
+  scrolls. Smaller screens and touch screens keep a narrow window on a page that scrolls.
+- **Work** is a game menu: one-line rows on the left with a cursor beside the chosen one, and on the
+  right a panel with the chosen project's summary, tags and reading time. Hover or focus chooses a row;
+  the row and its panel are one link. On a phone each row carries its own summary, cut to two lines.
+- **Notes** lists its disks the same way under the category filters, with the same numbered rows and
+  cursor and no disk icons (Rahman wanted the two lists to match): titles on the left, the chosen
+  note's date, summary and opening words on the right.
 - **Case studies** have a hero with facts, a chapter list that sticks (a rail on desktop, a strip under
   the title bar on narrow screens) and marks the chapter being read, then the chapters. Code and tables
   sit in bordered panels with a caption bar.
 - **About** is one scrollable, full-screen notebook with a compact single-row section index. The current section has a restrained underline. The index appears only inside the blue title bar after scrolling past the introduction, replacing the file label while leaving Back and the window dots accessible and progress below. It scrolls horizontally on phones and hides at the top; there is no second index below the About title. About me and Beyond engineering use small reading headings with all writing visible; no page or interest tabs. The year recap keeps its interactive year selector: year markers joined by a rule, scrolling sideways between ◀ ▶ buttons, with no visible scrollbar; a year with several entries shows them stacked on one page. Technical skills use compact rows, with current exploration separate from professional experience.
 - **Contact** is a sheet of writing paper, with no picture on it. The links come first and are never
-  hidden. The envelope under them opens to a short letter.
+  hidden. The envelope opens to a short letter: it sits beside the links where the window fits the
+  screen, and under them elsewhere. Where the window fits the screen each link is one row, label then
+  value. The sheet ends with the local time in Tangerang.
 
 ## The art
 

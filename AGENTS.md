@@ -139,8 +139,13 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 - Each page is a `Screen` (`components/sections.tsx`). Back, and Esc, always go to the room. Never add
   links from one section to another. `/work` → `/work/[slug]` is the only page-to-page link.
 - Reading pages use `Reader`; full-screen ones (case studies, an open note, About) mark it `full`. About is one scrollable page with a single-row section index for About me, Beyond engineering, Year recap, and Technical skills. The index appears only inside the blue title bar after scrolling past the introduction; there is no index below the About title. It marks the current section, scrolls horizontally on narrow screens, and replaces the file label while preserving Back, the window dots, and progress underneath. Personal interests are visible without extra controls.
-- **Work**: ↑ ↓ move between rows.
-- **Notes** has no per-note routes. `/notes` shows an index with category filters; `/notes#slug` shows
+- Work, Notes and Contact mark their content `data-fit`: with a mouse, on a screen at least 56rem wide
+  and 36rem tall, their window fits the screen and the page does not scroll (`styles/global.css`).
+  `data-fit="fill"` (the two lists) also makes the window as tall as the screen.
+- **Work**: ↑ ↓ move between rows. Hovering or focusing a row shows that project in the panel beside the
+  list; on a phone or touch screen each row shows its own summary.
+- **Notes** has no per-note routes. `/notes` shows an index with category filters, laid out like Work
+  (rows, and a panel for the hovered or focused note); `/notes#slug` shows
   that note alone, in the same window. "All notes" returns to the index, the browser's back button
   works, and Back or Esc still go to the room. Without JavaScript every note is listed under the index.
 - **About**: the timeline has one tab per year (entries sharing a year share a tab). ← → Home End and the ◀ ▶ buttons move between years, the wheel scrolls the row sideways, and the chosen year scrolls to the middle. The skills list is `skills` in `content/site.ts`.
