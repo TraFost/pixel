@@ -1,17 +1,3 @@
-// `bun run art`: builds everything the site needs from assets/source/room.aseprite.
-// Draw in Aseprite, save, run this. It reads the .aseprite file directly, so the Aseprite CLI is not needed.
-//
-// What it expects in the file (all editable in Aseprite):
-//   - a hidden layer "hover": the outlines shown when an object is hovered or focused
-//   - a hidden layer "floor tile": bare floor, tiled by the page past the edges of the art
-//   - a right-hand pixel column with nothing but wall and floor in it (the page repeats it sideways)
-//   - slices "work", "notes", "about", "contact", "radio", "cat": the click targets
-//   - a hidden layer "alt/<name>": what the layer <name> looks like after it is clicked, exported over
-//     the slice <name> (the cat purring)
-//   - slices "loop/<name>": regions that animate (every frame of the file is one step of the loop)
-//   - slices "crop/<name>": regions a page shows on its own
-//   - hidden layers "actor/<name>/<pose>": a character that moves about the room, one strip per pose,
-//     cut from the slice "actor/<name>". Slices "stop/<name>/<place>" are the places it goes
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { blit, flatten, png, readAse } from './ase.mjs';
 

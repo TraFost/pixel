@@ -3,7 +3,7 @@ export type FigureName = 'pipeline' | 'scale' | 'contrast' | 'sounds';
 export type Block =
   | string
   | { code: string; caption: string }
-  | { table: string[][]; caption: string } // first row is the header
+  | { table: string[][]; caption: string }
   | { figure: FigureName; caption: string };
 
 export const minutes = (blocks: Block[]) =>

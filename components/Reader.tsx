@@ -33,7 +33,6 @@ export function Reader({ chapters = [], full, children }: { chapters?: { id: str
     el.querySelectorAll('section[id]').forEach(section => spy.observe(section));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => spy.disconnect();
 
-    // Only what starts below the fold is hidden, so nothing already on screen ever blinks.
     const reveal = new IntersectionObserver(entries => {
       for (const e of entries) {
         const target = e.target as HTMLElement;

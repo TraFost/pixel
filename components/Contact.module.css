@@ -101,7 +101,6 @@
 .envelope[aria-expanded='true'] .raised {
   transform: scaleY(1);
 }
-/* Shut, the letter is out of sight: its corners would otherwise show past the flap. */
 .sheetIn {
   visibility: hidden;
 }

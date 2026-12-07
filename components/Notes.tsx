@@ -14,8 +14,6 @@ const preview = (text: string) => (text.length > 170 ? `${text.slice(0, text.las
 
 export function NotesDesk() {
   const [tag, setTag] = useState<string>();
-  // The slug being read, null for the index. Undefined until the page is live: until then every note
-  // is laid out below the index, so it all still reads, and its links still work, without JavaScript.
   const [open, setOpen] = useState<string | null>();
 
   useEffect(() => {

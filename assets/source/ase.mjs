@@ -1,5 +1,3 @@
-// Minimal Aseprite file reader/writer and PNG writer. RGB colour mode, normal blending only.
-// Format reference: https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 const str = s => { const b = Buffer.from(s, 'utf8'), out = Buffer.alloc(2 + b.length); out.writeUInt16LE(b.length); b.copy(out, 2); return out; };
@@ -7,7 +5,7 @@ const chunk = (type, data) => { const out = Buffer.alloc(6 + data.length); out.w
 
 export function writeAse({ width, height, palette, layers, frames, tags = [], slices = {} }) {
   const first = [];
-  { const b = Buffer.alloc(16); b.writeUInt16LE(1); first.push(chunk(0x2007, b)); } // colour profile: sRGB
+  { const b = Buffer.alloc(16); b.writeUInt16LE(1); first.push(chunk(0x2007, b)); }
   {
     const b = Buffer.alloc(20 + palette.length * 6);
     b.writeUInt32LE(palette.length); b.writeUInt32LE(palette.length - 1, 8);
@@ -83,20 +81,18 @@ export function readAse(buf) {
           frame.cels.set(layer, { x: buf.readInt16LE(d + 2), y: buf.readInt16LE(d + 4), w: buf.readUInt16LE(d + 16), h: buf.readUInt16LE(d + 18), opacity: buf[d + 6], rgba: kind === 2 ? inflateSync(raw) : raw });
         } else throw new Error('Tilemap layers are not supported.');
       } else if (type === 0x2022 && buf.readUInt32LE(d)) {
-        const len = buf.readUInt16LE(d + 12), k = d + 14 + len; // first key only
+        const len = buf.readUInt16LE(d + 12), k = d + 14 + len;
         slices[buf.toString('utf8', d + 14, k)] = { x: buf.readInt32LE(k + 4), y: buf.readInt32LE(k + 8), w: buf.readUInt32LE(k + 12), h: buf.readUInt32LE(k + 16) };
       }
       q += size;
     }
     p = end;
   }
-  // A layer inside a hidden group is hidden too.
   const parents = [];
   for (const l of layers) { l.shown = l.visible && (l.level === 0 || parents[l.level - 1].shown); parents[l.level] = l; }
   return { width, height, layers, frames, slices };
 }
 
-// Flatten one frame to RGBA. `pick` chooses the layers; the default is what Aseprite shows.
 export function flatten(ase, f, pick = l => l.shown) {
   const { width: W, height: H } = ase, out = Buffer.alloc(W * H * 4);
   ase.layers.forEach((layer, i) => {
@@ -127,7 +123,6 @@ export function png(w, h, rgba) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part('IHDR', head), part('IDAT', deflateSync(raw, { level: 9 })), part('IEND', Buffer.alloc(0))]);
 }
 
-// Copy a box out of an sw-wide image into `dst` (dw wide) at (dx, dy), scaled by an integer.
 export function blit(src, sw, { x, y, w, h }, dst, dw, dx = 0, dy = 0, scale = 1) {
   for (let j = 0; j < h * scale; j++) for (let i = 0; i < w * scale; i++) {
     const s = ((y + Math.floor(j / scale)) * sw + x + Math.floor(i / scale)) * 4;

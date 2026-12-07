@@ -6,10 +6,10 @@
   --c-sage: #8c9b7c;
   --c-amber: #c58a52;
   --c-night: #242a38;
-  --c-n0: #14171f; /* deepest night: borders and hard shadows */
-  --c-cream: #f1d3a0; /* the selected-row colour on the room's CRT */
-  --c-blue-light: #9db1be; /* muted text on night, 6.47:1 */
-  --c-amber-deep: #8a5a2b; /* accent on paper, 5.07:1 (plain amber is 2.54:1) */
+  --c-n0: #14171f;
+  --c-cream: #f1d3a0;
+  --c-blue-light: #9db1be;
+  --c-amber-deep: #8a5a2b;
 
   --bg: var(--c-night);
   --fg: var(--c-paper);

@@ -5,7 +5,7 @@ export const site = {
   description: 'Applied AI Engineer based in Indonesia, working on AI agents, retrieval systems, speech processing, and AI evaluation. Personal projects, technical notes, and experiments.',
   card: { title: 'Rahman\'s room', description: 'A little corner of the internet where I keep my projects, experiments, and things I\'ve learned along the way.' },
   role: 'Applied AI Engineer',
-  headline: 'Rahman Nurudin is a software engineer based in Tangerang, Indonesia, currently working as a Data AI Engineer at Ifabula.', // Screen readers and search only.
+  headline: 'Rahman Nurudin is a software engineer based in Tangerang, Indonesia, currently working as a Data AI Engineer at Ifabula.',
   location: 'Tangerang, Indonesia',
   availability: 'I’m currently a Data AI Engineer at Ifabula. Get in touch to talk about software engineering, applied AI, or independent projects.',
 
@@ -35,7 +35,6 @@ export const site = {
     'One of my biggest personal ambitions is to live and work abroad, particularly in Europe. Having spent most of my life in Tangerang, I want to experience everyday life somewhere unfamiliar. I’d like to meet people from different backgrounds and develop a broader understanding of the world beyond the place where I grew up.',
   ],
 
-  // What Rocky says about Rahman: the About page and the timeline, retold in the third person.
   bio: {
     who: 'Rahman Nurudin is a software engineer based in Tangerang, Indonesia, currently working as a Data AI Engineer at Ifabula.',
     employer: 'Ifabula is the company he works for. Its head office is in Green Lake City, Tangerang, Indonesia.',
@@ -58,7 +57,6 @@ export const skills: [group: string, items: string[]][] = [
   ['Currently exploring', ['AI evaluation methods', 'AI safety', 'Small language models', 'Local speech synthesis']],
 ];
 
-// The About timeline, oldest first.
 export const timeline: { when: string; title: string; text: string }[] = [
   { when: '2006', title: 'First computers', text: 'Started using computers at around four, playing The Sims and The Sims 2 and learning to install software myself.' },
   { when: '2020', title: 'Vocational school and manufacturing', text: 'Graduated from vocational school and started working in manufacturing, where I spent almost two years.' },
@@ -91,8 +89,6 @@ export const sections = [
   { key: 'contact', href: '/contact', title: 'Contact', object: 'the telephone', file: 'TELEPHONE', loading: 'Dialling', sfx: 'dial' },
 ] as const;
 
-// What Rocky says about the room without being asked, once when the page loads. It only explains the room
-// and never talks about Rahman.
 export const guide = {
   hello: 'Human! Hello hello! Click thing, it opens. Or click me, we talk.',
   touch: 'Human! Hello hello! Tap thing, it opens. Or tap me, we talk.',

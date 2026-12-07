@@ -1,7 +1,6 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  // Cross-origin isolation lets Rocky's language model run on several threads. Without it, one thread.
   async headers() {
     return [
       {

@@ -171,7 +171,6 @@
   cursor: pointer;
   scroll-snap-align: center;
 }
-/* The line that joins the year markers, from the first marker to the last. */
 .track button::before {
   content: '';
   position: absolute;

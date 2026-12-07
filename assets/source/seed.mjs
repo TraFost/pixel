@@ -1,13 +1,10 @@
 // Seeds assets/source/room.aseprite. Run `bun run art:seed` ONLY to start over: it overwrites the
 // Aseprite file, including anything redrawn by hand. Day to day, edit room.aseprite and run `bun run art`.
-//
-// Every pixel here is typed, not drawn. A pixel stores a material ramp and a level; a light map shifts
-// the level and a narrow ordered dither picks the palette colour. The result is split into layers and
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { blit, writeAse } from './ase.mjs';
 
 const W = 480, H = 270;
-const F = 162; // y of the wall/floor line. Furniture against the wall: top-back edge = F - height.
+const F = 162;
 
 const C = {
   n0: '#14171F', n1: '#1B202B', night: '#242A38', n3: '#323A4B', n4: '#434C5E', shadow: '#525761',
@@ -30,16 +27,14 @@ const RAMP = {
 };
 
 const LIGHTS = [
-  { x: 180, y: 72, rx: 74, ry: 66, i: 2.6, warm: true }, // lamp on the wall
-  { x: 184, y: 106, rx: 62, ry: 34, i: 1.6, warm: true }, // lamp pool on the desk
-  { x: 270, y: 54, rx: 92, ry: 74, i: 1.1 }, // CRT halo
-  { x: 266, y: 132, rx: 96, ry: 78, i: 1.3 }, // CRT spill on keyboard, chair, floor
-  { x: 88, y: 128, rx: 112, ry: 92, i: 1.3 }, // window
+  { x: 180, y: 72, rx: 74, ry: 66, i: 2.6, warm: true },
+  { x: 184, y: 106, rx: 62, ry: 34, i: 1.6, warm: true },
+  { x: 270, y: 54, rx: 92, ry: 74, i: 1.1 },
+  { x: 266, y: 132, rx: 96, ry: 78, i: 1.3 },
+  { x: 88, y: 128, rx: 112, ry: 92, i: 1.3 },
 ];
 
 const TAGS = ['', 'work', 'notes', 'about', 'contact', 'radio', 'cat'];
-// Breathing room round each click target, in art pixels [top, right, bottom, left]. Kept tight so the
-// label sits right under the object; the page widens small targets to a tappable size by itself.
 const PAD = { work: [0, 0, 0, 0], notes: [1, 1, 1, 1], about: [1, 1, 1, 1], contact: [1, 1, 1, 1], radio: [1, 1, 1, 1], cat: [1, 1, 1, 1] };
 
 let mat, lvl, tag, cur = 0, lit = true;
@@ -85,7 +80,6 @@ function colourAt(i, boost = 0) {
     if (d < 1) { const v = L.i * (1 - d) ** 1.3; if (L.warm) warm += v; else cool += v; }
   }
   const ramp = m === 'wall' && warm - cool + (b - 0.5) * 0.3 > 0 ? RAMP.wallWarm : RAMP[m];
-  // Dither only the middle fifth of each step, so bands stay clean with a short dithered edge.
   const L = lvl[i] + warm + cool + boost, base = Math.floor(L), t = (L - base - 0.4) / 0.2;
   return ramp[Math.max(0, Math.min(ramp.length - 1, base + (t > b ? 1 : 0)))];
 }
@@ -111,7 +105,6 @@ const FACE = [
 ];
 const FACE_KEY = { h: ['wall', 0], H: ['wall', 2], s: ['wood', 5.6], d: ['wood', 4.6], n: ['wood', 4.6], m: ['wood', 3.6], e: [C.w0] };
 const turned = rows => [...rows[0]].map((_, c) => rows.map(r => r[c]).join(''));
-// Fixed colours, shaded by hand, so the room's light map cannot dither the face away.
 const CAT = [
   '....oo...........oo.....',
   '....obo.........obo.....',
@@ -148,7 +141,7 @@ const CAT_KEY = {
   e: [C.sL], p: [C.n0], n: [C.m2], k: [C.m2],
 };
 const CAT_AT = { x: 216, y: 165 };
-const CAT_BOX = { x: CAT_AT.x - 2, y: CAT_AT.y - 17, w: 28, h: 45 }; // the cat, plus headroom for the hearts
+const CAT_BOX = { x: CAT_AT.x - 2, y: CAT_AT.y - 17, w: 28, h: 45 };
 
 const ROCKY_AT = { x: 290, y: 242 };
 const ROCKY_BOX = { x: ROCKY_AT.x - 32, y: ROCKY_AT.y - 47, w: 64, h: 49 };
@@ -157,7 +150,7 @@ const STOPS = { rug: ROCKY_AT, cat: { x: 276, y: 236 }, bed: { x: 112, y: 185 },
 const STONE = { lit: C.tan, face: C.umber, dark: C.m2, seam: C.m1 };
 
 let shift = [0, 0];
-const at = (c, y, colour) => put(ROCKY_AT.x - 23 + c + shift[0], ROCKY_AT.y + y + shift[1], colour); // column 0..45, row 0 = the ground under his feet
+const at = (c, y, colour) => put(ROCKY_AT.x - 23 + c + shift[0], ROCKY_AT.y + y + shift[1], colour);
 const run = (c, y0, y1, colour) => { for (let y = y0; y <= y1; y++) at(c, y, colour); };
 const mark = (rows, c, y, colour) => rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') at(c + i, y + j, colour); }));
 
@@ -287,7 +280,7 @@ const POSES = {
 };
 
 function rocky(pose, f) {
-  cur = 2; // 2 tags his shadow, 1 the rest of him
+  cur = 2;
   shift = [0, 0];
   for (let c = 4; c <= 41; c++) { at(c, 0, C.n0); if (c > 6 && c < 39) at(c, 1, C.n0); }
   cur = 1;
@@ -329,12 +322,11 @@ function floppy(x, y, m, l) {
   rect(x + 4, y + 11, 9, 7, 'pale', 4); rect(x + 9, y + 12, 2, 5, m, l - 2);
 }
 
-// Fixed colours: the room's light map would dither a picture this small into mud.
 function guts(x, y) {
   const key = {
-    K: [C.n0], k: [C.n1], n: [C.night], a: [C.n3], A: [C.n4], c: [C.n0], // hair and collar, armour, cape
-    s: [C.w5], d: [C.w3], r: [C.w1], e: [C.n0], w: [C.paper], // skin, scar and shut eye, open eye, white forelock
-    m: [C.n4], M: [C.shadow], b: [C.w2], y: [C.amber], // iron arm, belt, buckle
+    K: [C.n0], k: [C.n1], n: [C.night], a: [C.n3], A: [C.n4], c: [C.n0],
+    s: [C.w5], d: [C.w3], r: [C.w1], e: [C.n0], w: [C.paper],
+    m: [C.n4], M: [C.shadow], b: [C.w2], y: [C.amber],
   };
   rect(x, y, 42, 32, C.m2);
 
@@ -399,8 +391,6 @@ const ZZZ = { x: 40, y: 119, w: 20, h: 26 };
 const NOTES = { x: 459, y: 22, w: 17, h: 24 };
 const CARET = { x: SCREEN.x + 43, y: SCREEN.y + 19, w: 2, h: 6 };
 
-// Planks wrap at the canvas edge and the floor is exactly nine rows tall, so the floor tiles in both
-// directions. The page uses that to carry the room on past the edges of the art.
 function floor() {
   rect(0, F, W, H - F, 'floor', 3);
   const pr = rnd(11);
@@ -478,7 +468,7 @@ function scene({ rain = 0, caret = 0, steam = 0, zzz = 0, cat = 0, purr = -1 } =
     shade(11, 169, 34, 1, -1);
     rect(11, 137, 34, 32, 'pale', 5); rect(10, 138, 36, 30, 'pale', 5); rect(11, 168, 34, 1, 'pale', 4);
     rect(48, 120, 98, 66, 'sage', 3);
-    rect(48, 120, 8, 66, 'pale', 5); rect(55, 120, 1, 66, 'pale', 3); // the sheet folded back over it
+    rect(48, 120, 8, 66, 'pale', 5); rect(55, 120, 1, 66, 'pale', 3);
     for (let x = 48; x < 146; x++) rect(x, 186, 1, 18 + Math.round(2 * Math.sin(x / 6)), 'sage', 2);
     rect(48, 186, 98, 1, 'sage', 4);
   });
@@ -491,8 +481,8 @@ function scene({ rain = 0, caret = 0, steam = 0, zzz = 0, cat = 0, purr = -1 } =
       rect(x, low - 3, 1, 3, 'sage', 2.5);
       rect(x, low, 1, 2, 'sage', 2);
     }
-    rect(100, 153, 26, 1, 'sage', 2.5); // the dip between the legs
-    for (const y of [148, 158]) { ell(132, y, 4.5, 4, 'sage', 3.5); rect(128, y + 4, 9, 2, 'sage', 2); } // feet
+    rect(100, 153, 26, 1, 'sage', 2.5);
+    for (const y of [148, 158]) { ell(132, y, 4.5, 4, 'sage', 3.5); rect(128, y + 4, 9, 2, 'sage', 2); }
     for (const [x, y, n] of [[70, 146, 9], [84, 160, 7], [112, 148, 8]]) for (let k = 0; k < n; k++) put(x + k, y + Math.floor(k / 3), 'sage', 2.5);
 
     rect(42, 142, 6, 22, 'blue', 4); rect(41, 144, 1, 18, 'blue', 4); rect(42, 163, 6, 1, 'blue', 3);
@@ -694,7 +684,7 @@ for (let f = 0; f < FRAMES; f++) {
     TAGS.slice(1).forEach((name, t) => {
       let x0 = W, y0 = H, x1 = 0, y1 = 0;
       for (let i = 0; i < W * H; i++) if (tag[i] === t + 1) { x0 = Math.min(x0, i % W); x1 = Math.max(x1, i % W); y0 = Math.min(y0, (i / W) | 0); y1 = Math.max(y1, (i / W) | 0); }
-      const [pt, pr, pb, pl] = PAD[name].map(p => p + 1); // +1 for the outline
+      const [pt, pr, pb, pl] = PAD[name].map(p => p + 1);
       slices[name] = { x: x0 - pl, y: y0 - pt, w: x1 - x0 + 1 + pl + pr, h: y1 - y0 + 1 + pt + pb };
     });
     slices.cat = CAT_BOX;
@@ -712,7 +702,6 @@ for (let f = 0; f < FRAMES; f++) {
   frames.push({ ms: 100, cels });
 }
 
-// Hidden layers the site needs: the purring cat (swapped in for the "cat" layer when it is clicked),
 {
   const layer = layers.push({ name: 'alt/cat', visible: false }) - 1;
   frames.forEach((fr, f) => fr.cels.push({ ...purring[f], layer }));

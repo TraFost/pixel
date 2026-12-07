@@ -76,7 +76,7 @@ export function Timeline() {
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const room = e.deltaY > 0 ? el.scrollWidth - el.clientWidth - el.scrollLeft : el.scrollLeft;
-      if (room < 1) return; // at the end: let the page scroll on
+      if (room < 1) return;
       e.preventDefault();
       el.scrollLeft += e.deltaY;
     };
