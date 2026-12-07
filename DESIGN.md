@@ -44,9 +44,8 @@ Rahman chose these. Do not reopen them.
 
 ## Rocky's dialogue box
 
-- The translator Grace builds in *Project Hail Mary*, as one of the site's own windows: the blue title
-  bar (`TRANSLATE.EXE`, "Eridian ▶ English", Close), a night pane, a status bar. No portrait: Rahman did
-  not like one.
+- The translator Grace builds in *Project Hail Mary*: a night pane with a hard border and a status bar.
+  No title bar and no portrait (Rahman did not like either): a × in the corner closes it.
 - The pane is a transcript: "You" and "Rocky" in Silkscreen on the left, the words on the right, his in
   Pixelify Sans.
 - Words still in Eridian are sage bars over the space the word will take, one bar per note of its chord,
@@ -58,7 +57,7 @@ Rahman chose these. Do not reopen them.
 - The status bar has the dictionary count and the voice switch.
 - It sits along the bottom and should not cover Rocky: when he stands in the bottom strip and the top
   has room, it moves to the top.
-- On a phone the "Eridian ▶ English" label is dropped and the choices are one to a row. On a short screen
+- On a phone the choices are one to a row. On a short screen
   (a phone on its side) the choices sit side by side.
 - What Rocky says in the room, unasked, is a paper speech bubble above him, kept on screen.
 

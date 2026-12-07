@@ -68,8 +68,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 
 **Talking to Rocky**
 - Click Rocky at any time, mid-walk included, and he stops and a dialogue box opens: a translator, as in
-  the book, drawn as one of the site's windows (`TRANSLATE.EXE`, "Eridian ▶ English", Close). Under the
-  title bar are the visitor's last message and his line. His line is three rows high: a longer one rolls up as he
+  the book, with no title bar: a × in the corner closes it. In it are the visitor's last message and his line. His line is three rows high: a longer one rolls up as he
   speaks and can be scrolled back afterwards. The words of the sentence he is saying that he has not said
   yet show as the notes of their chord (`chord` in `lib/alien.ts`, the same notes that are played), and
   each turns into English in step with the sound. The status bar counts the
@@ -93,8 +92,10 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   else?" or "the second one" continue it, and he remembers a name the visitor gives. A message too short
   or vague to answer gets a question back, not a guess.
 - Anything else needs the language model (LFM2.5 350M, pinned in `lib/chat.ts`), run on the visitor's CPU
-  through wllama. Rocky asks before downloading it (229 MB): nothing is fetched, and the wllama code itself
-  is not loaded, until the visitor agrees. Then he answers the question that was waiting. The browser
+  through wllama. It is 229 MB and starts downloading in the background when the dialogue
+  opens (the status bar shows "Brain: N%"); nothing is fetched before that. Where the browser reports data
+  saving or a 2G/3G connection, Rocky asks first instead. A question that needs the model while it loads
+  is answered once it is there. The browser
   caches the model, so later visits work offline, and it stays loaded until the page is left. Its prompt
   is short and says Rocky is not Rahman; the facts a message is about are added to that message only
   (`withFacts`), with an instruction to say Rahman has not shared anything else. The model's replies are
@@ -104,7 +105,9 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   four threads. Without them it falls back to one.
 - Rocky "speaks" in synthesised chords by default (`lib/alien.ts`), one per word, with a short sound for
   each mood. Strong moods and exclamations come with a thump on the floor (`thump`).
-  "Human voice" in the box's status bar downloads his spoken voice (about 33 MB): Kyutai's Pocket TTS 7M
+  His spoken voice (about 33 MB) downloads in the background when the dialogue opens, under the same
+  conditions and only while sound is on; "Human voice" in the status bar switches it off or on, and off
+  is remembered until the page is left. It is Kyutai's Pocket TTS 7M
   speaking in a voice made from Rahman's own recordings (pinned in `lib/rocky.ts`, hosted on his Hugging
   Face account as `thatguy2049/rocky-voice`, made by `ai/rocky/clone/export.py`), played with no effects,
   in a Web Worker on one thread, cached for offline use. It is given a clause at a time, each asked for as
@@ -155,7 +158,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 | `lib/chat.ts` | Rocky's language model: model pin, facts from `content/*.ts` for each message, emoji stripping, sentence and phrase splitting. `ai/` imports it too |
 | `lib/voice.ts`, `lib/pocket.ts` | Rocky's spoken voice: the Pocket TTS engine, and its text tidying and tokenizer. The voices the experiments compare it with, and the presets they tried, live in `ai/` |
 | `lib/rocky.ts`, `lib/alien.ts` | Rocky as the guide: his prompt, voice pin, hand-written answers, topics and suggestions, accent and actions; his mood sounds and chord language |
-| `components/room/RockyTalk.tsx` (+ `.module.css`) | Rocky's dialogue box: his line, the choices, the input row, download consent, the voice toggle, moods |
+| `components/room/RockyTalk.tsx` (+ `.module.css`) | Rocky's dialogue box: his line, the choices, the input row, download progress and consent, the voice toggle, moods |
 | `components/room/brain.ts` | Rocky's language model and the voice worker, each loaded once per page |
 | `components/room/voice.worker.ts` | Downloads, caches and runs a voice off the main thread |
 | `styles/tokens.css`, `styles/global.css` | Colours and page styles |

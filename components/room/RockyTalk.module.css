@@ -15,16 +15,28 @@
   top: max(0.75rem, env(safe-area-inset-top));
   bottom: auto;
 }
-.from {
-  margin-left: 0.6rem;
-  opacity: 0.7;
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: 1.4rem/1 var(--font-display), sans-serif;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.close:hover {
+  color: var(--fg);
 }
 
 .said {
   display: grid;
   grid-template-columns: 3.4rem 1fr;
   gap: 0.5rem 0.7rem;
-  padding: 0.7rem 0.8rem 0.6rem;
+  padding: 0.7rem 2.6rem 0.6rem 0.8rem;
 }
 .said[data-busy] {
   cursor: pointer;
@@ -104,6 +116,7 @@
   opacity: 1;
 }
 .choice:focus-visible,
+.close:focus-visible,
 .voice:focus-visible,
 .row input:focus-visible {
   outline: 2px solid var(--accent);
@@ -170,7 +183,6 @@
 }
 
 @media (max-width: 30rem) {
-  .from { display: none; }
   .line { font-size: 1.1rem; }
   .choices { grid-template-columns: 1fr; }
 }

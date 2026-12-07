@@ -22,6 +22,7 @@ const joined = (text: string, part: string) => (/\S$/.test(text) ? `${text} ${pa
 type Clip = { samples: Float32Array; rate: number };
 
 const history: Turn[] = [];
+let voiceDeclined = false;
 const dictionary = new Set<string>();
 
 export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => void; bump: () => Promise<boolean>; onClose: () => void }) {
@@ -31,7 +32,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   const [full, setFull] = useState(shown);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
-  const [mind, setMind] = useState<'none' | 'asked' | 'loading' | 'ready' | 'failed'>(brain.ready ? 'ready' : brain.started() ? 'loading' : 'none');
+  const [mind, setMind] = useState<'none' | 'asked' | 'warming' | 'loading' | 'ready' | 'failed'>(brain.ready ? 'ready' : 'none');
   const [voice, setVoice] = useState(speech.state);
   const [offer, setOffer] = useState<Action | null>(null);
   const [ideas, setIdeas] = useState(suggestions);
@@ -225,21 +226,24 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     });
   };
 
-  const fetchBrain = () => {
-    setMind('loading');
-    setMood('loading');
-    setOffer(null);
-    setShown('');
-    setFull('');
+  const fetchBrain = (quiet = false) => {
+    setMind(quiet ? 'warming' : 'loading');
+    if (!quiet) {
+      setMood('loading');
+      setOffer(null);
+      setShown('');
+      setFull('');
+    }
     wake(ROCKY_PROMPT, () => setTick(t => t + 1)).then(
       () => {
         setMind('ready');
         const waited = run.current.pending;
         run.current.pending = '';
         if (waited) respond(waited);
-        else setMood('listening');
+        else if (!quiet) setMood('listening');
       },
       () => {
+        if (quiet) return setMind('none');
         setMind('failed');
         setMood('confused');
         setShown('This browser cannot run my brain. Sad. I still know some answers!');
@@ -249,7 +253,13 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   };
 
   useEffect(() => {
-    if (brain.started() && !brain.ready) fetchBrain();
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const roomy = !net?.saveData && !/2g|3g/.test(net?.effectiveType ?? '');
+    if (!brain.ready && (brain.started() || roomy)) fetchBrain(true);
+    if (speech.state === 'off' && roomy && soundWanted() && !voiceDeclined) {
+      startSpeech(ROCKY_VOICE);
+      setVoice(speech.state);
+    }
     speech.heard = message => {
       if (message.type === 'audio' && message.turn === speech.turn) run.current.audio.shift()?.(message);
       if (message.type === 'failed') run.current.audio.splice(0).forEach(heard => heard(null));
@@ -301,6 +311,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   const toggleVoice = () => {
     if (speech.state !== 'off') {
       speech.state = 'off';
+      voiceDeclined = true;
       hush();
       speech.turn++;
       run.current.audio.splice(0).forEach(heard => heard(null));
@@ -326,11 +337,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       <span className="sr-only" role="status">{full}</span>
       {createPortal(
         <form ref={box} className={s.box} data-top={top || undefined} aria-label="Talk to Rocky" onSubmit={event => { event.preventDefault(); const text = draft.trim(); if (text) { setDraft(''); respond(text); } }}>
-          <header className="titlebar">
-            <span className="file">TRANSLATE.EXE <span className={s.from}>Eridian <span aria-hidden>▶</span><span className="sr-only">to</span> English</span></span>
-            <span className="dots" aria-hidden><i /><i /><i /></span>
-            <button type="button" className="btn back" onClick={close}>Close</button>
-          </header>
+          <button type="button" className={s.close} aria-label="Close" onClick={close}>×</button>
           <div className={s.said} data-busy={busy || undefined} onClick={busy ? skip : undefined}>
             {asked && <><span className={s.who}>You</span><p className={s.you}>{asked}</p></>}
             <span className={s.who} data-rocky>Rocky</span>
@@ -352,7 +359,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
               : <button type="submit" className="btn" disabled={!draft.trim()}>Say</button>}
           </div>
           <footer className="statusbar">
-            <span>Dictionary: {dictionary.size} {dictionary.size === 1 ? 'word' : 'words'}</span>
+            <span>{mind === 'warming' ? `Brain: ${Math.round((100 * brain.loaded) / brain.total)}%` : `Dictionary: ${dictionary.size} ${dictionary.size === 1 ? 'word' : 'words'}`}</span>
             <button type="button" className={s.voice} aria-pressed={voice === 'on'} onClick={toggleVoice}>
               {voice === 'loading' ? `Human voice: ${Math.round((100 * speech.loaded) / speech.total)}%` : voice === 'on' ? 'Human voice: on' : speech.loaded ? 'Human voice: off' : `Human voice: ${ROCKY_VOICE.downloadMB} MB`}
             </button>
