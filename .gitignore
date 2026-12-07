@@ -2,9 +2,12 @@ node_modules
 .next
 next-env.d.ts
 *.tsbuildinfo
-zoom.png
 package-lock.json
 
+# Kept on this machine, not needed to deploy: the experiments, their reports, the recordings and screenshots
+ai/
+/rocky/
+/*.png
 *.md
 !AGENTS.md
 !DESIGN.md
