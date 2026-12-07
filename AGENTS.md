@@ -55,7 +55,8 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   A "Talk" label shows under him on hover and focus, and always on a touch screen.
 
 **Rocky as the guide**
-- There is no tour. Rocky greets the visitor in a bubble above him. The lines are in
+- There is no tour. Rocky greets the visitor in a bubble above him (below him on a touch
+  screen, where the object labels always show and would cover it). The lines are in
   `content/site.ts` (`guide`). They must not talk about Rahman: they only explain the room.
 - He greets once per full page load, from the rug (under reduced motion, from the bed): that things
   open when clicked, and how to talk to him. On a touch screen the greeting says to tap, and

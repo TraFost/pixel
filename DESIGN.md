@@ -59,7 +59,8 @@ Rahman chose these. Do not reopen them.
   has room, it moves to the top.
 - On a phone the choices are one to a row. On a short screen
   (a phone on its side) the choices sit side by side.
-- What Rocky says in the room, unasked, is a paper speech bubble above him, kept on screen.
+- What Rocky says in the room, unasked, is a paper speech bubble above him, kept on screen. On a
+  touch screen it sits below him, under the "Talk" label, clear of the object labels.
 
 ## Pages
 

@@ -226,6 +226,10 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
   border: 3px solid var(--c-n0);
   box-shadow: 4px 4px 0 var(--c-n0);
   pointer-events: none;
+  @media (hover: none) {
+    top: calc(100% + 32px);
+    bottom: auto;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .loop,
