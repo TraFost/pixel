@@ -59,7 +59,10 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   screen, where the object labels always show and would cover it). The lines are in
   `content/site.ts` (`guide`). They must not talk about Rahman: they only explain the room.
 - He greets once per full page load, from the rug (under reduced motion, from the bed): that things
-  open when clicked, and how to talk to him. On a touch screen the greeting says to tap, and
+  open when clicked, and how to talk to him. He says it aloud in his spoken voice, not in chords, once
+  the voice has loaded and the browser allows sound (the first click or key press); the bubble shows
+  again while he speaks. If that takes more than 30 seconds, or the dialogue opens first, he does not
+  say it. Where the voice may not load (data saving, 2G/3G) he greets in chords. On a touch screen the greeting says to tap, and
   where the room is wider than the screen it adds that it can be dragged. Coming back from a page does
   not repeat it.
 - Point at an object with the mouse, or move keyboard focus to it, and he turns to look (`notice`) if he
@@ -99,7 +102,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   or vague to answer gets a question back, not a guess.
 - Anything else needs the language model (LFM2.5 350M, pinned in `lib/chat.ts`), run on the visitor's CPU
   through wllama. It is 229 MB and starts downloading in the background when the dialogue
-  opens (the status bar shows "Brain: N%"); nothing is fetched before that. Where the browser reports data
+  opens (the status bar shows "Brain: N%"); the model is not fetched before that. Where the browser reports data
   saving or a 2G/3G connection, Rocky asks first instead. A question that needs the model while it loads
   is answered once it is there. The browser
   caches the model, so later visits work offline, and it stays loaded until the page is left. Its prompt
@@ -111,8 +114,8 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   four threads. Without them it falls back to one.
 - Rocky "speaks" in synthesised chords by default (`lib/alien.ts`), one per word, with a short sound for
   each mood. Strong moods and exclamations come with a thump on the floor (`thump`).
-  His spoken voice (about 33 MB) downloads in the background when the dialogue opens, under the same
-  conditions and only while sound is on; "Human voice" in the status bar switches it off or on, and off
+  His spoken voice (about 33 MB) downloads in the background when the room first appears (or when the
+  dialogue opens, if it has not started), under the same conditions and only while sound is on; "Human voice" in the status bar switches it off or on, and off
   is remembered until the page is left. It is Kyutai's Pocket TTS 7M
   speaking in a voice made from Rahman's own recordings (pinned in `lib/rocky.ts`, hosted on his Hugging
   Face account as `thatguy2049/rocky-voice`, made by `ai/rocky/clone/export.py`), played with no effects,

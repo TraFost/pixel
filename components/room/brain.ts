@@ -57,7 +57,12 @@ export function wake(system: string, onProgress: () => void) {
 
 let worker: Worker | null = null;
 
-export const speech = { state: 'off' as 'off' | 'loading' | 'on', loaded: 0, total: 0, turn: 0, heard: (_: FromVoice) => {} };
+export function roomy() {
+  const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !net?.saveData && !/2g|3g/.test(net?.effectiveType ?? '');
+}
+
+export const speech = { state: 'off' as 'off' | 'loading' | 'on', declined: false, loaded: 0, total: 0, turn: 0, heard: (_: FromVoice) => {} };
 
 export function startSpeech(spec: VoiceSpec) {
   speech.total = spec.bytes;

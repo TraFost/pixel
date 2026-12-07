@@ -5,7 +5,9 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSP
 import { Go } from '@/components/Travel';
 import { guide, sections } from '@/content/site';
 import { eridian } from '@/lib/alien';
-import { play, playAlien, PURR_SECONDS, SOUND_EVENT, soundWanted, stopVoice, toggleSound } from '@/lib/sound';
+import { play, playAlien, playVoice, PURR_SECONDS, SOUND_EVENT, soundWanted, toggleSound } from '@/lib/sound';
+import { hush, roomy, say, speech, startSpeech } from './brain';
+import type { FromVoice } from './voice.worker';
 import room from './room.json';
 import s from './PixelRoom.module.css';
 
@@ -18,6 +20,7 @@ const RockyTalk = lazy(() => import('./RockyTalk').then(m => ({ default: m.Rocky
 
 const WALK = 40;
 const HELLO = 9000;
+const HELLO_LATE = 30000;
 const POSES = ['run', 'wave', 'sleep', 'watch', 'talk', 'offer', 'bump', 'notice', 'tinker'] as const;
 type Pose = (typeof POSES)[number];
 type Point = { x: number; y: number };
@@ -144,7 +147,7 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
   useEffect(() => {
     const node = el.current!, { rug, cat, bed, desk } = rocky.stops, floor = rug.y, self = me.current;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let at = bed, alive = true;
+    let at = bed, alive = true, deaf = () => {};
     const put = (to: Point) => {
       node.style.setProperty('--at-x', String(to.x));
       node.style.setProperty('--at-y', String(to.y));
@@ -171,9 +174,41 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
     const hop = (to: Point) => go(to, 450 + Math.abs(to.y - at.y) * 3, to.y < at.y ? 'cubic-bezier(0.3, 1.5, 0.6, 1)' : 'cubic-bezier(0.4, -0.5, 0.7, 0)');
     const greet = () => {
       const said = [matchMedia('(hover: none)').matches ? guide.touch : guide.hello, wide() ? guide.pan : ''].join(' ').trim();
-      setHello(said);
-      playAlien((a, out, now) => eridian(a, out, now, said));
-      setTimeout(() => setHello(''), HELLO);
+      let hide: ReturnType<typeof setTimeout>;
+      const show = (ms: number) => {
+        clearTimeout(hide);
+        setHello(said);
+        hide = setTimeout(() => setHello(''), ms);
+      };
+      show(HELLO);
+      if (!soundWanted()) return;
+      if (!roomy()) return void playAlien((a, out, now) => eridian(a, out, now, said));
+      const turn = speech.turn, clips: Extract<FromVoice, { type: 'audio' }>[] = [], until = performance.now() + HELLO_LATE;
+      const pin = import('@/lib/rocky').then(m => m.ROCKY_VOICE);
+      const ask = async () => {
+        const { speaker } = await pin;
+        said.match(/(?:[^.!?]{1,12}[.!?]+\s*)*[^.!?]+[.!?]+/g)!.forEach(piece => say(piece.trim(), { voice: speaker }));
+      };
+      const flush = () => {
+        if (!alive || self.busy || speech.turn !== turn || performance.now() > until) return void (clips.length = 0);
+        while (clips.length) {
+          const played = playVoice(clips[0].samples, clips[0].rate);
+          if (!played) return;
+          clips.shift();
+          show((played.starts + played.seconds) * 1000 + 600);
+        }
+      };
+      speech.heard = message => {
+        if (message.type === 'ready') ask();
+        if (message.type === 'audio' && message.turn === turn) {
+          clips.push(message);
+          flush();
+        }
+      };
+      if (speech.state === 'on') ask();
+      else if (speech.state === 'off') pin.then(startSpeech);
+      addEventListener(SOUND_EVENT, flush);
+      deaf = () => removeEventListener(SOUND_EVENT, flush);
     };
     const settle = async () => {
       act('watch');
@@ -221,6 +256,7 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
     (still ? Promise.resolve() : inBed ? rounds() : arrive().then(rounds)).catch(() => {}); // leaving the room rejects whatever he was waiting on
     return () => {
       alive = false;
+      deaf();
       walk.current.forEach(a => a.cancel());
     };
   }, []);
@@ -249,7 +285,8 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
     if (self.busy) return;
     self.busy = true;
     walk.current.forEach(a => a.pause());
-    stopVoice();
+    hush();
+    speech.turn++;
     setHello('');
     setTalking(true);
   };

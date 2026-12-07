@@ -7,7 +7,7 @@ import { chord, cue, eridian, type Cue } from '@/lib/alien';
 import { MODEL, recent, sentenceBuffer, stripEmoji, withFacts } from '@/lib/chat';
 import { ACTIONS, intent, readActions, ROCKY_PROMPT, ROCKY_SENTENCES, ROCKY_VOICE, rockify, suggestions, type Action, type Line } from '@/lib/rocky';
 import { play, playAlien, playVoice, soundWanted } from '@/lib/sound';
-import { brain, forModel, hush, say, speech, startSpeech, wake, type Turn } from './brain';
+import { brain, forModel, hush, roomy, say, speech, startSpeech, wake, type Turn } from './brain';
 import s from './RockyTalk.module.css';
 
 type Mood = 'listening' | 'noticing' | 'thinking' | 'talking' | 'excited' | 'confused' | 'loading' | 'goodbye';
@@ -22,7 +22,6 @@ const joined = (text: string, part: string) => (/\S$/.test(text) ? `${text} ${pa
 type Clip = { samples: Float32Array; rate: number };
 
 const history: Turn[] = [];
-let voiceDeclined = false;
 const dictionary = new Set<string>();
 
 export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => void; bump: () => Promise<boolean>; onClose: () => void }) {
@@ -275,10 +274,9 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   };
 
   useEffect(() => {
-    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const roomy = !net?.saveData && !/2g|3g/.test(net?.effectiveType ?? '');
-    if (!brain.ready && (brain.started() || roomy)) fetchBrain(true);
-    if (speech.state === 'off' && roomy && soundWanted() && !voiceDeclined) {
+    const fast = roomy();
+    if (!brain.ready && (brain.started() || fast)) fetchBrain(true);
+    if (speech.state === 'off' && fast && soundWanted() && !speech.declined) {
       startSpeech(ROCKY_VOICE);
       setVoice(speech.state);
     }
@@ -336,7 +334,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   const toggleVoice = () => {
     if (speech.state !== 'off') {
       speech.state = 'off';
-      voiceDeclined = true;
+      speech.declined = true;
       hush();
       speech.turn++;
       run.current.audio.splice(0).forEach(heard => heard(null));
