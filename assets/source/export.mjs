@@ -28,7 +28,7 @@ out('wall.png', 1, top, wall);
 
 const hotspots = {}, crops = {}, loops = [];
 for (const [name, box] of Object.entries(slices)) {
-  if (name.startsWith('actor/') || name.startsWith('stop/')) continue;
+  if (name.startsWith('actor/') || name.startsWith('stop/') || name.startsWith('state/')) continue;
   if (name.startsWith('crop/')) crops[name.slice(5)] = box;
   else if (name.startsWith('loop/')) {
     const strip = Buffer.alloc(box.w * frames.length * box.h * 4);
@@ -60,6 +60,22 @@ for (const [slice, box] of Object.entries(slices)) {
   actors[name] = { w: box.w, h: box.h, stops };
 }
 
+const states = {};
+for (const [slice, box] of Object.entries(slices)) {
+  if (!slice.startsWith('state/')) continue;
+  for (const layer of ase.layers.filter(l => l.name.startsWith(`${slice}/`))) {
+    const cuts = frames.map((_, f) => {
+      const cut = Buffer.alloc(box.w * box.h * 4);
+      blit(flatten(ase, f, l => l === layer), W, box, cut, box.w);
+      return cut;
+    });
+    const n = cuts.every(cut => cut.equals(cuts[0])) ? 1 : cuts.length, strip = Buffer.alloc(box.w * n * box.h * 4);
+    cuts.slice(0, n).forEach((cut, f) => blit(cut, box.w, { x: 0, y: 0, w: box.w, h: box.h }, strip, box.w * n, box.w * f));
+    out(`${layer.name.slice(6).replace('/', '-')}.png`, box.w * n, box.h, strip);
+  }
+  states[slice.slice(6)] = box;
+}
+
 const grace = readAse(readFileSync('assets/source/grace.aseprite'));
 const og = Buffer.alloc(1200 * 630 * 4);
 blit(flatten(grace, 0), grace.width, { x: 0, y: 0, w: grace.width, h: grace.height }, og, 1200, 0, 0, 5);
@@ -72,7 +88,7 @@ writeFileSync('app/icon.png', png(128, 128, icon));
 
 writeFileSync('components/room/room.json', JSON.stringify({
   w: W, h: H, frames: frames.length, ms: frames.reduce((sum, f) => sum + f.ms, 0),
-  floor: { y: top, h: bottom - top }, wall: '#' + shots[0].subarray((W - 1) * 4, (W - 1) * 4 + 3).toString('hex'), hotspots, loops, actors, crops,
+  floor: { y: top, h: bottom - top }, wall: '#' + shots[0].subarray((W - 1) * 4, (W - 1) * 4 + 3).toString('hex'), hotspots, loops, states, actors, crops,
 }, null, 2) + '\n');
 
 if (process.env.ZOOM) {

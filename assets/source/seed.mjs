@@ -385,6 +385,15 @@ function guts(x, y) {
 
 const SCREEN = { x: 238, y: 36, w: 64, h: 40 };
 const GLASS = { x: 41, y: 25, w: 94, h: 72 };
+const CLOCK = { x: 423, y: 13, w: 14, h: 14 };
+const SKIES = {
+  clear: {},
+  dawn: { bands: [[C.b0, 14], [C.blue, 16], [C.bL, 16], [C.w6, 12], [C.w5, 14]], town: C.n3, lamps: [C.amber, C.n4] },
+  day: { bands: [[C.blue, 22], [C.bL, 50]], town: C.b0, lamps: [C.n4, C.shadow], clouds: C.paper },
+  dusk: { bands: [[C.n4, 10], [C.m1, 12], [C.m2, 14], [C.w3, 12], [C.amber, 12], [C.w5, 12]], town: C.n1, lamps: [C.amber, C.w6] },
+  grey: { bands: [[C.shadow, 30], [C.b0, 42]], town: C.n3, lamps: [C.amber, C.n4], clouds: C.n4 },
+};
+const hand = (n, len) => Array.from({ length: len + 1 }, (_, k) => [430 + Math.round(Math.sin(n * Math.PI / 6) * k), 20 - Math.round(Math.cos(n * Math.PI / 6) * k)]);
 const STEAM = { x: 199, y: 82, w: 12, h: 15 };
 const PRINT = { x: 172, y: 3, w: 46, h: 36 };
 const ZZZ = { x: 40, y: 119, w: 20, h: 26 };
@@ -406,7 +415,7 @@ function floor() {
   }
 }
 
-function scene({ rain = 0, caret = 0, steam = 0, zzz = 0, cat = 0, purr = -1 } = {}, done = () => {}) {
+function scene({ rain = 0, caret = 0, steam = 0, zzz = 0, cat = 0, purr = -1, sky, hands = true } = {}, done = () => {}) {
   reset();
   const layer = (name, draw) => { draw(); done(name); };
 
@@ -417,17 +426,29 @@ function scene({ rain = 0, caret = 0, steam = 0, zzz = 0, cat = 0, purr = -1 } =
   });
 
   layer('window', () => {
-    const G = GLASS;
+    const G = GLASS, look = SKIES[sky] ?? {}, [lampA, lampB] = look.lamps ?? [C.w3, C.amber];
     rect(36, 20, 104, 82, 'pale', 3);
     rect(G.x, G.y, G.w, G.h, 'wall', 1);
+    let top = G.y, above;
+    for (const [colour, rows] of look.bands ?? []) {
+      rect(G.x, top, G.w, rows, colour);
+      if (above) for (let x = G.x + 1; x < G.x + G.w; x += 2) put(x, top, above);
+      top += rows; above = colour;
+    }
+    if (look.clouds) for (const [x, y, rx] of [[22, 13, 11], [29, 10, 6], [68, 22, 10], [62, 19, 5]]) ell(G.x + x, G.y + y, rx, 3, look.clouds);
+    if (sky === 'clear') {
+      const sr = rnd(8);
+      for (let k = 0; k < 22; k++) put(G.x + Math.floor(sr() * G.w), G.y + Math.floor(sr() * 40), sr() < 0.3 ? C.paper : C.b0);
+      ell(G.x + 72, G.y + 12, 5, 5, C.paper); ell(G.x + 74, G.y + 10, 4, 4, 'wall', 1);
+    }
     const wr = rnd(21);
     for (const [bx, bw, bh] of [[0, 14, 20], [14, 10, 33], [24, 18, 14], [42, 13, 40], [55, 15, 24], [70, 9, 31], [79, 15, 17]]) {
-      rect(G.x + bx, G.y + G.h - bh, bw, bh, 'wall', 0);
+      rect(G.x + bx, G.y + G.h - bh, bw, bh, look.town ?? 'wall', 0);
       for (let k = 0; k < bw * bh / 26; k++)
-        put(G.x + bx + 1 + Math.floor(wr() * (bw - 2)), G.y + G.h - bh + 2 + Math.floor(wr() * (bh - 3)), wr() < 0.5 ? C.w3 : C.amber);
+        put(G.x + bx + 1 + Math.floor(wr() * (bw - 2)), G.y + G.h - bh + 2 + Math.floor(wr() * (bh - 3)), wr() < 0.5 ? lampA : lampB);
     }
     const rr = rnd(3);
-    for (let k = 0; k < 64; k++) {
+    for (let k = 0; rain !== null && k < 64; k++) {
       const x = G.x + Math.floor(rr() * G.w), y0 = Math.floor(rr() * G.h), len = 3 + Math.floor(rr() * 4), c = rr() < 0.35 ? C.blue : C.n4;
       for (let j = 0; j < len; j++) put(x, G.y + (y0 + j + rain * 12) % G.h, c);
     }
@@ -455,7 +476,7 @@ function scene({ rain = 0, caret = 0, steam = 0, zzz = 0, cat = 0, purr = -1 } =
     rect(358, 43, 9, 9, 'wood', 6); rect(370, 42, 8, 11, 'pale', 4);
     for (const [x, y] of [[340, 27], [355, 26], [371, 29], [345, 41], [362, 44], [373, 43]]) put(x, y, C.amber);
     ell(430, 20, 9, 9, 'wood', 3); ell(430, 20, 7, 7, 'pale', 5);
-    rect(430, 15, 1, 6, C.ink); rect(430, 20, 4, 1, C.ink);
+    if (hands) for (const [x, y] of [...hand(0, 5), ...hand(3, 3)]) put(x, y, C.ink);
   });
 
   layer('bed', () => {
@@ -680,7 +701,7 @@ for (let f = 0; f < FRAMES; f++) {
   if (!f) {
     const near = i => [i - 1, i + 1, i - W, i + W].some(k => k >= 0 && k < W * H && tag[k]);
     hover = cel(0, render(i => tag[i] ? (mat[i][0] === '#' ? null : colourAt(i, 1)) : near(i) ? C.paper : null));
-    slices = { 'loop/rain': GLASS, 'loop/steam': STEAM, 'loop/caret': CARET, 'loop/zzz': ZZZ, 'loop/notes': NOTES, 'loop/tail': { x: CAT_AT.x, y: CAT_AT.y + 20, w: 24, h: 6 }, 'crop/print': PRINT };
+    slices = { 'state/sky': GLASS, 'state/clock': CLOCK, 'loop/steam': STEAM, 'loop/caret': CARET, 'loop/zzz': ZZZ, 'loop/notes': NOTES, 'loop/tail': { x: CAT_AT.x, y: CAT_AT.y + 20, w: 24, h: 6 }, 'crop/print': PRINT };
     TAGS.slice(1).forEach((name, t) => {
       let x0 = W, y0 = H, x1 = 0, y1 = 0;
       for (let i = 0; i < W * H; i++) if (tag[i] === t + 1) { x0 = Math.min(x0, i % W); x1 = Math.max(x1, i % W); y0 = Math.min(y0, (i / W) | 0); y1 = Math.max(y1, (i / W) | 0); }
@@ -724,6 +745,25 @@ for (const [pose, repeats] of Object.entries(POSES)) {
     for (let i = 0; i < W * H; i++) if (tag[i] === 2 && !img[i * 4 + 3]) img.set([...rgb[C.n0], 96], i * 4);
     fr.cels.push({ ...cel(0, img), layer });
   });
+}
+{
+  const inside = (img, box, keep = () => true) => {
+    const out = Buffer.alloc(img.length);
+    for (let y = box.y; y < box.y + box.h; y++) for (let x = box.x; x < box.x + box.w; x++) if (keep(y * W + x)) img.copy(out, (y * W + x) * 4, (y * W + x) * 4, (y * W + x) * 4 + 4);
+    return out;
+  };
+  const state = (name, draw, period = FRAMES) => {
+    const layer = layers.push({ name: `state/${name}`, visible: false }) - 1;
+    frames.forEach((fr, f) => fr.cels.push(f < period ? { ...cel(0, draw(f)), layer } : { layer, link: f % period }));
+  };
+  const view = options => { scene(options); return render(); };
+  for (const sky of ['night', ...Object.keys(SKIES)]) state(`sky/${sky}`, () => inside(view({ sky, rain: null }), GLASS), 1);
+  const dry = view({ rain: null });
+  state('sky/rain', f => { const wet = view({ rain: f }); return inside(wet, GLASS, i => wet.readUInt32LE(i * 4) !== dry.readUInt32LE(i * 4)); }, 6);
+  const bare = view({ hands: false }), face = i => ((i % W + 0.5 - 430) / 7) ** 2 + (((i / W) | 0) + 0.5 - 20) ** 2 / 49 <= 1;
+  const ink = (img, n, len) => { for (const [x, y] of hand(n, len)) img.set([...rgb[C.ink], 255], (y * W + x) * 4); return img; };
+  state('clock/hour', f => ink(inside(bare, CLOCK, face), f, 3));
+  state('clock/minute', f => ink(Buffer.alloc(W * H * 4), f, 5));
 }
 slices['actor/rocky'] = ROCKY_BOX;
 for (const [name, feet] of Object.entries(STOPS)) slices[`stop/rocky/${name}`] = stop(feet);
