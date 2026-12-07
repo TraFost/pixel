@@ -30,78 +30,8 @@
   color: inherit;
 }
 
-.index {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 3px solid var(--c-ink);
-}
-.index li {
-  border-bottom: 3px solid var(--c-ink);
-}
-.index a {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
-  padding: 1.4rem 0.9rem;
-  color: inherit;
-  text-decoration: none;
-}
-.index a > span {
-  display: grid;
-  gap: 0.45rem;
-}
-.index strong {
-  font: 600 1.6rem/1.1 var(--font-display), sans-serif;
-}
-.index a > span > span {
-  max-width: 34rem;
-  font-size: 1.1rem;
-  line-height: 1.55;
-}
-.index a > span > span:last-child {
-  font-size: 1rem;
-  color: var(--muted);
-}
-.index a:is(:hover, :focus-visible) {
-  color: inherit;
-  background: var(--c-cream);
-  outline: 0;
-}
-.index a:is(:hover, :focus-visible) .disk {
-  translate: 0 -6px;
-}
-
-.disk {
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 46px;
-  margin-top: 0.2rem;
-  background: var(--c-blue);
-  border: 3px solid var(--c-n0);
-}
-.disk[data-tag='1'] {
-  background: var(--c-amber);
-}
-.disk[data-tag='2'] {
-  background: var(--c-sage);
-}
-.disk::before {
-  content: '';
-  position: absolute;
-  inset: 0 6px auto;
-  height: 16px;
-  background: var(--c-paper);
-  border-bottom: 3px solid var(--c-n0);
-}
-.disk::after {
-  content: '';
-  position: absolute;
-  inset: auto 9px 0;
-  height: 13px;
-  background: var(--c-paper);
-  border-left: 8px solid var(--c-shadow);
+.preview {
+  display: none;
 }
 
 .note {
@@ -145,11 +75,25 @@
   from { opacity: 0; translate: 0 1.25rem; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .disk {
-    transition: translate 0.12s steps(3);
+@media (min-width: 56rem) and (min-height: 36rem) and (hover: hover) {
+  .front:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .tabs {
+    margin-bottom: 1rem;
+  }
+  .desk {
+    flex: 1;
+    min-height: 0;
+  }
+  .preview {
+    display: block;
+    max-width: 34rem;
+    color: var(--muted);
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .note:not([hidden]) {
     animation: none;

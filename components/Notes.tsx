@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { Reader } from '@/components/Reader';
-import { Prose } from '@/components/sections';
+import { pad, Prose } from '@/components/sections';
 import { minutes } from '@/content/blocks';
 import { notes } from '@/content/notes';
 import { play } from '@/lib/sound';
 import s from './Notes.module.css';
+import menu from './Work.module.css';
 
 const TAGS = [...new Set(notes.map(n => n.tag))];
 const day = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -15,6 +16,9 @@ const preview = (text: string) => (text.length > 170 ? `${text.slice(0, text.las
 export function NotesDesk() {
   const [tag, setTag] = useState<string>();
   const [open, setOpen] = useState<string | null>();
+  const [active, setActive] = useState<string>();
+  const listed = notes.filter(n => !tag || n.tag === tag);
+  const current = listed.find(n => n.slug === active) ?? listed[0];
 
   useEffect(() => {
     const sync = () => setOpen(notes.find(n => n.slug === location.hash.slice(1))?.slug ?? null);
@@ -40,7 +44,7 @@ export function NotesDesk() {
 
   return (
     <Reader full={!!open}>
-      <div className={s.front} hidden={!!open}>
+      <div className={s.front} hidden={!!open} data-fit="fill">
         <div className={s.tabs} role="group" aria-label="Categories">
           {[undefined, ...TAGS].map(t => (
             <button key={t ?? 'all'} type="button" aria-pressed={tag === t} onClick={() => setTag(t)}>
@@ -48,21 +52,32 @@ export function NotesDesk() {
             </button>
           ))}
         </div>
-        <ol className={s.index}>
-          {notes.filter(n => !tag || n.tag === tag).map(n => (
-            <li key={n.slug}>
-              <a href={`#${n.slug}`} onClick={() => play('floppy')}>
-                <i aria-hidden className={s.disk} data-tag={TAGS.indexOf(n.tag) % 3} />
-                <span>
-                  <span className="label">{n.tag} · {day(n.date)} · {minutes(n.body)} min read</span>
+        <div className={`${menu.menu} ${s.desk}`}>
+          <ol>
+            {listed.map((n, i) => (
+              <li key={n.slug}>
+                <a
+                  href={`#${n.slug}`}
+                  className={menu.row}
+                  data-active={n === current || undefined}
+                  onMouseEnter={() => setActive(n.slug)}
+                  onFocus={() => setActive(n.slug)}
+                  onClick={() => play('floppy')}
+                >
+                  <span className={menu.n} aria-hidden>{pad(i + 1)}</span>
                   <strong>{n.title}</strong>
-                  <span>{n.summary}</span>
-                  <span>{preview(n.body.find(b => typeof b === 'string') as string)}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
+                  <span className={menu.more}>
+                    <span className={menu.big} aria-hidden>{n.title}</span>
+                    <span className={menu.summary}>{n.summary}</span>
+                    <span className={s.preview}>{preview(n.body.find(b => typeof b === 'string') as string)}</span>
+                    <span className={menu.state}>{n.tag} · {day(n.date)} · {minutes(n.body)} min read</span>
+                    <span className={`btn ${menu.open}`} aria-hidden>Read note ▶</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
 
       {notes.map((n, i) => (
