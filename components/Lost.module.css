@@ -1,0 +1,97 @@
+.wrap {
+  container-type: inline-size;
+  margin-top: 1.5rem;
+}
+.field {
+  --u: 1px;
+  position: relative;
+  display: block;
+  box-sizing: content-box;
+  width: calc(240 * var(--u));
+  height: calc(84 * var(--u));
+  padding: 0;
+  overflow: hidden;
+  background: var(--c-night);
+  border: 3px solid var(--c-n0);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@supports (width: round(down, 100px, 10px)) {
+  .field {
+    --u: max(1px, round(down, (100cqw - 6px) / 240, 1px));
+  }
+}
+.field:focus-visible {
+  outline: 2px solid var(--c-amber);
+  outline-offset: 2px;
+}
+.field::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(8 * var(--u));
+  background: var(--c-n0);
+  border-top: var(--u) solid var(--c-shadow);
+}
+.rocky,
+.disk,
+.door {
+  position: absolute;
+  bottom: calc(8 * var(--u));
+  left: 0;
+}
+.rocky {
+  left: calc(12 * var(--u));
+  bottom: calc((6 + var(--y, 0)) * var(--u));
+  width: calc(64 * var(--u));
+  height: calc(49 * var(--u));
+  background-size: calc(var(--n) * 100%) 100%;
+  image-rendering: pixelated;
+  animation: strip steps(var(--n)) infinite;
+}
+@keyframes strip {
+  to { background-position-x: calc(var(--n) / (var(--n) - 1) * 100%); }
+}
+.disk,
+.door {
+  translate: calc(var(--x, 999) * var(--u)) 0;
+}
+.disk {
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  background: var(--c-blue);
+}
+.disk::before,
+.disk::after {
+  content: '';
+  position: absolute;
+}
+.disk::before {
+  top: 0;
+  left: calc(2 * var(--u));
+  width: calc(5 * var(--u));
+  height: calc(3 * var(--u));
+  background: var(--c-shadow);
+}
+.disk::after {
+  inset: auto calc(1 * var(--u)) 0;
+  height: calc(5 * var(--u));
+  background: var(--c-paper);
+}
+.door {
+  box-sizing: border-box;
+  width: calc(28 * var(--u));
+  height: calc(52 * var(--u));
+  background: var(--c-cream);
+  border: calc(2 * var(--u)) solid var(--c-amber);
+  border-bottom: 0;
+}
+.say {
+  margin-top: 0.75rem;
+  font: 1rem/1.3 var(--font-display), sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rocky {
+    animation: none;
+  }
+}
