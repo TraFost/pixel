@@ -1,3 +1,4 @@
+
 export type Sfx = 'click' | 'floppy' | 'crt' | 'dial' | 'page' | 'blip' | 'meow' | 'purr' | 'chord' | 'bump';
 
 const KEY = 'rahman:sound';
@@ -138,8 +139,67 @@ export function setSound(next: boolean) {
   } else {
     stopRain?.();
     stopRain = undefined;
+    stopVoice();
   }
   dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: next }));
+}
+
+const speaking = new Set<AudioBufferSourceNode>();
+const sounding = new Set<GainNode>();
+let voiceUntil = 0;
+let voiceOut: GainNode | undefined;
+
+function voiceBus(a: AudioContext) {
+  if (!voiceOut) (voiceOut = a.createGain()).connect(a.destination);
+  voiceOut.gain.cancelScheduledValues(a.currentTime);
+  voiceOut.gain.setValueAtTime(1, a.currentTime);
+  return voiceOut;
+}
+
+export function playVoice(samples: Float32Array, rate: number) {
+  if (!on) return;
+  const a = audio();
+  if (!a) return;
+  const out = voiceBus(a), buffer = a.createBuffer(1, samples.length, rate);
+  buffer.getChannelData(0).set(samples);
+  const src = a.createBufferSource();
+  src.buffer = buffer;
+  src.connect(out);
+  const seconds = buffer.duration;
+  voiceUntil = Math.max(voiceUntil, a.currentTime + 0.05);
+  src.start(voiceUntil);
+  speaking.add(src);
+  src.onended = () => speaking.delete(src);
+  const starts = voiceUntil - a.currentTime;
+  voiceUntil += seconds;
+  return { starts, seconds };
+}
+
+// Rocky's wordless sounds (lib/alien.ts), queued like speech so they never talk over it. With `under`, the
+// sound starts now and nothing waits for it: `hush` fades it out when what it was filling in for arrives.
+export function playAlien<T extends { seconds: number } | number>(make: (a: AudioContext, out: AudioNode, at: number) => T, under = false) {
+  if (!on) return;
+  const a = audio();
+  if (!a) return;
+  const at = under ? a.currentTime + 0.02 : (voiceUntil = Math.max(voiceUntil, a.currentTime + 0.05));
+  const own = a.createGain(); // its notes are scheduled ahead, so stopping has to silence this one for good
+  own.connect(voiceBus(a));
+  sounding.add(own);
+  const made = make(a, own, at), starts = at - a.currentTime, seconds = typeof made === 'number' ? made : made.seconds;
+  if (!under) voiceUntil += seconds;
+  setTimeout(() => sounding.delete(own), (starts + seconds + 1) * 1000);
+  return { starts, made, hush: () => own.gain.setTargetAtTime(0, a.currentTime, 0.02) };
+}
+
+export function stopVoice() {
+  speaking.forEach(src => src.stop());
+  speaking.clear();
+  voiceUntil = 0;
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  sounding.forEach(own => own.gain.setTargetAtTime(0, now, 0.01));
+  sounding.clear();
+  voiceOut?.gain.setTargetAtTime(0, now, 0.01); // the effects' ringing fades in 50 ms instead of trailing on
 }
 
 export function toggleSound() {
