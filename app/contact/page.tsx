@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Contact', description: 'The telephon
 
 export default function Contact() {
   return (
-    <Screen section="contact" title="Contact" lede="Pick up the telephone, or write." status="line open">
+    <Screen section="contact" title="Contact" status="line open">
       <Stationery />
     </Screen>
   );

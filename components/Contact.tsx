@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { site } from '@/content/site';
 import { play } from '@/lib/sound';
 import s from './Contact.module.css';
@@ -8,14 +8,24 @@ import s from './Contact.module.css';
 const bare = (url: string) => url.replace(/^https?:\/\//, '');
 const LINES = [
   site.email && { label: 'Email', href: `mailto:${site.email}`, text: site.email },
+  site.phone && { label: 'Phone', href: `tel:${site.phone.replace(/\s/g, '')}`, text: site.phone },
   site.github && { label: 'GitHub', href: site.github, text: bare(site.github) },
   site.linkedin && { label: 'LinkedIn', href: site.linkedin, text: bare(site.linkedin) },
+  site.x && { label: 'X', href: site.x, text: bare(site.x) },
   site.cv && { label: 'CV', href: site.cv, text: 'Download (PDF)' },
 ].filter(line => !!line);
 
 export function Stationery() {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [time, setTime] = useState('--:--');
+
+  useEffect(() => {
+    const tick = () => setTime(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }));
+    tick();
+    const timer = setInterval(tick, 15_000);
+    return () => clearInterval(timer);
+  }, []);
 
   const copy = async () => {
     await navigator.clipboard.writeText(site.email);
@@ -24,9 +34,8 @@ export function Stationery() {
   };
 
   return (
-    <div className={s.sheet}>
+    <div className={s.sheet} data-fit>
       <header className={s.head}>
-        <p className="label">From the desk of</p>
         <p className={s.name}>{site.fullName}</p>
         <p className="label">{site.location}</p>
       </header>
@@ -83,6 +92,8 @@ export function Stationery() {
             : <p>There is nothing to post it to yet. An address is coming.</p>}
         </div>
       </div>
+
+      <p className={`label ${s.foot}`}>Local time on this desk <span>{time} WIB</span></p>
     </div>
   );
 }
