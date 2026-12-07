@@ -1,19 +1,23 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Go } from '@/components/Travel';
-import { sections, tour } from '@/content/site';
-import { play, PURR_SECONDS, SOUND_EVENT, soundWanted, toggleSound } from '@/lib/sound';
+import { guide, sections } from '@/content/site';
+import { eridian } from '@/lib/alien';
+import { play, playAlien, PURR_SECONDS, SOUND_EVENT, soundWanted, stopVoice, toggleSound } from '@/lib/sound';
 import room from './room.json';
 import s from './PixelRoom.module.css';
 
 type Box = { x: number; y: number; w: number; h: number };
+type Spot = (typeof sections)[number]['key'] | 'radio' | 'cat';
 
-let toured = false;
 let inBed = false;
 
+const RockyTalk = lazy(() => import('./RockyTalk').then(m => ({ default: m.RockyTalk }))); // loaded when he is first clicked
+
 const WALK = 40; // art pixels a second
+const HELLO = 9000; // milliseconds his greeting stays up
 const POSES = ['run', 'wave', 'sleep', 'watch', 'talk', 'offer', 'bump', 'notice', 'tinker'] as const;
 type Pose = (typeof POSES)[number];
 type Point = { x: number; y: number };
@@ -31,37 +35,24 @@ const outline = (b: Box): CSSProperties => ({
 
 export function PixelRoom() {
   const stage = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<number | null>(null);
-  const [lines, setLines] = useState(tour);
   const [sound, setSound] = useState(true);
   const [purring, setPurring] = useState(false);
+  const [pointed, setPointed] = useState<Spot | null>(null);
   const leftCat = useRef(-Infinity);
-  const lit = step === null ? undefined : lines[step].spot;
+
+  // What the mouse or the keyboard is on, so Rocky can look at it.
+  const point = (spot: Spot) => ({
+    onPointerEnter: (e: PointerEvent) => { if (e.pointerType === 'mouse') setPointed(spot); },
+    onPointerLeave: () => setPointed(null),
+    onFocus: () => setPointed(spot),
+    onBlur: () => setPointed(null),
+  });
 
   useLayoutEffect(() => {
     const el = stage.current!, boxes = sections.map(sec => room.hotspots[sec.key]);
     const mid = (Math.min(...boxes.map(b => b.x)) + Math.max(...boxes.map(b => b.x + b.w))) / 2;
     el.scrollLeft = (mid / room.w) * el.scrollWidth - el.clientWidth / 2;
   }, []);
-
-  const startTour = () => {
-    const el = stage.current!;
-    setLines(tour.filter(line => !line.pan || el.scrollWidth > el.clientWidth));
-    setStep(0);
-  };
-  useEffect(() => {
-    if (!toured) startTour();
-  }, []);
-  const endTour = () => {
-    setStep(null);
-    toured = true;
-  };
-
-  useEffect(() => {
-    if (!lit) return;
-    const el = stage.current!, b = room.hotspots[lit];
-    el.scrollTo({ left: ((b.x + b.w / 2) / room.w) * el.scrollWidth - el.clientWidth / 2, behavior: 'smooth' });
-  }, [lit]);
 
   useEffect(() => {
     if (!purring) return;
@@ -77,130 +68,76 @@ export function PixelRoom() {
   }, []);
 
   return (
-    <>
-      <div ref={stage} className={s.stage} style={{ background: room.wall }}>
-        <div className={s.scene}>
-          <div className={s.room} style={{ '--floor': room.floor.y / room.h, '--px': 1 / room.h } as CSSProperties}>
-            <Image
-              className={s.base}
-              src="/art/room.png"
-              width={room.w}
-              height={room.h}
-              unoptimized
-              priority
-              alt="A pixel-art room on a rainy night. Someone asleep in the bed under the window, a desk with a glowing CRT computer, floppy disks, a notebook and a telephone, an orange cat sitting on the chair, a print of Guts from Berserk above the lamp, a bookshelf with a radio on top, and Rocky from Project Hail Mary, who walks in, waves, and keeps guard on the bed."
+    <div ref={stage} className={s.stage} style={{ background: room.wall }}>
+      <div className={s.scene}>
+        <div className={s.room} style={{ '--floor': room.floor.y / room.h, '--px': 1 / room.h } as CSSProperties}>
+          <Image
+            className={s.base}
+            src="/art/room.png"
+            width={room.w}
+            height={room.h}
+            unoptimized
+            priority
+            alt="A pixel-art room on a rainy night. Someone asleep in the bed under the window, a desk with a glowing CRT computer, floppy disks, a notebook and a telephone, an orange cat sitting on the chair, a print of Guts from Berserk above the lamp, a bookshelf with a radio on top, and Rocky from Project Hail Mary, who waves from the rug, then keeps guard on the bed."
+          />
+          {room.loops.filter(a => sound || a.name !== 'notes').map(a => (
+            <span
+              key={a.name}
+              aria-hidden
+              className={s.loop}
+              style={{ ...place(a), ...strip(a.name) }}
             />
-            {room.loops.filter(a => sound || a.name !== 'notes').map(a => (
-              <span
-                key={a.name}
-                aria-hidden
-                className={s.loop}
-                style={{ ...place(a), ...strip(a.name) }}
-              />
-            ))}
-            <Rocky onMeetCat={() => { play('meow'); setPurring(true); }} />
-            {sections.map(spot => {
-              const b = room.hotspots[spot.key];
-              return (
-                <Go key={spot.key} href={spot.href} label={spot.loading} sfx={spot.sfx} onClick={endTour} className={s.spot} style={place(b)} data-lit={lit === spot.key || undefined}>
-                  <span aria-hidden className={s.hi} style={outline(b)} />
-                  <span className={s.tip}>{spot.title}<span className="sr-only"> ({spot.object})</span></span>
-                </Go>
-              );
-            })}
-            <button
-              type="button"
-              className={s.spot}
-              style={place(room.hotspots.radio)}
-              aria-pressed={sound}
-              data-lit={lit === 'radio' || undefined}
-              onClick={() => { toggleSound(); play('click'); }}
-            >
-              <span aria-hidden className={s.hi} style={outline(room.hotspots.radio)} />
-              <span className={s.tip}><span className="sr-only">Sound (the radio): </span><span aria-hidden>Radio: </span>{sound ? 'on' : 'off'}</span>
-            </button>
-            <button
-              type="button"
-              className={s.spot}
-              style={place(room.hotspots.cat)}
-              aria-label="Pet the cat"
-              data-lit={lit === 'cat' || undefined}
-              onPointerEnter={e => { if (e.pointerType === 'mouse' && performance.now() - leftCat.current > 1500) play('meow'); }}
-              onPointerLeave={() => { leftCat.current = performance.now(); }}
-              onClick={() => { play('purr'); setPurring(true); }}
-            >
-              <span aria-hidden className={s.hi} style={outline(room.hotspots.cat)} />
-              {purring && <span aria-hidden className={s.loop} style={strip('cat-alt')} />}
-            </button>
-          </div>
+          ))}
+          <Rocky pointed={pointed} wide={() => stage.current!.scrollWidth > stage.current!.clientWidth} onMeetCat={() => { play('meow'); setPurring(true); }} />
+          {sections.map(spot => {
+            const b = room.hotspots[spot.key];
+            return (
+              <Go key={spot.key} href={spot.href} label={spot.loading} sfx={spot.sfx} className={s.spot} style={place(b)} {...point(spot.key)}>
+                <span aria-hidden className={s.hi} style={outline(b)} />
+                <span className={s.tip}>{spot.title}<span className="sr-only"> ({spot.object})</span></span>
+              </Go>
+            );
+          })}
+          <button
+            type="button"
+            className={s.spot}
+            style={place(room.hotspots.radio)}
+            aria-pressed={sound}
+            onClick={() => { toggleSound(); play('click'); }}
+            {...point('radio')}
+          >
+            <span aria-hidden className={s.hi} style={outline(room.hotspots.radio)} />
+            <span className={s.tip}><span className="sr-only">Sound (the radio): </span><span aria-hidden>Radio: </span>{sound ? 'on' : 'off'}</span>
+          </button>
+          <button
+            type="button"
+            className={s.spot}
+            style={place(room.hotspots.cat)}
+            aria-label="Pet the cat"
+            {...point('cat')}
+            onPointerEnter={e => {
+              if (e.pointerType !== 'mouse') return;
+              setPointed('cat');
+              if (performance.now() - leftCat.current > 1500) play('meow');
+            }}
+            onPointerLeave={() => { setPointed(null); leftCat.current = performance.now(); }}
+            onClick={() => { play('purr'); setPurring(true); }}
+          >
+            <span aria-hidden className={s.hi} style={outline(room.hotspots.cat)} />
+            {purring && <span aria-hidden className={s.loop} style={strip('cat-alt')} />}
+          </button>
         </div>
       </div>
-
-      {step === null
-        ? <button type="button" className={`btn ${s.help}`} aria-label="Show the tour again" onClick={startTour}>?</button>
-        : <Tour lines={lines} step={step} onNext={() => (step + 1 < lines.length ? setStep(step + 1) : endTour())} onSkip={endTour} />}
-    </>
+    </div>
   );
 }
 
-function Tour({ lines, step, onNext, onSkip }: { lines: typeof tour; step: number; onNext: () => void; onSkip: () => void }) {
-  const { text } = lines[step];
-  const [typed, setTyped] = useState({ step, n: 0 });
-  const shown = typed.step === step ? typed.n : 0;
-  const box = useRef<HTMLElement>(null), next = useRef<HTMLButtonElement>(null);
-  const [onTop, setOnTop] = useState(false);
-  const typing = shown < text.length, last = step === lines.length - 1;
-
-  useLayoutEffect(() => {
-    const check = () => {
-      const lit = document.querySelector('[data-lit]');
-      setOnTop(!!lit && lit.getBoundingClientRect().bottom > innerHeight - box.current!.offsetHeight - 16);
-    };
-    check();
-    addEventListener('resize', check);
-    return () => removeEventListener('resize', check);
-  }, [step]);
-
-  useEffect(() => {
-    next.current?.focus();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setTyped({ step, n: text.length });
-    const timer = setInterval(() => setTyped(t => (t.step !== step ? { step, n: 1 } : t.n < text.length ? { step, n: t.n + 1 } : t)), 24);
-    return () => clearInterval(timer);
-  }, [step, text]);
-
-  useEffect(() => {
-    if (shown && typing) play('blip');
-  }, [shown, typing]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onSkip(); };
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  });
-
-  return (
-    <section ref={box} className={`${s.tour} paper`} aria-label="Tour of the room" data-top={onTop || undefined}>
-      <header>
-        <span className="label">The room</span>
-        <span className={s.pips} aria-hidden>{lines.map((_, i) => <i key={i} data-done={i <= step || undefined} />)}</span>
-        <span className="sr-only">Step {step + 1} of {lines.length}</span>
-      </header>
-      <p aria-hidden>{text.slice(0, shown)}<span className={s.ghost}>{text.slice(shown)}</span></p>
-      <p className="sr-only" aria-live="polite">{text}</p>
-      <footer>
-        <button type="button" className={s.skip} onClick={onSkip}>Skip</button>
-        <button ref={next} type="button" className="btn" onClick={() => (typing ? setTyped({ step, n: text.length }) : onNext())}>
-          {last && !typing ? 'Start' : 'Next'} <span aria-hidden className={typing ? undefined : s.blink}>▶</span>
-        </button>
-      </footer>
-    </section>
-  );
-}
-
-function Rocky({ onMeetCat }: { onMeetCat: () => void }) {
-  const el = useRef<HTMLSpanElement>(null);
+function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () => boolean; onMeetCat: () => void }) {
+  const el = useRef<HTMLSpanElement>(null), bubble = useRef<HTMLSpanElement>(null);
   const [pose, setPose] = useState<Pose>('run');
+  const [hello, setHello] = useState('');
   const [line, setLine] = useState('');
+  const [talking, setTalking] = useState(false);
   const walk = useRef<Animation[]>([]);
   const me = useRef<{ busy: boolean; held: boolean; pose: Pose; bump?: () => void }>({ busy: false, held: false, pose: 'run' });
   const rocky = room.actors.rocky;
@@ -233,6 +170,13 @@ function Rocky({ onMeetCat }: { onMeetCat: () => void }) {
       walk.current = [];
     };
     const hop = (to: Point) => go(to, 450 + Math.abs(to.y - at.y) * 3, to.y < at.y ? 'cubic-bezier(0.3, 1.5, 0.6, 1)' : 'cubic-bezier(0.4, -0.5, 0.7, 0)');
+    // Said once per full page load, in place of a tour: how the room works, in one bubble.
+    const greet = () => {
+      const said = [matchMedia('(hover: none)').matches ? guide.touch : guide.hello, wide() ? guide.pan : ''].join(' ').trim();
+      setHello(said);
+      playAlien((a, out, now) => eridian(a, out, now, said));
+      setTimeout(() => setHello(''), HELLO);
+    };
     const settle = async () => {
       act('watch');
       await pause(7000);
@@ -255,11 +199,10 @@ function Rocky({ onMeetCat }: { onMeetCat: () => void }) {
       }
     };
     const arrive = async () => {
-      const art = node.parentElement!.getBoundingClientRect(), scene = node.parentElement!.parentElement!.getBoundingClientRect();
-      put(at = { x: ((scene.right - art.left) / art.height) * room.h + rocky.w, y: floor }); // just past the right-hand edge of the screen
-      await go(rug);
+      put(at = rug); // already there when the page appears, so nobody has to wait to meet him
       act('wave');
-      await pause(3600);
+      greet();
+      await pause(HELLO);
       act('run');
       await go(cat);
       act('notice');
@@ -275,6 +218,7 @@ function Rocky({ onMeetCat }: { onMeetCat: () => void }) {
     if (inBed || still) {
       put(bed);
       act('sleep');
+      if (!inBed) greet();
     }
     (still ? Promise.resolve() : inBed ? rounds() : arrive().then(rounds)).catch(() => {}); // leaving the room rejects whatever he was waiting on
     return () => {
@@ -282,6 +226,18 @@ function Rocky({ onMeetCat }: { onMeetCat: () => void }) {
       walk.current.forEach(a => a.cancel());
     };
   }, []);
+
+  const text = talking ? line : hello || line;
+  // He looks at whatever the visitor points at, and says nothing: the object's own label says what it is.
+  const face: Pose = pointed && !talking && (pose === 'sleep' || pose === 'watch' || pose === 'tinker') ? 'notice' : pose;
+
+  useLayoutEffect(() => {
+    const node = bubble.current;
+    if (!node) return;
+    node.style.setProperty('--nudge', '0px');
+    const box = node.getBoundingClientRect();
+    node.style.setProperty('--nudge', `${Math.max(8 - box.left, 0) + Math.min(innerWidth - 8 - box.right, 0)}px`); // kept on screen
+  }, [text]);
 
   const hold = (held: boolean) => {
     me.current.held = held;
@@ -296,10 +252,13 @@ function Rocky({ onMeetCat }: { onMeetCat: () => void }) {
     if (self.busy) return;
     self.busy = true;
     walk.current.forEach(a => a.pause());
-    setPose('talk');
-    setLine('Amaze!');
-    play('chord');
-    await wait(1800);
+    stopVoice();
+    setHello('');
+    setTalking(true); // the dialogue takes over until it is closed
+  };
+
+  const offerFist = async () => {
+    const self = me.current;
     setPose('offer');
     setLine('Fist my bump');
     const bumped = await new Promise<boolean>(done => {
@@ -313,6 +272,12 @@ function Rocky({ onMeetCat }: { onMeetCat: () => void }) {
       play('bump');
       await wait(900);
     }
+    return bumped;
+  };
+
+  const rest = () => {
+    const self = me.current;
+    setTalking(false);
     self.busy = false;
     setPose(self.pose);
     hold(self.held);
@@ -320,15 +285,21 @@ function Rocky({ onMeetCat }: { onMeetCat: () => void }) {
 
   return (
     <span ref={el} className={s.actor} style={{ '--w': rocky.w, '--h': rocky.h } as CSSProperties}>
-      {POSES.map(p => <span key={p} aria-hidden className={s.loop} style={{ ...strip(`rocky-${p}`), visibility: p === pose ? 'visible' : 'hidden' }} />)}
-      {line && <span className={s.say} role="status">{line}</span>}
+      <span className={s.body} data-thump={face === 'talk' || undefined}>
+        {POSES.map(p => <span key={p} aria-hidden className={s.loop} style={{ ...strip(`rocky-${p}`), visibility: p === face ? 'visible' : 'hidden' }} />)}
+        <span aria-hidden className={s.leg}><span className={s.loop} style={strip('rocky-talk')} /></span>
+      </span>
+      {text && <span ref={bubble} className={s.bubble} role="status">{text}</span>}
+      {talking && <Suspense><RockyTalk pose={setPose} bump={offerFist} onClose={rest} /></Suspense>}
       <button
         type="button"
-        aria-label={pose === 'offer' ? 'Bump Rocky’s fist' : 'Say hello to Rocky'}
+        aria-label={pose === 'offer' ? 'Bump Rocky’s fist' : 'Talk to Rocky'}
         onPointerEnter={e => { if (e.pointerType === 'mouse') hold(true); }}
         onPointerLeave={() => hold(false)}
         onClick={wake}
-      />
+      >
+        {!talking && <span aria-hidden className={s.tip}>Talk</span>}
+      </button>
     </span>
   );
 }

@@ -1,0 +1,196 @@
+/* Rocky's dialogue box: the translator Grace builds in the book, as one of this site's windows. His chords
+   go in, English comes out a word at a time, and the dictionary grows. */
+.box {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  z-index: 2;
+  width: min(36rem, 100vw - 1rem);
+  color: var(--fg);
+  background: var(--bg);
+  border: 3px solid var(--c-n0);
+  box-shadow: 6px 6px 0 var(--c-n0);
+  animation: rise 0.25s steps(4) backwards;
+}
+.box[data-top] {
+  top: max(0.75rem, env(safe-area-inset-top));
+  bottom: auto;
+}
+.from {
+  margin-left: 0.6rem;
+  opacity: 0.7;
+}
+
+/* The transcript: who spoke on the left, what was said on the right. */
+.said {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  gap: 0.5rem 0.7rem;
+  padding: 0.7rem 0.8rem 0.6rem;
+}
+.said[data-busy] {
+  cursor: pointer;
+}
+.who {
+  padding-top: 0.25rem;
+  font: 0.6875rem/1 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.who[data-rocky] {
+  padding-top: 0.45rem;
+  color: var(--accent);
+}
+.you {
+  margin: 0;
+  font: 0.9rem/1.3 var(--font-sans), sans-serif;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.line {
+  height: 3.9em;
+  margin: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  font: 1.2rem/1.3 var(--font-display), sans-serif;
+}
+/* A word still in Eridian: its letters hold the space, and the notes of its chord are drawn over them, each
+   at the height of its pitch. */
+.chord {
+  position: relative;
+  color: transparent;
+  user-select: none;
+}
+.chord i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(0.1em + var(--n) * 0.085em);
+  height: 3px;
+  background: var(--c-sage);
+}
+.chord i:nth-child(2) { right: 40%; }
+.chord i:nth-child(3) { left: 35%; }
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 3px solid var(--c-n0);
+}
+.choice {
+  position: relative;
+  min-height: 44px;
+  padding: 0.3rem 0.5rem 0.3rem 1.8rem;
+  font: 1.05rem/1.2 var(--font-display), sans-serif;
+  text-align: left;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.choice::before {
+  content: '▶';
+  position: absolute;
+  left: 0.7rem;
+  font-size: 0.75em;
+  line-height: 1.6;
+  color: var(--accent);
+  opacity: 0;
+}
+.choice[data-go] {
+  color: var(--c-cream);
+}
+.choice:is(:hover, :focus-visible) {
+  background: var(--rule);
+}
+.choice:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+.choice:focus-visible,
+.voice:focus-visible,
+.row input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem 0.5rem 0.7rem;
+  background: var(--c-n0);
+}
+.prompt {
+  font: 600 1.2rem/1 var(--font-display), sans-serif;
+  color: var(--accent);
+}
+.row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.3rem;
+  font: 1rem var(--font-mono), monospace;
+  color: var(--fg);
+  caret-color: var(--accent);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.row input::placeholder {
+  color: var(--muted);
+}
+.voice {
+  position: relative;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.voice::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - 44px) / 2) 0;
+}
+.bar {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 12px;
+  appearance: none;
+  border: 2px solid var(--c-paper);
+  background: var(--c-n0);
+}
+.bar::-webkit-progress-bar {
+  background: var(--c-n0);
+}
+.bar::-webkit-progress-value {
+  background: var(--accent);
+}
+.bar::-moz-progress-bar {
+  background: var(--accent);
+}
+
+@media (max-width: 30rem) {
+  .from { display: none; }
+  .line { font-size: 1.1rem; }
+  .choices { grid-template-columns: 1fr; }
+}
+/* A short screen (a phone on its side): everything tighter, the choices in a row. */
+@media (max-height: 30rem) {
+  .box { width: min(46rem, 100vw - 1rem); }
+  .said { padding-block: 0.4rem; }
+  .line { height: 2.6em; font-size: 1rem; }
+  .choices { display: flex; flex-wrap: wrap; }
+}
+@keyframes rise {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    animation: none;
+  }
+}
