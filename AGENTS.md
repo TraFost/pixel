@@ -55,16 +55,18 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   A "Talk" label shows under him on hover and focus, and always on a touch screen.
 
 **Rocky as the guide**
-- There is no tour. Rocky greets the visitor in a bubble above him (below him on a touch
-  screen, where the object labels always show and would cover it). The lines are in
-  `content/site.ts` (`guide`). They must not talk about Rahman: they only explain the room.
-- He greets once per full page load, from the rug (under reduced motion, from the bed): that things
-  open when clicked, and how to talk to him. He says it aloud in his spoken voice, not in chords, once
-  the voice has loaded and the browser allows sound (the first click or key press); the bubble shows
-  again while he speaks. If that takes more than 30 seconds, or the dialogue opens first, he does not
-  say it. Where the voice may not load (data saving, 2G/3G) he greets in chords. On a touch screen the greeting says to tap, and
-  where the room is wider than the screen it adds that it can be dragged. Coming back from a page does
-  not repeat it.
+- Rocky introduces the room himself, in a bubble above him (below him on a touch screen, where the
+  object labels always show and would cover it). The lines are in `content/site.ts` (`guide`), one
+  step each. They must not talk about Rahman: they only explain the room.
+- He does it once per full page load, from the rug (under reduced motion, from the bed, asleep): a
+  hello, then one line for each thing that can be clicked (computer, floppy disks, notebook, telephone,
+  radio, cat), and last how to open things and talk to him. While he names a thing its outline and
+  label show, as on hover. On a touch screen the last line says to tap, and where the room is wider
+  than the screen he adds that it can be dragged. He stays on the rug until he has finished.
+- Each line is said aloud in his spoken voice, not in chords, if the voice has loaded and the browser
+  allows sound (after the first click or key press); a line that cannot be spoken is shown for long
+  enough to read. Where the voice may not load (data saving, 2G/3G) the lines are in chords. Opening
+  the dialogue ends the introduction. Coming back from a page does not repeat it.
 - Point at an object with the mouse, or move keyboard focus to it, and he turns to look (`notice`) if he
   is standing still or asleep. He says nothing: the object's label already says what it opens, and a
   bubble on every hover was annoying. What each object opens is a hand-written answer in the dialogue

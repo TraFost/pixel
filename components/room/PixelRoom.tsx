@@ -19,8 +19,8 @@ let inBed = false;
 const RockyTalk = lazy(() => import('./RockyTalk').then(m => ({ default: m.RockyTalk })));
 
 const WALK = 40;
-const HELLO = 9000;
-const HELLO_LATE = 30000;
+const READ = 1100;
+const HEAR = 1500;
 const POSES = ['run', 'wave', 'sleep', 'watch', 'talk', 'offer', 'bump', 'notice', 'tinker'] as const;
 type Pose = (typeof POSES)[number];
 type Point = { x: number; y: number };
@@ -41,6 +41,7 @@ export function PixelRoom() {
   const [sound, setSound] = useState(true);
   const [purring, setPurring] = useState(false);
   const [pointed, setPointed] = useState<Spot | null>(null);
+  const [shown, setShown] = useState<Spot | null>(null);
   const leftCat = useRef(-Infinity);
 
   const point = (spot: Spot) => ({
@@ -90,11 +91,11 @@ export function PixelRoom() {
               style={{ ...place(a), ...strip(a.name) }}
             />
           ))}
-          <Rocky pointed={pointed} wide={() => stage.current!.scrollWidth > stage.current!.clientWidth} onMeetCat={() => { play('meow'); setPurring(true); }} />
+          <Rocky pointed={pointed} onShow={setShown} wide={() => stage.current!.scrollWidth > stage.current!.clientWidth} onMeetCat={() => { play('meow'); setPurring(true); }} />
           {sections.map(spot => {
             const b = room.hotspots[spot.key];
             return (
-              <Go key={spot.key} href={spot.href} label={spot.loading} sfx={spot.sfx} className={s.spot} style={place(b)} {...point(spot.key)}>
+              <Go key={spot.key} href={spot.href} label={spot.loading} sfx={spot.sfx} className={s.spot} style={place(b)} data-shown={shown === spot.key || undefined} {...point(spot.key)}>
                 <span aria-hidden className={s.hi} style={outline(b)} />
                 <span className={s.tip}>{spot.title}<span className="sr-only"> ({spot.object})</span></span>
               </Go>
@@ -104,6 +105,7 @@ export function PixelRoom() {
             type="button"
             className={s.spot}
             style={place(room.hotspots.radio)}
+            data-shown={shown === 'radio' || undefined}
             aria-pressed={sound}
             onClick={() => { toggleSound(); play('click'); }}
             {...point('radio')}
@@ -115,6 +117,7 @@ export function PixelRoom() {
             type="button"
             className={s.spot}
             style={place(room.hotspots.cat)}
+            data-shown={shown === 'cat' || undefined}
             aria-label="Pet the cat"
             {...point('cat')}
             onPointerEnter={e => {
@@ -134,7 +137,7 @@ export function PixelRoom() {
   );
 }
 
-function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () => boolean; onMeetCat: () => void }) {
+function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wide: () => boolean; onShow: (spot: Spot | null) => void; onMeetCat: () => void }) {
   const el = useRef<HTMLSpanElement>(null), bubble = useRef<HTMLSpanElement>(null);
   const [pose, setPose] = useState<Pose>('run');
   const [hello, setHello] = useState('');
@@ -147,7 +150,7 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
   useEffect(() => {
     const node = el.current!, { rug, cat, bed, desk } = rocky.stops, floor = rug.y, self = me.current;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let at = bed, alive = true, deaf = () => {};
+    let at = bed, alive = true;
     const put = (to: Point) => {
       node.style.setProperty('--at-x', String(to.x));
       node.style.setProperty('--at-y', String(to.y));
@@ -172,43 +175,39 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
       walk.current = [];
     };
     const hop = (to: Point) => go(to, 450 + Math.abs(to.y - at.y) * 3, to.y < at.y ? 'cubic-bezier(0.3, 1.5, 0.6, 1)' : 'cubic-bezier(0.4, -0.5, 0.7, 0)');
-    const greet = () => {
-      const said = [matchMedia('(hover: none)').matches ? guide.touch : guide.hello, wide() ? guide.pan : ''].join(' ').trim();
-      let hide: ReturnType<typeof setTimeout>;
-      const show = (ms: number) => {
-        clearTimeout(hide);
+    const intro = async (moving: boolean) => {
+      const touch = matchMedia('(hover: none)').matches, last = guide.steps.length - 1;
+      const steps: { say: string; touch?: string; spot?: Spot }[] = [...guide.steps.slice(0, last), ...(wide() ? [{ say: guide.pan }] : []), guide.steps[last]];
+      const lines = steps.map(step => (touch && step.touch) || step.say);
+      const turn = speech.turn, clips = new Map<string, Extract<FromVoice, { type: 'audio' }>>();
+      const voiced = soundWanted() && roomy();
+      if (voiced) {
+        const pin = import('@/lib/rocky').then(m => m.ROCKY_VOICE);
+        const ask = async () => {
+          const { speaker } = await pin;
+          lines.forEach(line => say(line, { voice: speaker }));
+        };
+        speech.heard = message => {
+          if (message.type === 'ready') ask();
+          if (message.type === 'audio' && message.turn === turn) clips.set(message.text, message);
+        };
+        if (speech.state === 'on') ask();
+        else if (speech.state === 'off') pin.then(startSpeech);
+      }
+      for (const [n, said] of lines.entries()) {
         setHello(said);
-        hide = setTimeout(() => setHello(''), ms);
-      };
-      show(HELLO);
-      if (!soundWanted()) return;
-      if (!roomy()) return void playAlien((a, out, now) => eridian(a, out, now, said));
-      const turn = speech.turn, clips: Extract<FromVoice, { type: 'audio' }>[] = [], until = performance.now() + HELLO_LATE;
-      const pin = import('@/lib/rocky').then(m => m.ROCKY_VOICE);
-      const ask = async () => {
-        const { speaker } = await pin;
-        said.match(/(?:[^.!?]{1,12}[.!?]+\s*)*[^.!?]+[.!?]+/g)!.forEach(piece => say(piece.trim(), { voice: speaker }));
-      };
-      const flush = () => {
-        if (!alive || self.busy || speech.turn !== turn || performance.now() > until) return void (clips.length = 0);
-        while (clips.length) {
-          const played = playVoice(clips[0].samples, clips[0].rate);
-          if (!played) return;
-          clips.shift();
-          show((played.starts + played.seconds) * 1000 + 600);
-        }
-      };
-      speech.heard = message => {
-        if (message.type === 'ready') ask();
-        if (message.type === 'audio' && message.turn === turn) {
-          clips.push(message);
-          flush();
-        }
-      };
-      if (speech.state === 'on') ask();
-      else if (speech.state === 'off') pin.then(startSpeech);
-      addEventListener(SOUND_EVENT, flush);
-      deaf = () => removeEventListener(SOUND_EVENT, flush);
+        onShow(steps[n].spot ?? null);
+        if (moving) act(n && n < lines.length - 1 ? 'talk' : 'wave');
+        for (let waited = 0; voiced && speech.state === 'on' && !clips.has(said) && waited < HEAR; waited += 100) await wait(100);
+        const clip = clips.get(said), spoken = clip && playVoice(clip.samples, clip.rate);
+        const sung = !voiced && soundWanted() ? playAlien((a, out, now) => eridian(a, out, now, said)) : undefined;
+        const heard = spoken ? spoken.starts + spoken.seconds : sung ? sung.starts + sung.made.seconds : 0;
+        await wait(Math.max(heard * 1000 + 250, READ + said.length * 45));
+        if (!alive) throw new Error('left the room');
+        if (self.busy || speech.turn !== turn) return onShow(null);
+      }
+      setHello('');
+      onShow(null);
     };
     const settle = async () => {
       act('watch');
@@ -233,9 +232,8 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
     };
     const arrive = async () => {
       put(at = rug);
-      act('wave');
-      greet();
-      await pause(HELLO);
+      await intro(true);
+      await pause(300);
       act('run');
       await go(cat);
       act('notice');
@@ -251,12 +249,11 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
     if (inBed || still) {
       put(bed);
       act('sleep');
-      if (!inBed) greet();
+      if (!inBed) intro(false).catch(() => {});
     }
     (still ? Promise.resolve() : inBed ? rounds() : arrive().then(rounds)).catch(() => {}); // leaving the room rejects whatever he was waiting on
     return () => {
       alive = false;
-      deaf();
       walk.current.forEach(a => a.cancel());
     };
   }, []);

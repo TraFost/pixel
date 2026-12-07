@@ -12,7 +12,7 @@ Rahman chose these. Do not reopen them.
 - Sound is on by default. The radio in the room switches it.
 - Objects navigate to pages with an animated transition. There are no side panels.
 - The art source is an Aseprite file, and he wants it hand-drawn there eventually.
-- Touch screens show the outlines and the object labels all the time: there is no tour, and nothing to
+- Touch screens show the outlines and the object labels all the time: there is nothing to
   hover with.
 - An upright tablet shows the desk large and pans, like a phone. It does not shrink the room to fit.
 

@@ -203,7 +203,7 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
   opacity: 0;
   pointer-events: none;
 }
-:is(.spot, .actor button):is(:hover, :focus-visible) :is(.hi, .tip) {
+:is(.spot, .actor button):is(:hover, :focus-visible, [data-shown]) :is(.hi, .tip) {
   opacity: 1;
 }
 @media (hover: none) {

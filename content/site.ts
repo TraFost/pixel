@@ -90,7 +90,15 @@ export const sections = [
 ] as const;
 
 export const guide = {
-  hello: 'Human! Hello hello! Click thing, it opens. Or click me, we talk.',
-  touch: 'Human! Hello hello! Tap thing, it opens. Or tap me, we talk.',
+  steps: [
+    { say: 'Human! Hello hello! I am Rocky. I show you room.' },
+    { spot: 'work', say: 'Computer opens Work.' },
+    { spot: 'notes', say: 'Floppy disks open Notes.' },
+    { spot: 'about', say: 'Notebook opens About.' },
+    { spot: 'contact', say: 'Telephone opens Contact.' },
+    { spot: 'radio', say: 'Radio is sound. On, off.' },
+    { spot: 'cat', say: 'Cat likes pets.' },
+    { say: 'Click thing, it opens. Or click me, we talk!', touch: 'Tap thing, it opens. Or tap me, we talk!' },
+  ],
   pan: 'Room is wider than screen. Drag sideways.',
-};
+} as const;
