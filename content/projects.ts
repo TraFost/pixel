@@ -17,7 +17,7 @@ export const projects: Project[] = [
     title: 'Making meeting transcription more reliable',
     summary: 'Investigating how to make Indonesian meeting transcription more accurate, especially when several people are talking and the recording quality is unpredictable.',
     tags: ['Speech AI', 'ASR', 'Diarisation', 'Evaluation'],
-    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work'], ['Stack', 'Python, TypeScript, Whisper, Faster-Whisper, WhisperX, OpenRouter, Docker']],
+    facts: [['Year', '2026'], ['Role', 'Data AI Engineer'], ['Context', 'Professional work'], ['Stack', 'Python, TypeScript, Whisper, Faster-Whisper, WhisperX, OpenRouter, Docker']],
     glance: [
       'Compared three speech recognition models on real meeting recordings.',
       'Experimented with voice activity detection, speaker diarisation, and word-level alignment.',
@@ -95,7 +95,7 @@ export const projects: Project[] = [
     title: 'An automotive sales agent with retrieval',
     summary: 'Building an AI sales assistant that can retrieve product information, calculate financing options, and keep context throughout customer conversations.',
     tags: ['Agents', 'RAG', 'Tool calling', 'Backend'],
-    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work in financial services'], ['Stack', 'TypeScript, Bun, PostgreSQL, Redis, OpenRouter, Groq, hybrid RAG']],
+    facts: [['Year', '2026'], ['Role', 'Data AI Engineer'], ['Context', 'Professional work in financial services'], ['Stack', 'TypeScript, Bun, PostgreSQL, Redis, OpenRouter, Groq, hybrid RAG']],
     glance: [
       'Five tools for vehicle recommendations, promotions, financing, specifications, and budget-based searches.',
       'Separate general and vehicle-specific customer preferences, used across conversations and in follow-ups.',
@@ -460,7 +460,7 @@ export const projects: Project[] = [
           'The print above the lamp uses fixed colours. At 42×32 pixels the room’s light map dithered it into mud, so it is the one object the lamp does not light.',
           'There is no navigation bar. Every page has one way out, back to the room, so moving between sections costs an extra click. In return nothing sits on top of the room.',
           'Sound is on by default, which browsers only permit after a first click or key press. The radio on the shelf switches it off, and so does the M key.',
-          'Animation is six small sprite strips (rain, steam, a text cursor, the sleeper’s z’s, notes from the radio, the cat’s tail) cut from the twelve frames and stepped by CSS, plus one more for the cat when it is petted. Rocky has nine strips of his own, one per pose. A script walks him in from off-screen, has him wave, meet the cat and settle on the bed, and now and then sends him to the desk to tinker; every step lands on a whole art pixel. Click him and he stops to talk. They all stop when the system asks for reduced motion.',
+          'Animation is six small sprite strips (rain, steam, a text cursor, the sleeper’s z’s, notes from the radio, the cat’s tail) cut from the twelve frames and stepped by CSS, plus one more for the cat when it is petted. Rocky has nine strips of his own, one per pose. He is standing on the rug when the room appears. A script has him wave, meet the cat and settle on the bed, and now and then sends him to the desk to tinker; every step lands on a whole art pixel. Click him and he stops to talk. They all stop when the system asks for reduced motion.',
         ],
       },
       {
