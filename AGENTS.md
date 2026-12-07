@@ -84,13 +84,14 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 - Rocky talks as he does in the book and the film: "I", short flat sentences, no articles or contractions,
   "no" before a verb where English says "do not" ("No understand"), ", statement" after something he insists on, a word said
   three times for emphasis, feelings stated outright, and ", question?" where a question ends.
-- Once the language model is loaded it writes the answers about Rahman (who he is, his work, projects,
+- Once the language model is loaded it writes the answers about Rahman (his work, projects,
   notes, skills, study, contact, interests, goals). The matching hand-written line from `lib/rocky.ts`,
   built from `content/*.ts`, is what it is given as the facts, and that line still decides which page can
   be offered. If the model answers that the site does not say, when the facts were in front of it, Rocky
   says the hand-written line instead. Until the model is loaded, or where it cannot run, the hand-written
   line is the answer. Small talk, greetings, the room, things the site does not say, private things and a
-  name the site never mentions are always hand-written. Three suggested questions in the box are all
+  name the site never mentions are always hand-written. So is "Who is Rahman?" (`own` in `INTENTS`), until
+  the model is fine-tuned: it called Rahman an alien engineer. Three suggested questions in the box are all
   ones he answers himself: "Tell me more" while the topic has more, then the next ones in a fixed order
   (`ASKS`) that have not been answered yet, so they move on and never repeat. He remembers the topic, so "tell me more", "what
   else?" or "the second one" continue it, and he remembers a name the visitor gives. A message too short

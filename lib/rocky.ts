@@ -111,7 +111,7 @@ const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seven
 const NAMED = /^(?:(?:hi|hello|hey)[,!.]? )?(?:my name is|my name's|call me|i'm|i am) ([A-Z][a-z]+)[.!]?$/i;
 const CLARIFY: Line = { say: 'No understand. You ask about Rahman, his work, or how to reach him, question?', cue: 'curiosity' };
 
-const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic }[] = [
+const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic; own?: true }[] = [
   {
     ask: /^(?:hi|hello|hey|heya|yo|hiya|sup|wass?up|what'?s up|howdy|greetings|good (?:morning|afternoon|evening))[,!]?(?: (?:rocky|there|bro|man|dude|buddy|mate|friend|guys?|all|everyone))?[!. ]*$/,
     lines: [{ say: 'Human! I raise pitch for you! Is how Eridian says hello.', cue: 'greeting' }, { say: 'Hello! New human in room. I am happy! You ask about Rahman, question?', cue: 'greeting' }],
@@ -178,6 +178,7 @@ const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic }[] = [
     ask: /\bwho('s| is) (rahman|he|this|the owner)\b|\babout (rahman|him)\b|\bwho (made|built|owns|lives)\b|\bwhose (room|site)\b|^rahman\?*$/,
     lines: [{ say: `Rahman is human of this room. ${site.bio.who}`, action: 'OPEN_ABOUT' }],
     topic: 'rahman',
+    own: true,
   },
   {
     ask: /\bwhat (does|do|did) (he|rahman) (do|work on|build|make)\b|\bwhat'?s (he|rahman) (do|doing|up to|working on)\b|\bhis (job|work|role)\b/,
@@ -272,7 +273,7 @@ export function intent(message: string): Line | null {
   const turn = used.get(found.ask) ?? 0;
   used.set(found.ask, turn + 1);
   const line = found.lines[turn % found.lines.length];
-  return found.topic ? { ...line, model: true } : line;
+  return found.topic && !found.own ? { ...line, model: true } : line;
 }
 
 export function suggestions() {
