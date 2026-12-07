@@ -8,6 +8,7 @@ let ctx: AudioContext | undefined;
 let on = false;
 let armed = false;
 let stopRain: (() => void) | undefined;
+let raining = true;
 const lastAt: Partial<Record<Sfx, number>> = {};
 
 function audio() {
@@ -129,18 +130,26 @@ export function soundWanted() {
   try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; }
 }
 
+function ambience() {
+  const a = on && raining ? audio() : undefined;
+  if (a) stopRain ??= rain(a);
+  else {
+    stopRain?.();
+    stopRain = undefined;
+  }
+}
+
+export function setRaining(next: boolean) {
+  raining = next;
+  ambience();
+}
+
 export function setSound(next: boolean) {
   on = next;
   armed = false;
   try { localStorage.setItem(KEY, next ? 'on' : 'off'); } catch { /* private mode */ }
-  if (next) {
-    const a = audio();
-    if (a && !stopRain) stopRain = rain(a);
-  } else {
-    stopRain?.();
-    stopRain = undefined;
-    stopVoice();
-  }
+  ambience();
+  if (!next) stopVoice();
   dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: next }));
 }
 

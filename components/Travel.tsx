@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, type ComponentProps } from 'react';
-import { bootSound, play, toggleSound, type Sfx } from '@/lib/sound';
+import { bootSound, play, setRaining, toggleSound, type Sfx } from '@/lib/sound';
+import { weather } from '@/lib/weather';
 import s from './Travel.module.css';
 
 type Trip = { href: string; label: string; x: number; y: number; night?: boolean };
@@ -24,6 +25,7 @@ export function Mosaic() {
 
   useEffect(() => {
     bootSound();
+    weather().then(outside => setRaining(outside === 'rain'));
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLElement && e.target.matches('input, textarea, [contenteditable]');
       if (e.key.toLowerCase() === 'm' && !typing && !e.metaKey && !e.ctrlKey) toggleSound();

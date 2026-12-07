@@ -121,7 +121,7 @@ osc.frequency.setValueAtTime(520, t);
 osc.frequency.linearRampToValueAtTime(820, t + 0.12);
 osc.frequency.exponentialRampToValueAtTime(430, t + 0.55);`, caption: 'The pitch of the meow: up for an eighth of a second, then a long slide down.' },
       'The rain is looped noise, band-passed around 1.8 kHz, with a slow wobble on the volume. It sits at about a fifth of the level of the effects, and everything pauses when the tab is hidden.',
-      'There is nothing to license and nothing to download. Sound is on by default, but browsers only allow audio after a click or a key press, so the rain starts with your first one. The radio on the shelf switches it off.',
+      'There is nothing to license and nothing to download. Sound is on by default, but browsers only allow audio after a click or a key press, so the rain starts with your first one, and only while it is raining in Tangerang. The radio on the shelf switches it off.',
       'The trade-off: synthesised rain sounds like rain heard through a wall. For this room, that is close enough.',
     ],
   },
