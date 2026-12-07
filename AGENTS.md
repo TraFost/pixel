@@ -81,7 +81,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 - The box sits along the bottom and moves to the top when Rocky stands where it would be and the top has
   room for it. Esc or Close
   ends the dialogue and he goes back to what he was doing. On a screen narrower than the room, the room
-  scrolls to him.
+  scrolls to him, and back to where it was when the dialogue closes.
 - Rocky talks as he does in the book and the film: "I", short flat sentences, no articles or contractions,
   "no" before a verb where English says "do not" ("No understand"), ", statement" after something he insists on, a word said
   three times for emphasis, feelings stated outright, and ", question?" where a question ends.
@@ -169,7 +169,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 | `components/room/voice.worker.ts` | Downloads, caches and runs a voice off the main thread |
 | `styles/tokens.css`, `styles/global.css` | Colours and page styles |
 | `assets/source/room.aseprite` | **The art source** (layers and slices: `DESIGN.md`) |
-| `assets/source/grace.aseprite` | Social preview art: Grace and Rocky, separate from the room |
+| `assets/source/grace.aseprite` | Social preview art: an astronaut in Grace’s red flight suit, and Rocky, separate from the room |
 | `assets/source/export.mjs` | `bun run art`: Aseprite sources → PNGs and `room.json` |
 | `assets/source/ase.mjs` | Small `.aseprite` reader/writer and PNG writer. RGB colour mode and Normal blending only |
 | `assets/source/seed.mjs` | Script that generated the Aseprite file |

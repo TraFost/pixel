@@ -473,7 +473,7 @@ export const projects: Project[] = [
       {
         heading: 'Credits',
         body: [
-          'Concept, planning and art direction by Rahman, built with an AI coding agent. The print is fan art of Guts, from Kentaro Miura’s Berserk, and the visitor on five legs is fan art of Rocky, from Andy Weir’s Project Hail Mary. The social preview features Grace and Rocky from the same book, with its own Aseprite source. Rocky’s language model is LFM2.5 350M by Liquid AI, and his spoken voice runs on Kyutai’s Pocket TTS.',
+          'Concept, planning and art direction by Rahman, built with an AI coding agent. The print is fan art of Guts, from Kentaro Miura’s Berserk, and the visitor on five legs is fan art of Rocky, from Andy Weir’s Project Hail Mary. The social preview shows Rocky beside an astronaut in Grace’s red flight suit from the same book, with its own Aseprite source. Rocky’s language model is LFM2.5 350M by Liquid AI, and his spoken voice runs on Kyutai’s Pocket TTS.',
         ],
       },
     ],
