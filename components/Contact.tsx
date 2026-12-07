@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { site } from '@/content/site';
 import { play } from '@/lib/sound';
+import { localTime } from '@/lib/weather';
 import s from './Contact.module.css';
 
 const bare = (url: string) => url.replace(/^https?:\/\//, '');
@@ -21,7 +22,7 @@ export function Stationery() {
   const [time, setTime] = useState('--:--');
 
   useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }));
+    const tick = () => setTime(localTime());
     tick();
     const timer = setInterval(tick, 15_000);
     return () => clearInterval(timer);

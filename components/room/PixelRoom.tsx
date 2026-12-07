@@ -6,6 +6,7 @@ import { Go } from '@/components/Travel';
 import { guide, sections } from '@/content/site';
 import { eridian } from '@/lib/alien';
 import { play, playAlien, playVoice, PURR_SECONDS, SOUND_EVENT, soundWanted, toggleSound } from '@/lib/sound';
+import { minutesNow, skyFor, weather, type Weather } from '@/lib/weather';
 import { hush, roomy, say, speech, startSpeech } from './brain';
 import type { FromVoice } from './voice.worker';
 import room from './room.json';
@@ -31,6 +32,7 @@ const place = (b: Box): CSSProperties => ({
   left: pct(b.x, room.w), top: pct(b.y, room.h), width: pct(b.w, room.w), height: pct(b.h, room.h),
 });
 const strip = (file: string) => ({ backgroundImage: `url(/art/${file}.png)`, animationDuration: `${room.ms}ms`, '--n': room.frames }) as CSSProperties;
+const frame = (file: string, n: number) => ({ backgroundImage: `url(/art/${file}.png)`, backgroundPositionX: pct(n, room.frames - 1), '--n': room.frames }) as CSSProperties;
 const outline = (b: Box): CSSProperties => ({
   backgroundSize: `${pct(room.w, b.w)} ${pct(room.h, b.h)}`,
   backgroundPosition: `${pct(b.x, room.w - b.w)} ${pct(b.y, room.h - b.h)}`,
@@ -43,6 +45,8 @@ export function PixelRoom() {
   const [pointed, setPointed] = useState<Spot | null>(null);
   const [shown, setShown] = useState<Spot | null>(null);
   const leftCat = useRef(-Infinity);
+  const [minutes, setMinutes] = useState<number | null>(null);
+  const [outside, setOutside] = useState<Weather | null>(null);
 
   const point = (spot: Spot) => ({
     onPointerEnter: (e: PointerEvent) => { if (e.pointerType === 'mouse') setPointed(spot); },
@@ -55,6 +59,14 @@ export function PixelRoom() {
     const el = stage.current!, boxes = sections.map(sec => room.hotspots[sec.key]);
     const mid = (Math.min(...boxes.map(b => b.x)) + Math.max(...boxes.map(b => b.x + b.w))) / 2;
     el.scrollLeft = (mid / room.w) * el.scrollWidth - el.clientWidth / 2;
+  }, []);
+
+  useEffect(() => {
+    const tick = () => setMinutes(minutesNow());
+    tick();
+    const timer = setInterval(tick, 20_000);
+    weather().then(setOutside);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -81,8 +93,16 @@ export function PixelRoom() {
             height={room.h}
             unoptimized
             priority
-            alt="A pixel-art room on a rainy night. Someone asleep in the bed under the window, a desk with a glowing CRT computer, floppy disks, a notebook and a telephone, an orange cat sitting on the chair, a print of Guts from Berserk above the lamp, a bookshelf with a radio on top, and Rocky from Project Hail Mary, who waves from the rug, then keeps guard on the bed."
+            alt="A pixel-art room lit by a desk lamp, with the sky over Tangerang in the window. Someone asleep in the bed under the window, a desk with a glowing CRT computer, floppy disks, a notebook and a telephone, an orange cat sitting on the chair, a print of Guts from Berserk above the lamp, a bookshelf with a radio on top, and Rocky from Project Hail Mary, who waves from the rug, then keeps guard on the bed."
           />
+          {minutes !== null && outside && <span aria-hidden className={s.still} style={{ ...place(room.states.sky), backgroundImage: `url(/art/sky-${skyFor(minutes, outside)}.png)` }} />}
+          {(outside ?? 'rain') === 'rain' && <span aria-hidden className={s.loop} style={{ ...place(room.states.sky), ...strip('sky-rain') }} />}
+          {minutes !== null && (
+            <>
+              <span aria-hidden className={s.still} style={{ ...place(room.states.clock), ...frame('clock-hour', Math.round(minutes / 60) % 12) }} />
+              <span aria-hidden className={s.still} style={{ ...place(room.states.clock), ...frame('clock-minute', Math.floor((minutes % 60) / 5)) }} />
+            </>
+          )}
           {room.loops.filter(a => sound || a.name !== 'notes').map(a => (
             <span
               key={a.name}
