@@ -129,6 +129,8 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
 
     let line: Line | null = intent(text), action: Action | undefined;
     setIdeas(suggestions());
+    const told = line?.model && brain.ready ? line : null;
+    if (told) line = null;
     const waiting = !line && !brain.ready;
     if (waiting) {
       run.current.pending = text;
@@ -145,6 +147,8 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       lines.push(line.say);
       lines.flush();
     } else {
+      action = told?.action;
+      if (action && ACTIONS[action].go) setOffer(action);
       setMood('thinking');
       if (soundWanted()) hum = playAlien((a, out, at) => cue(a, out, at, 'thinking'), true)?.hush;
       run.current.stop = new AbortController();
@@ -152,7 +156,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       try {
         const { model, opening } = await wake(ROCKY_PROMPT, () => {});
         const stream = await model.createChatCompletion({
-          messages: [{ role: 'system', content: ROCKY_PROMPT }, ...forModel([...opening, ...recent(history, KEEP)]), { role: 'user', content: withFacts(text) }],
+          messages: [{ role: 'system', content: ROCKY_PROMPT }, ...forModel([...opening, ...recent(history, KEEP)]), { role: 'user', content: withFacts(text, told?.say) }],
           max_tokens: 48,
           temperature: 0.4,
           top_p: 0.9,
@@ -162,10 +166,27 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
         });
         // Rocky says only the model's first sentences (a small model rambles). The model still finishes, and
         // `raw` keeps all of it, so the next prompt continues exactly what it has in memory.
-        let sentences = 0;
+        let sentences = 0, held: string[] | null = told ? [] : null;
+        const voice = (piece: string) => speak(rockify(readActions(piece).text));
+        const settle = () => {
+          if (!held) return;
+          if (/(\bnot|n['’]t)\s+(shared|know|say|mention)|\bno information\b/i.test(held.join(' '))) {
+            const own = sentenceBuffer(speak, clauses);
+            own.push(told!.say);
+            own.flush();
+          } else held.forEach(voice);
+          held = null;
+          sentences = ROCKY_SENTENCES;
+        };
         const pieces = sentenceBuffer(piece => {
-          if (sentences < ROCKY_SENTENCES) speak(rockify(readActions(piece).text));
-          if (/[.!?…]["')\]]*$/.test(piece)) sentences++;
+          const ends = /[.!?…]["')\]]*\s*$/.test(piece);
+          if (held) {
+            held.push(piece);
+            if (ends) settle();
+            return;
+          }
+          if (sentences < ROCKY_SENTENCES) voice(piece);
+          if (ends) sentences++;
         }, clauses);
         for await (const chunk of stream) {
           const delta = chunk.choices[0]?.delta.content ?? '';
@@ -174,6 +195,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
           pieces.push(stripEmoji(delta));
         }
         pieces.flush();
+        settle();
       } catch (error) {
         if (!run.current.stop.signal.aborted) {
           feeling = 'confusion';

@@ -78,6 +78,7 @@ export interface Line {
   action?: Action;
   cue?: Cue;
   bye?: true;
+  model?: true;
 }
 
 type Topic = 'rahman' | 'work' | 'projects' | 'notes' | 'skills' | 'study' | 'contact' | 'beyond' | 'ambitions' | 'interests';
@@ -251,12 +252,12 @@ export function intent(message: string): Line | null {
   if (nth && (topic === 'projects' || topic === 'work' || topic === 'notes')) {
     const items = topic === 'notes' ? MORE.notes : MORE.projects, word = nth[1].replace(/\d+\w+/, digits => ORDINALS[parseInt(digits) - 1] ?? '');
     const pick = word === 'last' ? items.at(-1) : items[ORDINALS.indexOf(word)];
-    if (pick) return pick;
+    if (pick) return { ...pick, model: true };
   }
   if (topic && FOLLOW_UP.test(text)) {
     const next = told.get(topic) ?? 0;
     told.set(topic, next + 1);
-    if (next < MORE[topic].length) return MORE[topic][next];
+    if (next < MORE[topic].length) return { ...MORE[topic][next], model: true };
     topic = null;
     return { say: 'Is all site says about that. You ask other thing, question?' };
   }
@@ -270,7 +271,8 @@ export function intent(message: string): Line | null {
   topic = found.topic ?? null;
   const turn = used.get(found.ask) ?? 0;
   used.set(found.ask, turn + 1);
-  return found.lines[turn % found.lines.length];
+  const line = found.lines[turn % found.lines.length];
+  return found.topic ? { ...line, model: true } : line;
 }
 
 export function suggestions() {

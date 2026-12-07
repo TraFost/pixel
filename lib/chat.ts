@@ -110,8 +110,8 @@ const FACTS: { about: RegExp; facts: string }[] = [
   },
 ];
 
-export function withFacts(message: string) {
-  const facts = FACTS.filter(entry => entry.about.test(message)).map(entry => entry.facts);
+export function withFacts(message: string, known = '') {
+  const facts = known ? [known] : FACTS.filter(entry => entry.about.test(message)).map(entry => entry.facts);
   if (!facts.length) return message;
   return `Facts about Rahman, from his site: ${facts.join(' ')}\nAnswer from these facts only. If they don't cover the question, say Rahman hasn't shared that on the site.\n\n${message}`;
 }
