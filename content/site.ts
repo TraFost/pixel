@@ -35,9 +35,10 @@ export const site = {
     'One of my biggest personal ambitions is to live and work abroad, particularly in Europe. Having spent most of my life in Tangerang, I want to experience everyday life somewhere unfamiliar. I’d like to meet people from different backgrounds and develop a broader understanding of the world beyond the place where I grew up.',
   ],
 
-  // What the sleeper and Rocky say about Rahman: the About page and the timeline, retold in the third person.
+  // What Rocky says about Rahman: the About page and the timeline, retold in the third person.
   bio: {
     who: 'Rahman Nurudin is a software engineer based in Tangerang, Indonesia, currently working as a Data AI Engineer at Ifabula.',
+    employer: 'Ifabula is the company he works for. Its head office is in Green Lake City, Tangerang, Indonesia.',
     work: 'He joined Ifabula in September 2026 as a Data AI Engineer, working on agents for financial services, retrieval systems, speech processing, and production reliability issues. His agent work includes tools, product knowledge retrieval, customer context, backend workflows, and conversation evaluation cases. His speech work includes Indonesian meeting transcription, speaker attribution, model comparisons, segmentation, and word-level alignment experiments. Earlier in 2026, he was an AI Full-Stack Engineer at the Applied Artificial Intelligence Laboratory, a Hong Kong-based company, working on educational applications, agentic editing workflows, and automated content quality checks. His frontend and backend engineering experience spans healthcare, retail, education, and financial services.',
     path: 'He started using computers at around four, playing The Sims and The Sims 2 and installing software himself. After vocational school in 2020, he worked in manufacturing for almost two years. He joined a full-stack development bootcamp in December 2022 and got his first developer job in April 2023 at Healstation Indonesia. He later worked at Ubersnap in 2024, Wong Makmur Sejati in 2025, and the Applied Artificial Intelligence Laboratory and Ifabula in 2026.',
     study: 'He studied Informatics Engineering at Universitas Muhammadiyah Tangerang while working full-time, mostly in Sunday classes. He graduated in October 2025 with a GPA of 3.70.',
@@ -69,7 +70,7 @@ export const timeline: { when: string; title: string; text: string }[] = [
   {
     when: '2026',
     title: 'Applied AI: education and financial services',
-    text: 'Joined the Applied Artificial Intelligence Laboratory, a Hong Kong-based company, as an AI Full-Stack Engineer. Worked on AI-powered educational applications, agentic editing workflows, and automated content quality checks. In September, joined Ifabula as a Data AI Engineer, working on agents for financial services, retrieval systems, speech processing, and investigating production reliability issues.'
+    text: 'Joined the Applied Artificial Intelligence Laboratory, a Hong Kong-based company, as an AI Full-Stack Engineer. Worked on AI-powered educational applications, agentic editing workflows, and automated content quality checks. In September, joined Ifabula, whose head office is in Green Lake City, Tangerang, as a Data AI Engineer, working on agents for financial services, retrieval systems, speech processing, and investigating production reliability issues.'
   },
   {
     when: '2026',
@@ -90,14 +91,10 @@ export const sections = [
   { key: 'contact', href: '/contact', title: 'Contact', object: 'the telephone', file: 'TELEPHONE', loading: 'Dialling', sfx: 'dial' },
 ] as const;
 
-export const tour: { spot?: (typeof sections)[number]['key'] | 'radio' | 'cat'; pan?: true; text: string }[] = [
-  { text: 'You made it in out of the rain. This room is the whole site. Let me show you around.' },
-  { pan: true, text: 'It is wider than your screen. Drag sideways to look around.' },
-  { spot: 'work', text: 'The computer is still on. Click it for the work: projects and case studies.' },
-  { spot: 'notes', text: 'The floppy disks are the notes. Short technical write-ups, one per disk.' },
-  { spot: 'about', text: 'The notebook is the about page.' },
-  { spot: 'contact', text: 'The telephone is for getting in touch.' },
-  { spot: 'radio', text: 'The radio is playing the rain. Click it to switch the sound off, or back on.' },
-  { spot: 'cat', text: 'And that is the cat. It answers when you come near, and it likes being petted.' },
-  { text: 'That’s the room. From any page, Back or Esc brings you here. Quietly, please: someone’s asleep.' },
-];
+// What Rocky says about the room without being asked, once when the page loads. It only explains the room
+// and never talks about Rahman.
+export const guide = {
+  hello: 'Human! Hello hello! Click thing, it opens. Or click me, we talk.',
+  touch: 'Human! Hello hello! Tap thing, it opens. Or tap me, we talk.',
+  pan: 'Room is wider than screen. Drag sideways.',
+};
