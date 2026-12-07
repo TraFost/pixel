@@ -206,6 +206,12 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
 :is(.spot, .actor button):is(:hover, :focus-visible, [data-shown]) :is(.hi, .tip) {
   opacity: 1;
 }
+[data-shown] .hi {
+  animation: blink 0.4s steps(1) 2;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
 @media (hover: none) {
   .hi { opacity: 0.8; }
   .tip { opacity: 1; }
@@ -233,6 +239,7 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
 }
 @media (prefers-reduced-motion: reduce) {
   .loop,
+  [data-shown] .hi,
   .body[data-thump] .leg {
     animation: none;
   }

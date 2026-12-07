@@ -105,7 +105,6 @@ export function PixelRoom() {
             type="button"
             className={s.spot}
             style={place(room.hotspots.radio)}
-            data-shown={shown === 'radio' || undefined}
             aria-pressed={sound}
             onClick={() => { toggleSound(); play('click'); }}
             {...point('radio')}
@@ -117,7 +116,6 @@ export function PixelRoom() {
             type="button"
             className={s.spot}
             style={place(room.hotspots.cat)}
-            data-shown={shown === 'cat' || undefined}
             aria-label="Pet the cat"
             {...point('cat')}
             onPointerEnter={e => {
@@ -196,7 +194,9 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
       }
       for (const [n, said] of lines.entries()) {
         setHello(said);
-        onShow(steps[n].spot ?? null);
+        const spot = steps[n].spot;
+        onShow(spot ?? null);
+        if (spot && spot !== steps[n - 1]?.spot) play(sections.find(section => section.key === spot)!.sfx);
         if (moving) act(n && n < lines.length - 1 ? 'talk' : 'wave');
         for (let waited = 0; voiced && speech.state === 'on' && !clips.has(said) && waited < HEAR; waited += 100) await wait(100);
         const clip = clips.get(said), spoken = clip && playVoice(clip.samples, clip.rate);

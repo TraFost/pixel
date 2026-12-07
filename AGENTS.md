@@ -57,11 +57,12 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 **Rocky as the guide**
 - Rocky introduces the room himself, in a bubble above him (below him on a touch screen, where the
   object labels always show and would cover it). The lines are in `content/site.ts` (`guide`), one
-  step each. They must not talk about Rahman: they only explain the room.
+  step each. Each object's line is a teaser of what is behind it, and may only repeat what `content/*.ts`
+  says about Rahman.
 - He does it once per full page load, from the rug (under reduced motion, from the bed, asleep): a
-  hello, then one line for each thing that can be clicked (computer, floppy disks, notebook, telephone,
-  radio, cat), and last how to open things and talk to him. While he names a thing its outline and
-  label show, as on hover. On a touch screen the last line says to tap, and where the room is wider
+  hello that says whose room it is, then a line or two for each of the four objects that open a page (computer, floppy disks, notebook,
+  telephone), and last how to open things and talk to him. While he names a thing its outline and
+  label show, as on hover, the outline blinks twice and the thing makes its own sound. On a touch screen the last line says to tap, and where the room is wider
   than the screen he adds that it can be dragged. He stays on the rug until he has finished.
 - Each line is said aloud in his spoken voice, not in chords, if the voice has loaded and the browser
   allows sound (after the first click or key press); a line that cannot be spoken is shown for long
