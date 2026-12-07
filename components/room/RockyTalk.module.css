@@ -184,7 +184,7 @@
 
 @media (max-width: 30rem) {
   .line { font-size: 1.1rem; }
-  .choices { grid-template-columns: 1fr; }
+  .choices { display: flex; flex-wrap: wrap; }
 }
 @media (max-height: 30rem) {
   .box { width: min(46rem, 100vw - 1rem); }
