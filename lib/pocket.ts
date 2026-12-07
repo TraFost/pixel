@@ -1,6 +1,3 @@
-// Text for Kyutai's Pocket TTS, which reads spelling, not phonemes: the tidying its own code does to a
-// line, and its SentencePiece vocabulary without the SentencePiece runtime. ai/rocky/clone/export.py
-// writes the vocabulary and, in bundle.json, the ids Python gives a few lines, to check this against.
 
 export interface TextRules {
   padShort: boolean;
@@ -13,10 +10,9 @@ export interface TextRules {
 export interface Vocabulary {
   pieces: string[];
   scores: number[];
-  types: number[]; // SentencePiece's: 1 is an ordinary piece, 6 a single byte
+  types: number[];
 }
 
-// A line as the model was trained to read it, and how many frames to let it run on after it signals the end.
 export function prepare(text: string, rules: TextRules): { line: string; trailing: number } {
   let line = text.trim();
   if (Object.keys(rules.replace).length) {
@@ -35,8 +31,6 @@ export function prepare(text: string, rules: TextRules): { line: string; trailin
   return { line, trailing: (words <= 4 ? 3 : 1) + 2 };
 }
 
-// The most likely split of a line into pieces (a unigram model). A character the vocabulary lacks is
-// spelt out in bytes, as SentencePiece does.
 export function tokenizer({ pieces, scores, types }: Vocabulary): (line: string) => number[] {
   const ids = new Map<string, number>(), bytes: number[] = [];
   let longest = 1, lowest = 0;

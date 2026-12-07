@@ -13,13 +13,12 @@ export type FromVoice =
   | { type: 'failed'; message: string };
 
 ort.env.wasm.wasmPaths = { wasm: new URL('onnxruntime-web/ort-wasm-simd-threaded.wasm', import.meta.url).href };
-ort.env.wasm.numThreads = 1; // the chat model is using the other cores
+ort.env.wasm.numThreads = 1;
 
 const post = (message: FromVoice, transfer: Transferable[] = []) => self.postMessage(message, transfer);
 
 let total = 0, loaded = 0;
 
-// Fetched once, then kept by the browser so the voice works offline.
 async function read(url: string): Promise<ArrayBuffer> {
   const cache = await caches.open('rocky-voice');
   const hit = await cache.match(url);
@@ -39,11 +38,11 @@ async function read(url: string): Promise<ArrayBuffer> {
 
 let ready: Promise<Voice> | null = null;
 let queue = Promise.resolve();
-let hushed = -1; // turns up to this one were stopped: their queued sentences are skipped
+let hushed = -1;
 
 self.onmessage = ({ data }: MessageEvent<ToVoice>) => {
   if (data.type === 'hush') return void (hushed = data.turn);
-  queue = queue.then(async () => { // one sentence at a time, in order
+  queue = queue.then(async () => {
     try {
       if (data.type === 'load') {
         total = data.spec.bytes;

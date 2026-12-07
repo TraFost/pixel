@@ -1,17 +1,15 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { prepare, tokenizer, type TextRules } from './pocket';
 
-// Rocky's spoken voice: Kyutai's Pocket TTS run with onnxruntime-web. It reads spelling, not phonemes, and
-// takes its voice from a recording that was encoded beforehand (ai/rocky/clone/export.py).
 export interface VoiceSpec {
   label: string;
-  model: string; // the half that writes speech as latent frames
-  decoder: string; // the half that turns those frames into sound
-  config: string; // bundle.json: sample rate, sampling, text rules and the shapes of the models' state
-  vocab: string; // the SentencePiece pieces, as JSON
-  packs: string; // a folder of <voice>.bin
+  model: string;
+  decoder: string;
+  config: string;
+  vocab: string;
+  packs: string;
   voices: string[];
-  bytes: number; // the models and the files above, as stored
+  bytes: number;
   licence: string;
 }
 
@@ -34,7 +32,7 @@ export type Read = (url: string) => Promise<ArrayBuffer>;
 export const json = async (read: Read, url: string) => JSON.parse(new TextDecoder().decode(await read(url)));
 
 export function joinable(samples: Float32Array): Float32Array {
-  const fade = Math.min(120, samples.length >> 3); // 5 ms, so sentences join without a click
+  const fade = Math.min(120, samples.length >> 3);
   for (let i = 0; i < fade; i++) {
     samples[i] *= i / fade;
     samples[samples.length - 1 - i] *= i / fade;
@@ -59,8 +57,6 @@ interface Bundle {
   decoder: { state: { shape: number[]; type: 'int64' | 'float32' }[] };
 }
 
-// Pocket TTS writes speech one 80 ms frame at a time, each from the frames before it, the line and the
-// voice. Both models keep what they have seen in tensors that go in and come back with every call.
 export async function loadVoice(ort: Ort, spec: VoiceSpec, read: Read): Promise<Voice> {
   const bundle: Bundle = await json(read, spec.config), encode = tokenizer(await json(read, spec.vocab));
   const lm = await ort.InferenceSession.create(new Uint8Array(await read(spec.model)));
@@ -81,7 +77,7 @@ export async function loadVoice(ort: Ort, spec: VoiceSpec, read: Read): Promise<
     sequence: floats(new Float32Array(0), [1, 0, latent]),
     noise: floats(new Float32Array(latent), [1, latent]),
   };
-  const heard = new Map<string, Promise<State>>(); // the model after listening to each voice: where every line starts
+  const heard = new Map<string, Promise<State>>();
   const listenedTo = (name: string) => {
     if (!heard.has(name)) {
       heard.set(name, (async () => {

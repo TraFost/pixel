@@ -4,15 +4,7 @@ import { sections, site, skills, timeline } from '@/content/site';
 import type { Cue } from './alien';
 import type { VoiceSpec } from './voice';
 
-// Rocky as the room's guide: who he is, what he knows about Rahman (only what the site's content says),
-// the answers he gives without a language model, and the few things he is allowed to do.
 
-// Rocky talks as he does in the book and the film's script: "I", short flat sentences, no articles or contractions, "no" before a verb, a word said
-// three times when he means it, feelings stated outright, and ", question?" where a question ends.
-// A model this small cannot hold an accent and get facts right at once: asked to say "Amaze!" when excited, it
-// answers "Amaze!" to everything. So the prompt only asks for short, true answers and `rockify` adds the accent.
-// The facts a message is about come with that message (`withFacts`), not here: all of them are about 1,500
-// tokens, which the model would read again in full whenever its memory of the conversation cannot be reused.
 export const ROCKY_PROMPT = [
   "You are Rocky, a friendly alien engineer who lives in Rahman's room and helps its visitors.",
   'You are not Rahman. Rahman is the human who made this room: call him Rahman or he, never I.',
@@ -28,11 +20,8 @@ const PLAIN: [RegExp, string][] = [
   [/(^|[.!?]\s+)(?:I|You|We|He|She|They) (?:do|does|did) not (?=\w)/g, '$1No '], [/\b(?:do|does|did) not (?=\w)/g, 'no '],
 ];
 
-export const ROCKY_SENTENCES = 2; // of a model's reply; Rocky's own lines can be longer
+export const ROCKY_SENTENCES = 2;
 
-// Rocky's way of talking, applied to whatever the model wrote: no contractions or articles, "Is" for "It is", "no" before
-// a verb for "do not" ("No understand", as the film's script has him say it), marked questions.
-// Lists and other Markdown a model likes to write are flattened, since this is speech.
 export function rockify(text: string) {
   return PLAIN.reduce((out, [from, to]) => out.replace(from, to), text.replace(/[*#`]+|^\s*[-•]\s+/gm, '').replace(/\s*\n+\s*/g, ' '))
     .replace(/(^|[.!?]\s+)(?:The|A|An) (\w)/g, (_, start: string, letter: string) => start + letter.toUpperCase())
@@ -42,8 +31,6 @@ export function rockify(text: string) {
 
 const VOICE_REPO = 'https://huggingface.co/thatguy2049/rocky-voice/resolve/52b9261c8ebdeb54483c438276b465370dcef058';
 
-// Rocky's spoken voice: Kyutai's Pocket TTS 7M, speaking in a voice made from Rahman's own recordings (the
-// first and third; ai/rocky/clone/export.py, ROCKY_VOICE_REPORT.md), published by him on Hugging Face.
 export const ROCKY_VOICE: VoiceSpec & { speaker: string; downloadMB: number } = {
   label: 'Pocket TTS 7M, voice from recordings',
   model: `${VOICE_REPO}/lm.onnx`,
@@ -55,7 +42,7 @@ export const ROCKY_VOICE: VoiceSpec & { speaker: string; downloadMB: number } = 
   speaker: 'rocky',
   bytes: 17317552 + 11197785 + 86807 + 10962 + 81536,
   licence: 'CC-BY-4.0 (Kyutai Pocket TTS weights)',
-  downloadMB: 33, // as transferred, measured in ai/rocky: the files above and onnxruntime-web's wasm
+  downloadMB: 33,
 };
 
 const page = (key: (typeof sections)[number]['key']) => sections.find(section => section.key === key)!;
@@ -65,8 +52,6 @@ const missing = Object.keys(contacts).filter(key => !contacts[key as keyof typeo
 const list = (items: string[], last = 'and') => (items.length > 1 ? `${items.slice(0, -1).join(', ')} ${last} ${items.at(-1)}` : (items[0] ?? ''));
 const event = (project: (typeof projects)[number]) => project.facts?.find(([label]) => label === 'Event')?.[1];
 
-// What Rocky may do. The page runs these, never the model: a reply can only name one, and anything that
-// leaves the room waits for the visitor to press the button.
 export const ACTIONS = {
   OPEN_PROJECTS: { label: `Open ${page('work').title}`, go: page('work') },
   OPEN_NOTES: { label: `Open ${page('notes').title}`, go: page('notes') },
@@ -79,7 +64,6 @@ export const ACTIONS = {
 
 export type Action = keyof typeof ACTIONS;
 
-// Pulls [ACTION] tags out of a model's reply and keeps only the ones that exist.
 export function readActions(reply: string): { text: string; actions: Action[] } {
   const actions: Action[] = [];
   const text = reply.replace(/\[([A-Z_]+)\]/g, (_, name: string) => {
@@ -96,13 +80,11 @@ export interface Line {
   bye?: true;
 }
 
-// What a conversation is about, so that "tell me more" has something to continue.
 type Topic = 'rahman' | 'work' | 'projects' | 'notes' | 'skills' | 'study' | 'contact' | 'beyond' | 'ambitions' | 'interests';
 
 const unknown = (what: string): Line => ({ say: `No know ${what}. Is not on site. Sorry sorry.`, cue: 'confusion' });
 const projectLine = (project: (typeof projects)[number]): Line => ({ say: `${project.title}. ${project.summary} You want see, question?`, action: 'OPEN_PROJECTS' });
 
-// What Rocky says next when asked for more about the topic he is on, in order. Then he has nothing left.
 const MORE: Record<Topic, Line[]> = {
   rahman: [{ say: `${site.bio.work} You want see work, question?`, action: 'OPEN_PROJECTS' }, { say: site.bio.path, action: 'OPEN_EXPERIENCE' }, { say: site.bio.interests }],
   work: [...projects.map(projectLine), { say: site.bio.path, action: 'OPEN_EXPERIENCE' }],
@@ -116,22 +98,18 @@ const MORE: Record<Topic, Line[]> = {
   interests: [{ say: site.bio.beyond, action: 'OPEN_ABOUT' }],
 };
 
-// The questions offered above the input, in the order they are offered. Rocky answers each one himself.
 const ASKS = [
   'Who is Rahman?', 'What is in this room?', 'What does he do?', 'What has he built?', 'What are his skills?', 'Where did he study?', 'What does he write about?',
   'What does he do outside work?', 'What are his goals?', 'Why did he make this room?', 'How can I reach him?', 'Who are you?', 'Fist my bump!',
 ];
 
 const FOLLOW_UP = /^(?:(?:tell me|say|show me|give me) )?(?:more|what else|anything else|go on|continue|keep going|elaborate|details?|more details|like what|such as|for example|an? example|next|and|then|and then|why|how|really|ok(?:ay)?,? (?:and|what else)|cool,? (?:and|what else))\b[\s?.!]*$/;
-// Too short or too vague to answer, so Rocky asks rather than letting the model guess.
 const VAGUE = /^(?:what|huh|hm+|idk|i don't know|ok(?:ay)?|k|lol|lmao|nothing|anything|something|stuff|whatever|tell me (?:something|anything)|[?!.]+)$/;
 const ORDINAL = /\b(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|sixth|6th|seventh|7th|last) (one|project|note)\b/;
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'];
 const NAMED = /^(?:(?:hi|hello|hey)[,!.]? )?(?:my name is|my name's|call me|i'm|i am) ([A-Z][a-z]+)[.!]?$/i;
 const CLARIFY: Line = { say: 'No understand. You ask about Rahman, his work, or how to reach him, question?', cue: 'curiosity' };
 
-// Questions Rocky answers himself, with no model: the common ones, and the ones that must never be made up.
-// Several answers under one question are used in turn. Facts come from content/*.ts, never from here.
 const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic }[] = [
   {
     ask: /^(?:hi|hello|hey|heya|yo|hiya|sup|wass?up|what'?s up|howdy|greetings|good (?:morning|afternoon|evening))[,!]?(?: (?:rocky|there|bro|man|dude|buddy|mate|friend|guys?|all|everyone))?[!. ]*$/,
@@ -161,7 +139,7 @@ const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic }[] = [
   { ask: /\b(stud(y|ied)|school|universit\w*|uni|college|degree|educat\w*|gpa)\b/, lines: [{ say: site.bio.study, action: 'OPEN_ABOUT' }], topic: 'study' },
   { ask: /\b(where (does|is) he (live|from|based)|where'?s he (from|based)|his (address|city|country|home))\b/, lines: [{ say: `Rahman is from ${site.location}. Exact address, no know.` }] },
   { ask: /\bifabula\b/, lines: [{ say: site.bio.employer }, { say: site.bio.work, action: 'OPEN_PROJECTS' }], topic: 'work' },
-  { ask: /\bwhere(?:'?s| is| are| was| were) (?!he\b|rahman\b|you\b|the\b|this\b|that\b|my\b|i\b)/, lines: [unknown('where that is')] }, // a place is the first thing a small model makes up
+  { ask: /\bwhere(?:'?s| is| are| was| were) (?!he\b|rahman\b|you\b|the\b|this\b|that\b|my\b|i\b)/, lines: [unknown('where that is')] },
   { ask: /\b(employer|company|where does he work|where'?s he work|who does he work for|his boss)\b/, lines: [{ say: site.bio.work, action: 'OPEN_PROJECTS' }], topic: 'work' },
   {
     ask: /\b(contact|email|e-mail|mail|reach|hire|hiring|linkedin|github|cv|resume|résumé|get in touch|message him|talk to him)\b/,
@@ -248,17 +226,14 @@ const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic }[] = [
 
 const used = new Map<RegExp, number>();
 let topic: Topic | null = null;
-let visitor = ''; // the visitor's name, if they gave it
-const told = new Map<Topic, number>(); // how far into MORE each topic has gone
+let visitor = '';
+const told = new Map<Topic, number>();
 
-// Every word the site's content uses, plus Rocky's own. A name outside it is one Rocky has never heard.
 const KNOWN = new Set(
   [JSON.stringify([site, timeline, sections, projects, notes]), 'Rocky Eridian Erid Earth English AI human'].join(' ').toLowerCase().match(/[a-z][\w.-]*[a-z0-9]/g),
 );
 const ASKED_ABOUT = /(?:^(?:[Aa]nd|[Ww]hat about|[Hh]ow about)|\b(?:about|[Ww]ho is|[Ww]ho's|[Ww]hat is|[Ww]hat's|know|heard of)) (?:the |a |an )?([A-Z][\w.-]*[a-z0-9])/;
 
-// Rocky's own answer to a message, or null when only the language model can answer it. It remembers the topic,
-// so a follow-up such as "tell me more" continues it, and asks back when a message is too vague to answer.
 export function intent(message: string): Line | null {
   const stranger = message.replace(/[’`]/g, "'").match(ASKED_ABOUT)?.[1];
   if (stranger && !KNOWN.has(stranger.toLowerCase())) {
@@ -298,8 +273,6 @@ export function intent(message: string): Line | null {
   return found.lines[turn % found.lines.length];
 }
 
-// Three suggestions: "Tell me more" while the topic has more, then the next questions not yet answered,
-// whether the visitor pressed them or asked in their own words. So they move on and never repeat.
 export function suggestions() {
   const more = topic && (told.get(topic) ?? 0) < MORE[topic].length ? ['Tell me more'] : [];
   const fresh = ASKS.filter(ask => !used.has(INTENTS.find(entry => entry.ask.test(ask.toLowerCase()))!.ask));

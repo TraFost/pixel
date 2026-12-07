@@ -10,21 +10,19 @@ import { play, playAlien, playVoice, soundWanted } from '@/lib/sound';
 import { brain, forModel, hush, say, speech, startSpeech, wake, type Turn } from './brain';
 import s from './RockyTalk.module.css';
 
-// What Rocky is doing, as the visitor sees it. Which pose and sound go with it is decided here;
-// whether a model or a voice is loaded is a separate matter (see `mind` and `speech`).
 type Mood = 'listening' | 'noticing' | 'thinking' | 'talking' | 'excited' | 'confused' | 'loading' | 'goodbye';
 export type TalkPose = 'watch' | 'notice' | 'tinker' | 'talk' | 'wave';
 const POSE: Record<Mood, TalkPose> = { listening: 'watch', noticing: 'notice', thinking: 'tinker', talking: 'talk', excited: 'wave', confused: 'notice', loading: 'tinker', goodbye: 'wave' };
 
-const KEEP = 12; // earlier lines sent with each reply. Read again in full after a reply that came with facts, so kept short
+const KEEP = 12;
 const MB = (bytes: number) => Math.round(bytes / 1e6);
 const mark = (name: string) => performance.mark(`rocky:${name}`); // read by the benchmark in ai/rocky
-const joined = (text: string, part: string) => (/\S$/.test(text) ? `${text} ${part}` : text + part); // a space where two pieces meet
+const joined = (text: string, part: string) => (/\S$/.test(text) ? `${text} ${part}` : text + part);
 
 type Clip = { samples: Float32Array; rate: number };
 
 const history: Turn[] = [];
-const dictionary = new Set<string>(); // every word Rocky has said since the page loaded, as Grace's spreadsheet grew in the book
+const dictionary = new Set<string>();
 
 export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => void; bump: () => Promise<boolean>; onClose: () => void }) {
   const [mood, setMood] = useState<Mood>('listening');
@@ -65,7 +63,6 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     now.timers.set(timer, act);
   };
 
-  // Asks the voice for a piece as soon as it is written, so it is being made while the pieces before it play.
   const voiced = (piece: string) =>
     speech.state === 'on' && soundWanted()
       ? new Promise<Clip | null>(heard => {
@@ -74,9 +71,6 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
         })
       : null;
 
-  // Says one piece: the sound first (a voice, or Rocky's chords), and the words appear as it plays. With the
-  // sound off the words are simply written out. Returns a moment before the piece ends, so the next one is
-  // queued in time to follow it without a gap. Once the visitor has skipped ahead, a piece is written at once.
   const utter = async (piece: string, clip: Promise<Clip | null> | null, turn: number) => {
     const now = run.current;
     let queued: number | undefined, seconds = Math.min(0.9, piece.length * 0.02), words: { at: number }[] | undefined;
@@ -85,7 +79,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       if (now.turn !== turn) return;
       if (now.rush !== turn) {
         mark('audio');
-        const played = made ? playVoice(made.samples, made.rate) : undefined; // his own voice, as recorded: no effects
+        const played = made ? playVoice(made.samples, made.rate) : undefined;
         const sung = played ? undefined : playAlien((a, out, at) => eridian(a, out, at, piece));
         queued = played?.starts ?? sung?.starts;
         seconds = played?.seconds ?? sung?.made.seconds ?? seconds;
@@ -93,16 +87,16 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       }
     }
     if (now.rush === turn) return setShown(text => joined(text, piece));
-    const starts = queued ?? Math.max(0, now.until - performance.now()) / 1000; // in silence: after the words of the piece before
+    const starts = queued ?? Math.max(0, now.until - performance.now()) / 1000;
     now.until = performance.now() + (starts + seconds) * 1000;
     performance.mark('rocky:play', { startTime: performance.now() + starts * 1000 });
-    const parts = matchMedia('(prefers-reduced-motion: reduce)').matches ? [piece] : piece.split(/(?<=\s)/); // no word-by-word reveal
+    const parts = matchMedia('(prefers-reduced-motion: reduce)').matches ? [piece] : piece.split(/(?<=\s)/);
     parts.forEach((part, i) => later((starts + (words?.[i]?.at ?? (seconds * i) / parts.length)) * 1000, () => setShown(text => joined(text, part))));
     await new Promise<void>(done => later(Math.max(0, starts + seconds - 0.15) * 1000, done));
   };
 
   const respond = async (text: string) => {
-    if (offer && /^(yes|yeah|yep|sure|ok(ay)?|please|go|open|show me)\b/i.test(text)) return act(offer); // "yes" to what Rocky just offered is the visitor's go-ahead
+    if (offer && /^(yes|yeah|yep|sure|ok(ay)?|please|go|open|show me)\b/i.test(text)) return act(offer);
     cancel();
     const turn = run.current.turn;
     mark('send');
@@ -113,8 +107,6 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     setFull('');
     setMood('noticing');
     let said = '', raw = '', saying = Promise.resolve(), first = true, feeling: Cue | undefined, hum: (() => void) | undefined;
-    // A spoken voice has to make a whole piece before any of it is heard, so it is given clauses: a long
-    // sentence then starts about a second sooner (ai/rocky, "stream"). Chords and silence need no such cut.
     const clauses = speech.state === 'on' && soundWanted();
     const speak = (piece: string) => {
       if (!/[\p{L}\p{N}]/u.test(piece)) return;
@@ -135,8 +127,8 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     };
 
     let line: Line | null = intent(text), action: Action | undefined;
-    setIdeas(suggestions()); // at once, so the next questions are there while he is still answering this one
-    const waiting = !line && !brain.ready; // answered once the model is there, so this exchange is not remembered
+    setIdeas(suggestions());
+    const waiting = !line && !brain.ready;
     if (waiting) {
       run.current.pending = text;
       line = brain.started()
@@ -146,14 +138,14 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     }
     if (line) {
       feeling = line.cue;
-      action = line.action; // only Rocky's own answers carry one: the model's replies are never turned into actions
+      action = line.action;
       if (action && ACTIONS[action].go) setOffer(action);
       const lines = sentenceBuffer(speak, clauses);
       lines.push(line.say);
       lines.flush();
     } else {
       setMood('thinking');
-      if (soundWanted()) hum = playAlien((a, out, at) => cue(a, out, at, 'thinking'), true)?.hush; // under the wait: the reply does not queue behind it
+      if (soundWanted()) hum = playAlien((a, out, at) => cue(a, out, at, 'thinking'), true)?.hush;
       run.current.stop = new AbortController();
       run.current.streaming = true;
       try {
@@ -190,7 +182,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       if (run.current.turn === turn) run.current.streaming = false;
     }
     await saying;
-    await new Promise<void>(done => later(Math.max(0, run.current.until - performance.now()), done)); // the last piece is still playing
+    await new Promise<void>(done => later(Math.max(0, run.current.until - performance.now()), done));
     if (run.current.turn !== turn) return;
     mark('end');
     if (!waiting) history.push({ role: 'user', content: text }, { role: 'assistant', content: said.trim(), sent: raw || undefined });
@@ -212,8 +204,6 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     setMood('listening');
   };
 
-  // The visitor does not want to wait for the words. A hand-written line is all shown at once, without its
-  // sound; a reply the model is still writing stops where it is.
   const skip = () => {
     const now = run.current;
     if (now.streaming) {
@@ -240,7 +230,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     setMood('loading');
     setOffer(null);
     setShown('');
-    setFull(''); // the box shows the download instead
+    setFull('');
     wake(ROCKY_PROMPT, () => setTick(t => t + 1)).then(
       () => {
         setMind('ready');
@@ -262,7 +252,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     if (brain.started() && !brain.ready) fetchBrain();
     speech.heard = message => {
       if (message.type === 'audio' && message.turn === speech.turn) run.current.audio.shift()?.(message);
-      if (message.type === 'failed') run.current.audio.splice(0).forEach(heard => heard(null)); // no voice after all: Rocky's chords instead
+      if (message.type === 'failed') run.current.audio.splice(0).forEach(heard => heard(null));
       setVoice(speech.state);
       setTick(t => t + 1);
     };
@@ -278,10 +268,9 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   });
 
   useLayoutEffect(() => {
-    anchor.current!.parentElement!.scrollIntoView({ inline: 'center', block: 'nearest' }); // where the room is wider than the screen
+    anchor.current!.parentElement!.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, []);
 
-  // The box sits along the bottom, and moves to the top when Rocky stands where it would be and the top has room.
   useLayoutEffect(() => {
     const place = () => {
       const rocky = anchor.current!.parentElement!.getBoundingClientRect(), tall = box.current!.offsetHeight + 16;
@@ -292,8 +281,6 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     return () => removeEventListener('resize', place);
   }, [full, mind, ideas, offer]);
 
-  // His line is three rows high. A longer one rolls up as he speaks, and can be scrolled back afterwards.
-  // Skipped, it is all there at once, so it is shown from the start.
   useLayoutEffect(() => {
     line.current!.scrollTop = run.current.rush === run.current.turn ? 0 : line.current!.scrollHeight;
   }, [shown]);
@@ -316,7 +303,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       speech.state = 'off';
       hush();
       speech.turn++;
-      run.current.audio.splice(0).forEach(heard => heard(null)); // what was waiting for the voice is said in chords
+      run.current.audio.splice(0).forEach(heard => heard(null));
     } else startSpeech(ROCKY_VOICE);
     setVoice(speech.state);
   };
@@ -328,8 +315,6 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   );
 
   for (const word of shown.toLowerCase().match(/[a-z0-9']+/g) ?? []) dictionary.add(word);
-  // A word of the sentence he is saying, not said yet, as the translator has it: the notes of its chord, over
-  // the space the word will take.
   const untranslated = (word: string, i: number) => {
     const notes = chord(word)?.steps;
     return notes ? <span key={i} className={s.chord}>{word}{notes.map(note => <i key={note} style={{ '--n': note } as CSSProperties} />)}</span> : word;

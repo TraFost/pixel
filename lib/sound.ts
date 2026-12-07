@@ -175,8 +175,6 @@ export function playVoice(samples: Float32Array, rate: number) {
   return { starts, seconds };
 }
 
-// Rocky's wordless sounds (lib/alien.ts), queued like speech so they never talk over it. With `under`, the
-// sound starts now and nothing waits for it: `hush` fades it out when what it was filling in for arrives.
 export function playAlien<T extends { seconds: number } | number>(make: (a: AudioContext, out: AudioNode, at: number) => T, under = false) {
   if (!on) return;
   const a = audio();
@@ -199,7 +197,7 @@ export function stopVoice() {
   const now = ctx.currentTime;
   sounding.forEach(own => own.gain.setTargetAtTime(0, now, 0.01));
   sounding.clear();
-  voiceOut?.gain.setTargetAtTime(0, now, 0.01); // the effects' ringing fades in 50 ms instead of trailing on
+  voiceOut?.gain.setTargetAtTime(0, now, 0.01);
 }
 
 export function toggleSound() {

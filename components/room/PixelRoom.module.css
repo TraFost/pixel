@@ -95,7 +95,7 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
 @property --at-x {
   syntax: '<number>';
   inherits: false;
-  initial-value: 9999; /* off to the right until the page places it */
+  initial-value: 9999;
 }
 @property --at-y {
   syntax: '<number>';
@@ -112,7 +112,7 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 1; /* over the hover picture of whatever he stands on */
+    z-index: 1;
     display: block;
     width: calc(var(--w) * var(--u));
     height: calc(var(--h) * var(--u));
@@ -211,7 +211,6 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
   .tip { opacity: 1; }
 }
 
-/* What Rocky says in the room, above him. His conversation is in the dialogue box (RockyTalk). */
 .bubble {
   position: absolute;
   bottom: 88%;

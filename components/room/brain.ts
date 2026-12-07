@@ -4,7 +4,6 @@ import { stopVoice } from '@/lib/sound';
 import type { SpeakOptions, VoiceSpec } from '@/lib/voice';
 import type { FromVoice, ToVoice } from './voice.worker';
 
-// Rocky's language model and voice, each loaded at most once per page, so closing and reopening the dialogue keeps them.
 const WASM = new URL('@wllama/wllama/esm/wasm/wllama.wasm', import.meta.url).href;
 
 // One line of a conversation. `sent` is exactly what the model read or wrote when that differs from what the
@@ -36,8 +35,6 @@ export function wake(system: string, onProgress: () => void) {
         onProgress();
       },
     });
-    // Reads the system prompt once. Every conversation then starts with this same exchange (`opening`), so
-    // the first real reply only has to read the visitor's words.
     const opening: Turn[] = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: '' }];
     const warm = await model.createChatCompletion({
       messages: [{ role: 'system', content: system }, opening[0]],
@@ -60,7 +57,6 @@ export function wake(system: string, onProgress: () => void) {
 
 let worker: Worker | null = null;
 
-// `turn` numbers the reply being spoken: audio that arrives for an older one is dropped.
 export const speech = { state: 'off' as 'off' | 'loading' | 'on', loaded: 0, total: 0, turn: 0, heard: (_: FromVoice) => {} };
 
 export function startSpeech(spec: VoiceSpec) {

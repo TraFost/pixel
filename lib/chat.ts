@@ -19,17 +19,12 @@ const EMOJI = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F]/gu;
 
 export const stripEmoji = (text: string) => text.replace(EMOJI, '').replace(/ {2,}/g, ' ').replace(/ ([.,!?])/g, '$1');
 
-// The last lines of a conversation to send with a reply: at most `keep`. The start moves half a window at a
-// time, not every turn, so the model's cache of what it has already read survives most replies.
 export const recent = <T>(lines: T[], keep: number) => lines.slice(Math.max(0, Math.ceil((lines.length - keep) / (keep / 2)) * (keep / 2)));
 
 const BREAK = /([.!?…]+["')\]]*|[,;:—]|\n)(\s+|$)/g;
 const ABBREVIATION = /(?:\b(?:e\.g|i\.e|mr|mrs|ms|dr|prof|vs|etc|st|no|inc|approx)|\b[A-Z])\.$/i;
-const PHRASE_WORDS = 4; // a clause shorter than this is not worth speaking on its own
+const PHRASE_WORDS = 4;
 
-// Cuts streamed text into pieces a voice can start on: whole sentences, or with `phrases` also clauses
-// at a comma, semicolon, colon or dash. It never cuts inside an abbreviation, a number, a URL or a list
-// marker ("1." stays with its sentence), and Rocky's ", question?" stays with the question.
 export function sentenceBuffer(onSentence: (sentence: string) => void, phrases = false) {
   let pending = '';
   const emit = (text: string) => {
@@ -41,7 +36,7 @@ export function sentenceBuffer(onSentence: (sentence: string) => void, phrases =
       let at = -1;
       for (let match = BREAK.exec(pending); match; match = BREAK.exec(pending)) {
         const end = match.index + match[1].length, head = pending.slice(0, end), clause = /^[,;:—]$/.test(match[1]), short = clause && pending.length - end < 10;
-        if (!final && (!match[2] || short)) break; // wait: this word, number or ", question?" may not be whole yet
+        if (!final && (!match[2] || short)) break;
         if (/^\s*\d+[.)]$/.test(head) || (match[1] === '.' && ABBREVIATION.test(head))) continue;
         if (clause && (!phrases || short || head.trim().split(/\s+/).length < PHRASE_WORDS || /^\s*question\b/i.test(pending.slice(end)))) continue;
         at = end;

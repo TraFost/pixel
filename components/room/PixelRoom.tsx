@@ -14,10 +14,10 @@ type Spot = (typeof sections)[number]['key'] | 'radio' | 'cat';
 
 let inBed = false;
 
-const RockyTalk = lazy(() => import('./RockyTalk').then(m => ({ default: m.RockyTalk }))); // loaded when he is first clicked
+const RockyTalk = lazy(() => import('./RockyTalk').then(m => ({ default: m.RockyTalk })));
 
-const WALK = 40; // art pixels a second
-const HELLO = 9000; // milliseconds his greeting stays up
+const WALK = 40;
+const HELLO = 9000;
 const POSES = ['run', 'wave', 'sleep', 'watch', 'talk', 'offer', 'bump', 'notice', 'tinker'] as const;
 type Pose = (typeof POSES)[number];
 type Point = { x: number; y: number };
@@ -40,7 +40,6 @@ export function PixelRoom() {
   const [pointed, setPointed] = useState<Spot | null>(null);
   const leftCat = useRef(-Infinity);
 
-  // What the mouse or the keyboard is on, so Rocky can look at it.
   const point = (spot: Spot) => ({
     onPointerEnter: (e: PointerEvent) => { if (e.pointerType === 'mouse') setPointed(spot); },
     onPointerLeave: () => setPointed(null),
@@ -170,7 +169,6 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
       walk.current = [];
     };
     const hop = (to: Point) => go(to, 450 + Math.abs(to.y - at.y) * 3, to.y < at.y ? 'cubic-bezier(0.3, 1.5, 0.6, 1)' : 'cubic-bezier(0.4, -0.5, 0.7, 0)');
-    // Said once per full page load, in place of a tour: how the room works, in one bubble.
     const greet = () => {
       const said = [matchMedia('(hover: none)').matches ? guide.touch : guide.hello, wide() ? guide.pan : ''].join(' ').trim();
       setHello(said);
@@ -199,7 +197,7 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
       }
     };
     const arrive = async () => {
-      put(at = rug); // already there when the page appears, so nobody has to wait to meet him
+      put(at = rug);
       act('wave');
       greet();
       await pause(HELLO);
@@ -228,7 +226,6 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
   }, []);
 
   const text = talking ? line : hello || line;
-  // He looks at whatever the visitor points at, and says nothing: the object's own label says what it is.
   const face: Pose = pointed && !talking && (pose === 'sleep' || pose === 'watch' || pose === 'tinker') ? 'notice' : pose;
 
   useLayoutEffect(() => {
@@ -236,7 +233,7 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
     if (!node) return;
     node.style.setProperty('--nudge', '0px');
     const box = node.getBoundingClientRect();
-    node.style.setProperty('--nudge', `${Math.max(8 - box.left, 0) + Math.min(innerWidth - 8 - box.right, 0)}px`); // kept on screen
+    node.style.setProperty('--nudge', `${Math.max(8 - box.left, 0) + Math.min(innerWidth - 8 - box.right, 0)}px`);
   }, [text]);
 
   const hold = (held: boolean) => {
@@ -254,7 +251,7 @@ function Rocky({ pointed, wide, onMeetCat }: { pointed: Spot | null; wide: () =>
     walk.current.forEach(a => a.pause());
     stopVoice();
     setHello('');
-    setTalking(true); // the dialogue takes over until it is closed
+    setTalking(true);
   };
 
   const offerFist = async () => {
