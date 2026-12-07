@@ -392,11 +392,11 @@ export const projects: Project[] = [
     title: 'This room',
     summary: 'A pixel-art portfolio inspired by the computers and games I grew up with.',
     tags: ['Creative coding', 'Pixel art', 'Web', 'Experiments'],
-    facts: [['Year', '2026'], ['Role', 'Creator: concept, art direction, and engineering with AI assistance'], ['Stack', 'Next.js, React, Web Audio'], ['Art', '480×270, 29 colours']],
+    facts: [['Year', '2026'], ['Role', 'Creator: concept, art direction, and engineering with AI assistance'], ['Stack', 'Next.js, React, Web Audio, wllama, ONNX Runtime'], ['Art', '480×270, 29 colours']],
     glance: [
       'The whole site is one 480×270 Aseprite file, shown only at whole-pixel scales.',
       'Click targets and animated regions are stored in the art file, so they cannot drift from the drawing.',
-      'Next.js and React only. No image, audio or animation library.',
+      'Next.js and React, plus wllama and ONNX Runtime to run Rocky’s language model and voice in the browser. No image, audio or animation library.',
     ],
     sections: [
       {
@@ -410,13 +410,14 @@ export const projects: Project[] = [
       {
         heading: 'Constraints',
         body: [
-          'No dependency without a reason: the site runs on Next.js, React and nothing else. Every section has its own URL. Everything works with JavaScript off. The palette starts from seven colours. Sound can always be switched off.',
+          'No dependency without a reason: the site runs on Next.js and React, and adds the libraries that run Rocky’s language model and voice. Every section has its own URL. Everything works with JavaScript off. The palette starts from seven colours. Sound can always be switched off.',
         ],
       },
       {
         heading: 'My part',
         body: [
           'I came up with the concept, planned the experience, directed the visual design, and built it with an AI coding assistant. The room is an ongoing personal project.',
+          'It is also where I try things: Rocky is an experiment in how much of a conversational character can run directly in the browser.',
         ],
       },
       {
@@ -444,13 +445,22 @@ export const projects: Project[] = [
         ],
       },
       {
+        heading: 'Rocky talks',
+        body: [
+          'Click Rocky and he stops to talk. Common questions (who Rahman is, his projects, how to reach him) get answers written by hand from this site’s own content, with nothing to download. Three suggested questions move on as each is answered, and “tell me more” carries on where he left off.',
+          'Anything else goes to a small language model, LFM2.5 350M, running on the visitor’s own computer through wllama, which compiles llama.cpp to WebAssembly. Nothing typed leaves the page. The model is a 229 MB download, so Rocky asks before fetching it. The browser then keeps it, and later visits start offline. The site sends cross-origin isolation headers so the model can use several threads; without them it runs on one, slowly.',
+          'The facts a question is about are added to that question, with an instruction to say Rahman has not shared anything else. The model’s reply is cut to two sentences and put into Rocky’s way of talking by rule. A model this small still gets things wrong, so only Rocky’s hand-written answers can offer to open a page.',
+          'By default Rocky speaks in chords, one per word. Switch his voice on (about 33 MB more) and he speaks in a voice made from my own recordings, with Kyutai’s Pocket TTS: its smallest English models, converted to run with ONNX Runtime in a Web Worker. The recordings were turned into a voice once, before publishing, so only the result is downloaded. Each clause is spoken as soon as it is written.',
+        ],
+      },
+      {
         heading: 'Trade-offs',
         body: [
           'Typed sprites are consistent but stiff. Furniture comes out well; anything organic wants a hand, which is why the source is now a file an artist can open.',
           'The print above the lamp uses fixed colours. At 42×32 pixels the room’s light map dithered it into mud, so it is the one object the lamp does not light.',
           'There is no navigation bar. Every page has one way out, back to the room, so moving between sections costs an extra click. In return nothing sits on top of the room.',
           'Sound is on by default, which browsers only permit after a first click or key press. The radio on the shelf switches it off, and so does the M key.',
-          'Animation is six small sprite strips (rain, steam, a text cursor, the sleeper’s z’s, notes from the radio, the cat’s tail) cut from the twelve frames and stepped by CSS, plus one more for the cat when it is petted. Rocky has nine strips of his own, one per pose. A script walks him in from off-screen, has him wave, meet the cat and settle on the bed, and now and then sends him to the desk to tinker; every step lands on a whole art pixel. Click him and he stops to say “Amaze!” and holds out a fist to bump. They all stop when the system asks for reduced motion.',
+          'Animation is six small sprite strips (rain, steam, a text cursor, the sleeper’s z’s, notes from the radio, the cat’s tail) cut from the twelve frames and stepped by CSS, plus one more for the cat when it is petted. Rocky has nine strips of his own, one per pose. A script walks him in from off-screen, has him wave, meet the cat and settle on the bed, and now and then sends him to the desk to tinker; every step lands on a whole art pixel. Click him and he stops to talk. They all stop when the system asks for reduced motion.',
         ],
       },
       {
@@ -463,7 +473,7 @@ export const projects: Project[] = [
       {
         heading: 'Credits',
         body: [
-          'Concept, planning and art direction by Rahman, built with an AI coding agent. The print is fan art of Guts, from Kentaro Miura’s Berserk, and the visitor on five legs is fan art of Rocky, from Andy Weir’s Project Hail Mary. The social preview features Grace and Rocky from the same book, with its own Aseprite source.',
+          'Concept, planning and art direction by Rahman, built with an AI coding agent. The print is fan art of Guts, from Kentaro Miura’s Berserk, and the visitor on five legs is fan art of Rocky, from Andy Weir’s Project Hail Mary. The social preview features Grace and Rocky from the same book, with its own Aseprite source. Rocky’s language model is LFM2.5 350M by Liquid AI, and his spoken voice runs on Kyutai’s Pocket TTS.',
         ],
       },
     ],

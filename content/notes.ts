@@ -55,6 +55,23 @@ export const notes: Note[] = [
     ],
   },
   {
+    slug: 'little-ai-character',
+    tag: 'Experiments',
+    title: 'Can I fit a little AI character inside my website?',
+    date: '2026-11-28',
+    summary: 'An ongoing experiment with small language models and speech synthesis for a character who lives in this room.',
+    body: [
+      'While building this portfolio, I thought it would be fun to have a character in the room you could talk to. That’s how Rocky ended up with a voice of his own, or at least the start of one.',
+      'The conversations I wanted Rocky to handle are fairly simple: asking about my projects, what I’m working on now, or just talking about the room.',
+      'So I started wondering how small a language model could be and still handle those reasonably well.',
+      'I’ve also been looking at lightweight text-to-speech models, running models in the browser, and different ways of running them on a CPU.',
+      'There are quite a few practical things to weigh: download size, startup time, memory use, generation speed, and how long it takes before you hear the first spoken word.',
+      'I’m particularly interested in whether a voice can keep the character of a reference recording without an expensive hosted inference service.',
+      'Rocky is now the one you can talk to in the room, and his spoken voice is made from my own recordings.',
+      'This is still an ongoing experiment. I’ll probably write a longer post once I have enough results to compare.',
+    ],
+  },
+  {
     slug: 'square-pixels',
     tag: 'CSS',
     title: 'Keeping pixels square',

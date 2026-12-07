@@ -7,12 +7,13 @@ How the site looks and why. `AGENTS.md` covers the implementation.
 Rahman chose these. Do not reopen them.
 
 - No header, navigation bar or footer anywhere. The room is the menu.
-- The room is the whole home page, with nothing laid over it except the tour box, the `?` button and the
-  sleeper's chat box while it is open.
+- The room is the whole home page, with nothing laid over it except Rocky's speech bubble and, while
+  he is being talked to, his dialogue box.
 - Sound is on by default. The radio in the room switches it.
 - Objects navigate to pages with an animated transition. There are no side panels.
 - The art source is an Aseprite file, and he wants it hand-drawn there eventually.
-- Touch screens show outlines but no object labels. The tour is how people learn what each object opens.
+- Touch screens show the outlines and the object labels all the time: there is no tour, and nothing to
+  hover with.
 - An upright tablet shows the desk large and pans, like a phone. It does not shrink the room to fit.
 
 ## Look and feel
@@ -41,13 +42,25 @@ Rahman chose these. Do not reopen them.
 - Hovering an object shows an outline and a small label directly under it. The cat has an outline but no
   label. Rocky is drawn over the hover pictures; labels still show over him.
 
-## The tour box
+## Rocky's dialogue box
 
-- A game-style dialogue box, one line at a time.
-- The box must not change size between steps, and a new line must never flash up already written.
-- It sits along the bottom and must never cover the object it is describing: when that object reaches
-  into the bottom strip, the box moves to the top for that step.
-- On a short screen (a phone on its side) it becomes one thin strip, text left, buttons right.
+- The translator Grace builds in *Project Hail Mary*, as one of the site's own windows: the blue title
+  bar (`TRANSLATE.EXE`, "Eridian ▶ English", Close), a night pane, a status bar. No portrait: Rahman did
+  not like one.
+- The pane is a transcript: "You" and "Rocky" in Silkscreen on the left, the words on the right, his in
+  Pixelify Sans.
+- Words still in Eridian are sage bars over the space the word will take, one bar per note of its chord,
+  higher for a higher note. They become English one at a time, so the line never reflows. (A grid of note
+  names, as the film's script sets Eridian out, was tried: Rahman preferred the bars.)
+- His line is always three rows, so the box never grows: a long answer rolls up like a readout, and only
+  the sentence being said is shown in Eridian.
+- The choices are a game menu with an amber cursor, two to a row, then a prompt row on the deepest night.
+- The status bar has the dictionary count and the voice switch.
+- It sits along the bottom and should not cover Rocky: when he stands in the bottom strip and the top
+  has room, it moves to the top.
+- On a phone the "Eridian ▶ English" label is dropped and the choices are one to a row. On a short screen
+  (a phone on its side) the choices sit side by side.
+- What Rocky says in the room, unasked, is a paper speech bubble above him, kept on screen.
 
 ## Pages
 
