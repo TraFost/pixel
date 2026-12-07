@@ -300,7 +300,10 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   });
 
   useLayoutEffect(() => {
-    anchor.current!.parentElement!.scrollIntoView({ inline: 'center', block: 'nearest' });
+    const rocky = anchor.current!.parentElement!, was: [Element, number, number][] = [];
+    for (let el = rocky.parentElement; el; el = el.parentElement) was.push([el, el.scrollLeft, el.scrollTop]);
+    rocky.scrollIntoView({ inline: 'center', block: 'nearest' });
+    return () => was.forEach(([el, left, top]) => el.scrollTo(left, top));
   }, []);
 
   useLayoutEffect(() => {
