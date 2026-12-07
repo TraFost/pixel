@@ -45,6 +45,13 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   sound is on.
 - The cat meows once when the mouse arrives, and not again until the mouse has been away for 1.5
   seconds. Clicking it makes it purr for 3.6 seconds with its own animation.
+- The window and the wall clock follow Tangerang (`lib/weather.ts`). The clock shows the local time in
+  five-minute steps. The sky in the window is one of six pictures, chosen by the local time (dawn from
+  05:15, day from 06:15, dusk from 17:30, night from 18:30) and by the current weather from Open-Meteo,
+  asked for once per page load from the visitor's browser: clear, overcast or rain. Rain falls in the
+  window, and the rain sound plays, only while it is raining there. Until the weather has arrived the
+  room is as drawn, a rainy night; if it cannot be fetched it counts as rain. The room's own light never
+  changes.
 - The person asleep in the bed is decoration: no click target. Rocky keeps guard beside them.
 - Once per full page load Rocky is standing on the rug when the room appears (he does not walk in: a
   visitor should meet him at once). He waves and greets, stops by the chair to notice the cat (the cat answers with a meow and hearts), walks to the bed,
@@ -151,10 +158,14 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   works, and Back or Esc still go to the room. Without JavaScript every note is listed under the index.
 - **About**: the timeline has one tab per year (entries sharing a year share a tab). ← → Home End and the ◀ ▶ buttons move between years, the wheel scrolls the row sideways, and the chosen year scrolls to the middle. The skills list is `skills` in `content/site.ts`.
 - **Contact**: the envelope's letter has a button that copies the address.
+- **404**: a small game under the message (`components/Lost.tsx`). Space, ↑, Enter or a tap starts it and
+  makes Rocky hop; he runs past eight floppy disks to a lit doorway, and reaching it travels to the room.
+  Touching a disk stops the run until the next press. It is not shown under reduced motion.
 
 **Sound**
 - Everything is synthesised in `lib/sound.ts` with Web Audio. There are no audio files.
 - Browsers block audio until the first click or key press. "On by default" means it starts then.
+- The rain is the one ambient sound, on every page, and plays only while it is raining in Tangerang.
 
 ## Where things are
 
@@ -171,6 +182,8 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 | `components/Reader.tsx` | Reading progress, chapter list, reveal on scroll |
 | `components/Figure.tsx` | The interactive figures, by name |
 | `components/Work.tsx`, `Notes.tsx`, `About.tsx`, `Contact.tsx` | The interactive part of each page (each with its CSS Module) |
+| `components/Lost.tsx` (+ `.module.css`) | The game on the 404 page |
+| `lib/weather.ts` | The time and weather in Tangerang, and which sky the window shows |
 | `lib/sound.ts` | All sounds and the on/off state, and the queue that spoken sentences and Rocky's chords play through |
 | `lib/chat.ts` | Rocky's language model: model pin, facts from `content/*.ts` for each message, emoji stripping, sentence and phrase splitting. `ai/` imports it too |
 | `lib/voice.ts`, `lib/pocket.ts` | Rocky's spoken voice: the Pocket TTS engine, and its text tidying and tokenizer. The voices the experiments compare it with, and the presets they tried, live in `ai/` |

@@ -39,6 +39,8 @@ Rahman chose these. Do not reopen them.
   Leftover screen is filled by repeating the wall's edge column and a wrapping floor tile.
 - Landscape: the whole room always fits. Portrait: the room is wider than the screen, pans sideways and
   starts centred on the desk.
+- The window shows the sky over Tangerang as it is now, and the wall clock its time. The lamp-lit room
+  itself stays as drawn at every hour.
 - Hovering an object shows an outline and a small label directly under it. The cat has an outline but no
   label. Rocky is drawn over the hover pictures; labels still show over him.
 
@@ -84,6 +86,9 @@ Rahman chose these. Do not reopen them.
   the title bar on narrow screens) and marks the chapter being read, then the chapters. Code and tables
   sit in bordered panels with a caption bar.
 - **About** is one scrollable, full-screen notebook with a compact single-row section index. The current section has a restrained underline. The index appears only inside the blue title bar after scrolling past the introduction, replacing the file label while leaving Back and the window dots accessible and progress below. It scrolls horizontally on phones and hides at the top; there is no second index below the About title. About me and Beyond engineering use small reading headings with all writing visible; no page or interest tabs. The year recap keeps its interactive year selector: year markers joined by a rule, scrolling sideways between ◀ ▶ buttons, with no visible scrollbar; a year with several entries shows them stacked on one page. Technical skills use compact rows, with current exploration separate from professional experience.
+- **404** keeps the telephone's message and adds a strip of night under it: Rocky, a row of floppy
+  disks to hop over and a lit doorway home, at whole screen pixels per art pixel. The disks and the
+  doorway are drawn in CSS from the tokens.
 - **Contact** is a sheet of writing paper, with no picture on it. The links come first and are never
   hidden. The envelope opens to a short letter: it sits beside the links where the window fits the
   screen, and under them elsewhere. Where the window fits the screen each link is one row, label then
@@ -113,6 +118,8 @@ Then the hidden layers the page needs:
 | `alt/cat` | The cat being petted. Swapped in for the `cat` layer inside the `cat` slice after a click. An `alt/<name>` layer works for any layer that has a slice of the same name. |
 | `hover` | The outlines shown on hover and focus. Redraw it when an object changes shape. |
 | `floor tile` | Bare floor, 480×108. The page tiles it, so it must wrap left to right and top to bottom. |
+| `state/sky/<name>` | What the window shows: `night`, `clear` (a clear night), `dawn`, `day`, `dusk`, `grey` (overcast or rainy daylight), and `rain`, the streaks alone, laid over any of them. A `state/<slice>/<name>` layer is exported on its own, cut to the `state/<slice>` slice: as one picture if its frames are all the same, otherwise as a strip of the 12 |
+| `state/clock/hour`, `state/clock/minute` | The clock's hands. Frame *n* is the hand at *n* o'clock, or at *n* × 5 minutes. The hour layer carries the face, to cover the hands drawn in the room |
 | `actor/rocky/<pose>` | Rocky's nine poses: `run`, `wave`, `sleep`, `watch`, `talk`, `offer`, `bump`, `notice`, `tinker`. Each is exported on its own with no room behind it. `actor/<name>/<pose>` layers work for any character that moves about the room. |
 
 **Slices**
@@ -122,7 +129,8 @@ Then the hidden layers the page needs:
 | `work`, `notes`, `about`, `contact` | Click targets that open pages |
 | `radio` | Click target that switches sound |
 | `cat` | Click target for the cat. Taller than the cat: the hearts need the headroom |
-| `loop/rain`, `loop/steam`, `loop/caret`, `loop/zzz`, `loop/notes`, `loop/tail` | Animated regions, played across the 12 frames. `loop/notes` is hidden while sound is off, so frame 1 must have no notes in it |
+| `state/sky`, `state/clock` | The window's glass and the clock's face: where the `state/…` layers are cut from and shown |
+| `loop/steam`, `loop/caret`, `loop/zzz`, `loop/notes`, `loop/tail` | Animated regions, played across the 12 frames. `loop/notes` is hidden while sound is off, so frame 1 must have no notes in it |
 | `crop/print` | The print, shown on the "This room" case study |
 | `actor/rocky` | The box Rocky's poses are cut from. He stands two pixels above its bottom edge, in the middle |
 | `stop/rocky/rug`, `cat`, `bed`, `desk` | Places he goes: his box lands with the middle of its bottom edge on the middle of the slice's. The order he visits them in is the script in `Rocky` (`PixelRoom.tsx`) |
@@ -148,7 +156,8 @@ top-right pixel is the wall colour used above the art.
 **Drawing rules**
 - Three-quarter view: front wall plus visible top faces. Furniture against the wall has its top-back
   edge at `floor line − height`.
-- Rainy night. Light comes from the desk lamp (warm), the screen and the window (cool). The wall goes
+- The room is drawn as a rainy night, which is what shows until the page knows the hour and weather.
+  Light comes from the desk lamp (warm), the screen and the window (cool). The wall goes
   mauve by the lamp and blue by the screen.
 - Top faces are one step lighter than front faces. Contact shadows are one step darker.
 - Dither only at the edge between two steps of a ramp, never across a whole surface.
