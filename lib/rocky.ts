@@ -31,7 +31,7 @@ export function rockify(text: string) {
 
 const VOICE_REPO = 'https://huggingface.co/thatguy2049/rocky-voice/resolve/52b9261c8ebdeb54483c438276b465370dcef058';
 
-export const ROCKY_VOICE: VoiceSpec & { speaker: string; downloadMB: number } = {
+export const ROCKY_VOICE: VoiceSpec & { speaker: string } = {
   label: 'Pocket TTS 7M, voice from recordings',
   model: `${VOICE_REPO}/lm.onnx`,
   decoder: `${VOICE_REPO}/decoder.onnx`,
@@ -42,7 +42,6 @@ export const ROCKY_VOICE: VoiceSpec & { speaker: string; downloadMB: number } = 
   speaker: 'rocky',
   bytes: 17317552 + 11197785 + 86807 + 10962 + 81536,
   licence: 'CC-BY-4.0 (Kyutai Pocket TTS weights)',
-  downloadMB: 33,
 };
 
 const page = (key: (typeof sections)[number]['key']) => sections.find(section => section.key === key)!;

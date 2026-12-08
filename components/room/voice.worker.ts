@@ -7,7 +7,6 @@ export type ToVoice =
   | { type: 'say'; turn: number; text: string; options?: SpeakOptions }
   | { type: 'hush'; turn: number };
 export type FromVoice =
-  | { type: 'progress'; loaded: number; total: number }
   | { type: 'ready' }
   | { type: 'audio'; turn: number; text: string; samples: Float32Array; rate: number }
   | { type: 'failed'; message: string };
@@ -17,21 +16,13 @@ ort.env.wasm.numThreads = 1;
 
 const post = (message: FromVoice, transfer: Transferable[] = []) => self.postMessage(message, transfer);
 
-let total = 0, loaded = 0;
-
 async function read(url: string): Promise<ArrayBuffer> {
   const cache = await caches.open('rocky-voice');
   const hit = await cache.match(url);
   if (hit) return hit.arrayBuffer();
   const response = await fetch(url);
-  if (!response.ok || !response.body) throw new Error(`${response.status} for ${url}`);
-  const chunks: Uint8Array[] = [], reader = response.body.getReader(); // a reader, not `for await`: not every browser can iterate a stream
-  for (let part = await reader.read(); !part.done; part = await reader.read()) {
-    chunks.push(part.value);
-    loaded += part.value.length;
-    post({ type: 'progress', loaded, total });
-  }
-  const body = new Blob(chunks as BlobPart[]);
+  if (!response.ok) throw new Error(`${response.status} for ${url}`);
+  const body = await response.blob();
   await cache.put(url, new Response(body, { headers: response.headers }));
   return body.arrayBuffer();
 }
@@ -45,7 +36,6 @@ self.onmessage = ({ data }: MessageEvent<ToVoice>) => {
   queue = queue.then(async () => {
     try {
       if (data.type === 'load') {
-        total = data.spec.bytes;
         ready ??= loadVoice(ort, data.spec, read);
         await ready;
         post({ type: 'ready' });

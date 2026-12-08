@@ -88,8 +88,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   the book, with no title bar: a × in the corner closes it. In it are the visitor's last message and his line. His line is three rows high: a longer one rolls up as he
   speaks and can be scrolled back afterwards. The words of the sentence he is saying that he has not said
   yet show as the notes of their chord (`chord` in `lib/alien.ts`, the same notes that are played), and
-  each turns into English in step with the sound. The status bar counts the
-  different words he has said since the page loaded ("Dictionary") and holds the voice switch. Then the choices, as a game menu with
+  each turns into English in step with the sound. Then the choices, as a game menu with
   a cursor, and a row to type something else.
 - The choices are there while he is still answering, so the visitor never waits to ask the next thing.
   Skip, or a click on his line, shows a hand-written line at once without its sound, and stops a reply
@@ -115,7 +114,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   or vague to answer gets a question back, not a guess.
 - Anything else needs the language model (LFM2.5 350M, pinned in `lib/chat.ts`), run on the visitor's CPU
   through wllama. It is 229 MB and starts downloading in the background when the dialogue
-  opens (the status bar shows "Brain: N%"); the model is not fetched before that. Where the browser reports data
+  opens; the model is not fetched before that. Where the browser reports data
   saving or a 2G/3G connection, Rocky asks first instead. A question that needs the model while it loads
   is answered once it is there. The browser
   caches the model, so later visits work offline, and it stays loaded until the page is left. Its prompt
@@ -128,8 +127,8 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 - Rocky "speaks" in synthesised chords by default (`lib/alien.ts`), one per word, with a short sound for
   each mood. Strong moods and exclamations come with a thump on the floor (`thump`).
   His spoken voice (about 33 MB) downloads in the background when the room first appears (or when the
-  dialogue opens, if it has not started), under the same conditions and only while sound is on; "Human voice" in the status bar switches it off or on, and off
-  is remembered until the page is left. It is Kyutai's Pocket TTS 7M
+  dialogue opens, if it has not started), under the same conditions and only while sound is on. There is
+  no switch for it: with sound on he speaks in it. It is Kyutai's Pocket TTS 7M
   speaking in a voice made from Rahman's own recordings (pinned in `lib/rocky.ts`, hosted on his Hugging
   Face account as `thatguy2049/rocky-voice`, made by `ai/rocky/clone/export.py`), played with no effects,
   in a Web Worker on one thread, cached for offline use. It is given a clause at a time, each asked for as

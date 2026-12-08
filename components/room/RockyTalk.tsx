@@ -22,7 +22,6 @@ const joined = (text: string, part: string) => (/\S$/.test(text) ? `${text} ${pa
 type Clip = { samples: Float32Array; rate: number };
 
 const history: Turn[] = [];
-const dictionary = new Set<string>();
 
 export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => void; bump: () => Promise<boolean>; onClose: () => void }) {
   const [mood, setMood] = useState<Mood>('listening');
@@ -31,8 +30,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   const [full, setFull] = useState(shown);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
-  const [mind, setMind] = useState<'none' | 'asked' | 'warming' | 'loading' | 'ready' | 'failed'>(brain.ready ? 'ready' : 'none');
-  const [voice, setVoice] = useState(speech.state);
+  const [mind, setMind] = useState<'none' | 'asked' | 'loading' | 'ready' | 'failed'>(brain.ready ? 'ready' : 'none');
   const [offer, setOffer] = useState<Action | null>(null);
   const [ideas, setIdeas] = useState(suggestions);
   const [, setTick] = useState(0);
@@ -248,8 +246,8 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   };
 
   const fetchBrain = (quiet = false) => {
-    setMind(quiet ? 'warming' : 'loading');
     if (!quiet) {
+      setMind('loading');
       setMood('loading');
       setOffer(null);
       setShown('');
@@ -276,15 +274,10 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   useEffect(() => {
     const fast = roomy();
     if (!brain.ready && (brain.started() || fast)) fetchBrain(true);
-    if (speech.state === 'off' && fast && soundWanted() && !speech.declined) {
-      startSpeech(ROCKY_VOICE);
-      setVoice(speech.state);
-    }
+    if (speech.state === 'off' && fast && soundWanted()) startSpeech(ROCKY_VOICE);
     speech.heard = message => {
       if (message.type === 'audio' && message.turn === speech.turn) run.current.audio.shift()?.(message);
       if (message.type === 'failed') run.current.audio.splice(0).forEach(heard => heard(null));
-      setVoice(speech.state);
-      setTick(t => t + 1);
     };
     if (soundWanted()) playAlien((a, out, at) => cue(a, out, at, 'greeting'));
     input.current?.focus({ preventScroll: true });
@@ -331,24 +324,12 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
     travel({ href: go.href, label: go.loading, x: from.x + from.width / 2, y: from.y });
   };
 
-  const toggleVoice = () => {
-    if (speech.state !== 'off') {
-      speech.state = 'off';
-      speech.declined = true;
-      hush();
-      speech.turn++;
-      run.current.audio.splice(0).forEach(heard => heard(null));
-    } else startSpeech(ROCKY_VOICE);
-    setVoice(speech.state);
-  };
-
   const choice = (label: string, pick: () => void, go = false) => (
     <button key={label} type="button" className={s.choice} data-go={go || undefined} onPointerEnter={() => play('blip')} onFocus={() => play('blip')} onClick={pick}>
       {label}
     </button>
   );
 
-  for (const word of shown.toLowerCase().match(/[a-z0-9']+/g) ?? []) dictionary.add(word);
   const untranslated = (word: string, i: number) => {
     const notes = chord(word)?.steps;
     return notes ? <span key={i} className={s.chord}>{word}{notes.map(note => <i key={note} style={{ '--n': note } as CSSProperties} />)}</span> : word;
@@ -381,12 +362,6 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
               ? <button type="button" className="btn" onClick={skip}>Skip</button>
               : <button type="submit" className="btn" disabled={!draft.trim()}>Say</button>}
           </div>
-          <footer className="statusbar">
-            <span>{mind === 'warming' ? `Brain: ${Math.round((100 * brain.loaded) / brain.total)}%` : `Dictionary: ${dictionary.size} ${dictionary.size === 1 ? 'word' : 'words'}`}</span>
-            <button type="button" className={s.voice} aria-pressed={voice === 'on'} onClick={toggleVoice}>
-              {voice === 'loading' ? `Human voice: ${Math.round((100 * speech.loaded) / speech.total)}%` : voice === 'on' ? 'Human voice: on' : speech.loaded ? 'Human voice: off' : `Human voice: ${ROCKY_VOICE.downloadMB} MB`}
-            </button>
-          </footer>
         </form>,
         document.body,
       )}

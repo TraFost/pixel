@@ -62,14 +62,12 @@ export function roomy() {
   return !net?.saveData && !/2g|3g/.test(net?.effectiveType ?? '');
 }
 
-export const speech = { state: 'off' as 'off' | 'loading' | 'on', declined: false, loaded: 0, total: 0, turn: 0, heard: (_: FromVoice) => {} };
+export const speech = { state: 'off' as 'off' | 'loading' | 'on', turn: 0, heard: (_: FromVoice) => {} };
 
 export function startSpeech(spec: VoiceSpec) {
-  speech.total = spec.bytes;
   if (!worker) {
     worker = new Worker(new URL('./voice.worker.ts', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }: MessageEvent<FromVoice>) => {
-      if (data.type === 'progress') Object.assign(speech, { loaded: data.loaded, total: data.total });
       if (data.type === 'ready') speech.state = 'on';
       if (data.type === 'failed') speech.state = 'off';
       speech.heard(data);

@@ -46,7 +46,7 @@ Rahman chose these. Do not reopen them.
 
 ## Rocky's dialogue box
 
-- The translator Grace builds in *Project Hail Mary*: a night pane with a hard border and a status bar.
+- The translator Grace builds in *Project Hail Mary*: a night pane with a hard border.
   No title bar and no portrait (Rahman did not like either): a × in the corner closes it.
 - The pane is a transcript: "You" and "Rocky" in Silkscreen on the left, the words on the right, his in
   Pixelify Sans.
@@ -56,7 +56,7 @@ Rahman chose these. Do not reopen them.
 - His line is always three rows, so the box never grows: a long answer rolls up like a readout, and only
   the sentence being said is shown in Eridian.
 - The choices are a game menu with an amber cursor, two to a row, then a prompt row on the deepest night.
-- The status bar has the dictionary count and the voice switch.
+- No status bar: the voice is always on with sound, so there is no switch to hold.
 - It sits along the bottom and should not cover Rocky: when he stands in the bottom strip and the top
   has room, it moves to the top.
 - On a phone the choices are one to a row. On a short screen
