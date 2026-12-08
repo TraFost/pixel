@@ -20,7 +20,7 @@ export interface SpeakOptions {
 export interface Voice {
   rate: number;
   voices: string[];
-  speak(text: string, options?: SpeakOptions): Promise<Float32Array>;
+  speak(text: string, options?: SpeakOptions, stop?: () => Promise<boolean>): Promise<Float32Array>;
 }
 
 export type Ort = {
@@ -91,13 +91,14 @@ export async function loadVoice(ort: Ort, spec: VoiceSpec, read: Read): Promise<
   return {
     rate: bundle.sampleRate,
     voices: spec.voices,
-    async speak(text, { voice = spec.voices[0] } = {}) {
+    async speak(text, { voice = spec.voices[0] } = {}, stop) {
       const { line, trailing } = prepare(text, bundle.text), ids = encode(line), start = await listenedTo(voice);
       let state = kept(start, await lm.run({ ...nothing, ...start, tokens: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]) }));
       const limit = Math.ceil((ids.length / bundle.tokensPerSecond + bundle.paddingSeconds) * (bundle.sampleRate / bundle.frameSamples));
       const after = bundle.framesAfterEos ?? trailing, spread = Math.sqrt(bundle.temperature), frames: Float32Array[] = [];
       let last: Float32Array = new Float32Array(latent).fill(NaN), ended = -1; // not a number: the mark for "nothing said yet"
       for (let frame = 0; frame < limit; frame++) {
+        if (await stop?.()) return new Float32Array();
         const output = await lm.run({ ...nothing, ...state, sequence: floats(last, [1, 1, latent]), noise: floats(Float32Array.from({ length: latent }, () => gaussian() * spread), [1, latent]) });
         if (ended < 0 && frame >= bundle.minFramesBeforeEos && (output.eos.data as Float32Array)[0] > bundle.eosThreshold) ended = frame;
         if (ended >= 0 && frame >= ended + after) break;

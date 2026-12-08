@@ -30,6 +30,8 @@ async function read(url: string): Promise<ArrayBuffer> {
 let ready: Promise<Voice> | null = null;
 let queue = Promise.resolve();
 let hushed = -1;
+const gap = new MessageChannel();
+const breathe = () => new Promise(done => { gap.port1.onmessage = done; gap.port2.postMessage(null); }); // the model's runs never let a message in on their own
 
 self.onmessage = ({ data }: MessageEvent<ToVoice>) => {
   if (data.type === 'hush') return void (hushed = data.turn);
@@ -40,8 +42,8 @@ self.onmessage = ({ data }: MessageEvent<ToVoice>) => {
         await ready;
         post({ type: 'ready' });
       } else if (ready && data.turn > hushed) {
-        const voice = await ready, samples = await voice.speak(data.text, data.options);
-        post({ type: 'audio', turn: data.turn, text: data.text, samples, rate: voice.rate }, [samples.buffer]);
+        const voice = await ready, samples = await voice.speak(data.text, data.options, async () => { await breathe(); return data.turn <= hushed; });
+        if (data.turn > hushed) post({ type: 'audio', turn: data.turn, text: data.text, samples, rate: voice.rate }, [samples.buffer]);
       }
     } catch (error) {
       ready = null;
