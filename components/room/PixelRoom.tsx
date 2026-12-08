@@ -15,7 +15,7 @@ import s from './PixelRoom.module.css';
 type Box = { x: number; y: number; w: number; h: number };
 type Spot = (typeof sections)[number]['key'] | 'radio' | 'cat';
 
-let inBed = false;
+let met = false;
 
 const RockyTalk = lazy(() => import('./RockyTalk').then(m => ({ default: m.RockyTalk })));
 
@@ -194,6 +194,9 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
     };
     const hop = (to: Point) => go(to, 450 + Math.abs(to.y - at.y) * 3, to.y < at.y ? 'cubic-bezier(0.3, 1.5, 0.6, 1)' : 'cubic-bezier(0.4, -0.5, 0.7, 0)');
     const intro = async (moving: boolean) => {
+      await wait(0); // Strict Mode unmounts the first mount at once: only a mount that lives counts as met
+      if (!alive) return;
+      met = true;
       const touch = matchMedia('(hover: none)').matches, last = guide.steps.length - 1;
       const steps: { say: string; touch?: string; spot?: Spot }[] = [...guide.steps.slice(0, last), ...(wide() ? [{ say: guide.pan }] : []), guide.steps[last]];
       const lines = steps.map(step => (touch && step.touch) || step.say);
@@ -262,16 +265,16 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
       act('run');
       await go({ x: bed.x + 18, y: floor });
       await hop(bed);
-      inBed = true;
       await settle();
     };
 
-    if (inBed || still) {
+    const back = met;
+    if (back || still) {
       put(bed);
       act('sleep');
-      if (!inBed) intro(false).catch(() => {});
+      if (!back) intro(false).catch(() => {});
     }
-    (still ? Promise.resolve() : inBed ? rounds() : arrive().then(rounds)).catch(() => {}); // leaving the room rejects whatever he was waiting on
+    (still ? Promise.resolve() : back ? rounds() : arrive().then(rounds)).catch(() => {}); // leaving the room rejects whatever he was waiting on
     return () => {
       alive = false;
       walk.current.forEach(a => a.cancel());
