@@ -238,7 +238,8 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
         if (spot && spot !== steps[n - 1]?.spot) play(sections.find(section => section.key === spot)!.sfx);
         if (moving) act(n && n < lines.length - 1 ? 'talk' : 'wave');
         if (n || soundOn() || !soundWanted() || await unlocked()) {
-          for (let waited = 0; voiced && speech.state === 'on' && !clips.has(said) && waited < HEAR; waited += 100) await wait(100);
+          const coming = () => (n ? speech.state === 'on' : speech.state !== 'off'); // the hello waits for the voice to load too
+          for (let waited = 0; voiced && coming() && !clips.has(said) && waited < (n ? HEAR : HOLD); waited += 100) await wait(100);
           const clip = clips.get(said), spoken = clip && playVoice(clip.samples, clip.rate);
           const sung = !voiced && soundWanted() ? playAlien((a, out, now) => eridian(a, out, now, said)) : undefined;
           const heard = spoken ? spoken.starts + spoken.seconds : sung ? sung.starts + sung.made.seconds : 0;
