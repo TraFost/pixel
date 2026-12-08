@@ -240,10 +240,28 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
     top: calc(100% + 32px);
     bottom: auto;
   }
+  &:has(.cue) {
+    padding-right: 22px;
+  }
+}
+.bubble .cue {
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: auto;
+  height: auto;
+  padding: 0 7px 5px;
+  font-size: 0.7rem;
+  color: var(--c-n0);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: blink 1s steps(1) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .loop,
   [data-shown] .hi,
+  .bubble .cue,
   .body[data-thump] .leg {
     animation: none;
   }

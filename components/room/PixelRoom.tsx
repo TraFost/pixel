@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSP
 import { Go } from '@/components/Travel';
 import { guide, sections } from '@/content/site';
 import { eridian } from '@/lib/alien';
-import { play, playAlien, playVoice, PURR_SECONDS, SOUND_EVENT, soundWanted, toggleSound } from '@/lib/sound';
+import { play, playAlien, playVoice, PURR_SECONDS, setSound, SOUND_EVENT, soundOn, soundWanted, toggleSound } from '@/lib/sound';
 import { minutesNow, skyFor, weather, type Weather } from '@/lib/weather';
 import { hush, roomy, say, speech, startSpeech } from './brain';
 import type { FromVoice } from './voice.worker';
@@ -22,6 +22,7 @@ const RockyTalk = lazy(() => import('./RockyTalk').then(m => ({ default: m.Rocky
 const WALK = 40;
 const READ = 1100;
 const HEAR = 1500;
+const HOLD = 8000;
 const POSES = ['run', 'wave', 'sleep', 'watch', 'talk', 'offer', 'bump', 'notice', 'tinker'] as const;
 type Pose = (typeof POSES)[number];
 type Point = { x: number; y: number };
@@ -161,6 +162,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
   const [hello, setHello] = useState('');
   const [line, setLine] = useState('');
   const [talking, setTalking] = useState(false);
+  const [cue, setCue] = useState(false);
   const walk = useRef<Animation[]>([]);
   const me = useRef<{ busy: boolean; held: boolean; pose: Pose; bump?: () => void }>({ busy: false, held: false, pose: 'run' });
   const rocky = room.actors.rocky;
@@ -215,17 +217,33 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
         if (speech.state === 'on') ask();
         else if (speech.state === 'off') pin.then(startSpeech);
       }
+      const unlocked = async () => {
+        setCue(true);
+        const heard = await new Promise<boolean>(done => {
+          const go = () => {
+            removeEventListener(SOUND_EVENT, go);
+            clearTimeout(timer);
+            done(soundOn());
+          };
+          const timer = setTimeout(go, HOLD);
+          addEventListener(SOUND_EVENT, go);
+        });
+        setCue(false);
+        return heard;
+      };
       for (const [n, said] of lines.entries()) {
         setHello(said);
         const spot = steps[n].spot;
         onShow(spot ?? null);
         if (spot && spot !== steps[n - 1]?.spot) play(sections.find(section => section.key === spot)!.sfx);
         if (moving) act(n && n < lines.length - 1 ? 'talk' : 'wave');
-        for (let waited = 0; voiced && speech.state === 'on' && !clips.has(said) && waited < HEAR; waited += 100) await wait(100);
-        const clip = clips.get(said), spoken = clip && playVoice(clip.samples, clip.rate);
-        const sung = !voiced && soundWanted() ? playAlien((a, out, now) => eridian(a, out, now, said)) : undefined;
-        const heard = spoken ? spoken.starts + spoken.seconds : sung ? sung.starts + sung.made.seconds : 0;
-        await wait(Math.max(heard * 1000 + 250, READ + said.length * 45));
+        if (n || soundOn() || !soundWanted() || await unlocked()) {
+          for (let waited = 0; voiced && speech.state === 'on' && !clips.has(said) && waited < HEAR; waited += 100) await wait(100);
+          const clip = clips.get(said), spoken = clip && playVoice(clip.samples, clip.rate);
+          const sung = !voiced && soundWanted() ? playAlien((a, out, now) => eridian(a, out, now, said)) : undefined;
+          const heard = spoken ? spoken.starts + spoken.seconds : sung ? sung.starts + sung.made.seconds : 0;
+          await wait(Math.max(heard * 1000 + 250, READ + said.length * 45));
+        }
         if (!alive) throw new Error('left the room');
         if (self.busy || speech.turn !== turn) return onShow(null);
       }
@@ -278,6 +296,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
     return () => {
       alive = false;
       walk.current.forEach(a => a.cancel());
+      hush();
     };
   }, []);
 
@@ -343,7 +362,16 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
         {POSES.map(p => <span key={p} aria-hidden className={s.loop} style={{ ...strip(`rocky-${p}`), visibility: p === face ? 'visible' : 'hidden' }} />)}
         <span aria-hidden className={s.leg}><span className={s.loop} style={strip('rocky-talk')} /></span>
       </span>
-      {text && <span ref={bubble} className={s.bubble} role="status">{text}</span>}
+      {text && (
+        <span ref={bubble} className={s.bubble} role="status">
+          {text}
+          {cue && !talking && (
+            <button type="button" className={s.cue} aria-label="Hear Rocky" onPointerDown={e => e.stopPropagation()} onClick={() => setSound(true)}>
+              <span aria-hidden>▼</span>
+            </button>
+          )}
+        </span>
+      )}
       {talking && <Suspense><RockyTalk pose={setPose} bump={offerFist} onClose={rest} /></Suspense>}
       <button
         type="button"

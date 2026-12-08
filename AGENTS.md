@@ -73,8 +73,11 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   than the screen he adds that it can be dragged. He stays on the rug until he has finished.
 - Each line is said aloud in his spoken voice, not in chords, if the voice has loaded and the browser
   allows sound (after the first click or key press); a line that cannot be spoken is shown for long
-  enough to read. Where the voice may not load (data saving, 2G/3G) the lines are in chords. Opening
-  the dialogue ends the introduction. Coming back from a page does not repeat it.
+  enough to read. Until the browser allows sound the hello waits, with a blinking ▼ in the corner of
+  the bubble: a click on the bubble, or any click or key press, lets sound play and he says it aloud;
+  after 8 seconds with neither he goes on in text. Where the voice may not load (data saving, 2G/3G)
+  the lines are in chords. Opening the dialogue ends the introduction, and leaving the room stops him
+  mid-line. Coming back from a page does not repeat it, even if he had not finished.
 - Point at an object with the mouse, or move keyboard focus to it, and he turns to look (`notice`) if he
   is standing still or asleep. He says nothing: the object's label already says what it opens, and a
   bubble on every hover was annoying. What each object opens is a hand-written answer in the dialogue

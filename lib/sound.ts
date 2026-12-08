@@ -126,6 +126,8 @@ function rain(a: AudioContext) {
   };
 }
 
+export const soundOn = () => on;
+
 export function soundWanted() {
   try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; }
 }
