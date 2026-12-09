@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { travel } from '@/components/Travel';
 import { chord, cue, eridian, type Cue } from '@/lib/alien';
 import { MODEL, recent, sentenceBuffer, stripEmoji, withFacts } from '@/lib/chat';
-import { ACTIONS, intent, readActions, ROCKY_PROMPT, ROCKY_SENTENCES, ROCKY_VOICE, rockify, suggestions, type Action, type Line } from '@/lib/rocky';
+import { ACTIONS, intent, readActions, ROCKY_PROMPT, ROCKY_SENTENCES, ROCKY_VOICE, rockify, shrug, suggestions, type Action, type Line } from '@/lib/rocky';
 import { play, playAlien, playVoice, soundWanted } from '@/lib/sound';
 import { brain, forModel, hush, roomy, say, speech, startSpeech, wake, type Turn } from './brain';
 import s from './RockyTalk.module.css';
@@ -26,7 +26,7 @@ const history: Turn[] = [];
 export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => void; bump: () => Promise<boolean>; onClose: () => void }) {
   const [mood, setMood] = useState<Mood>('listening');
   const [asked, setAsked] = useState('');
-  const [shown, setShown] = useState('Human! Hello hello! You ask about Rahman, question?');
+  const [shown, setShown] = useState('Human! Hello hello! You ask about Rahman, Question?');
   const [full, setFull] = useState(shown);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -133,7 +133,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       run.current.pending = text;
       line = brain.started()
         ? { say: 'Brain still loading. Wait wait wait, human.' }
-        : { say: `Hmm. I need bigger brain for that. Is ${MB(MODEL.bytes)} megabyte download. Okay, question?`, cue: 'curiosity' };
+        : { say: `Hmm. I need bigger brain for that. Is ${MB(MODEL.bytes)} megabyte download. Okay, Question?`, cue: 'curiosity' };
       if (!brain.started()) setMind('asked');
     }
     if (line) {
@@ -152,8 +152,9 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       run.current.streaming = true;
       try {
         const { model, opening } = await wake(ROCKY_PROMPT, () => {});
+        const asked = withFacts(text, told?.say);
         const stream = await model.createChatCompletion({
-          messages: [{ role: 'system', content: ROCKY_PROMPT }, ...forModel([...opening, ...recent(history, KEEP)]), { role: 'user', content: withFacts(text, told?.say) }],
+          messages: [{ role: 'system', content: ROCKY_PROMPT }, ...forModel([...opening, ...recent(history, KEEP)]), { role: 'user', content: asked }],
           max_tokens: 48,
           temperature: 0.4,
           top_p: 0.9,
@@ -165,13 +166,21 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
         // `raw` keeps all of it, so the next prompt continues exactly what it has in memory.
         let sentences = 0, held: string[] | null = told ? [] : null;
         const voice = (piece: string) => speak(rockify(readActions(piece).text));
+        const unsaid = /(\bnot|n['’]t)\s+(shared|know|say|mention|have (access|information|details|any))|\bno information\b/i;
+        // An address or a number that the facts did not contain is the model's own invention.
+        const figures = (from: string) => from.match(/[\w.+-]+@[\w.-]*\w|\d[\d.,]*\d|\d/g) ?? [];
+        const given = new Set(figures(asked));
+        const invented = (said: string) => asked !== text && figures(said).some(figure => !given.has(figure));
+        const wrong = (said: string) => unsaid.test(said) || invented(said);
+        const own = (say: string) => {
+          const lines = sentenceBuffer(speak, clauses);
+          lines.push(say);
+          lines.flush();
+        };
         const settle = () => {
           if (!held) return;
-          if (/(\bnot|n['’]t)\s+(shared|know|say|mention)|\bno information\b/i.test(held.join(' '))) {
-            const own = sentenceBuffer(speak, clauses);
-            own.push(told!.say);
-            own.flush();
-          } else held.forEach(voice);
+          if (wrong(held.join(' '))) own(told!.say);
+          else held.forEach(voice);
           held = null;
           sentences = ROCKY_SENTENCES;
         };
@@ -182,7 +191,11 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
             if (ends) settle();
             return;
           }
-          if (sentences < ROCKY_SENTENCES) voice(piece);
+          if (sentences < ROCKY_SENTENCES && wrong(piece)) {
+            feeling = 'confusion';
+            own(shrug().say);
+            sentences = ROCKY_SENTENCES;
+          } else if (sentences < ROCKY_SENTENCES) voice(piece);
           if (ends) sentences++;
         }, clauses);
         for await (const chunk of stream) {
@@ -212,8 +225,8 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
       setFull('');
       const bumped = await bump();
       if (run.current.turn !== turn) return;
-      setShown(bumped ? 'Amaze!' : '');
-      setFull(bumped ? 'Amaze!' : '');
+      setShown(bumped ? 'Amaze, Amaze, Amaze!' : '');
+      setFull(bumped ? 'Amaze, Amaze, Amaze!' : '');
       if (bumped && soundWanted()) playAlien((a, out, at) => cue(a, out, at, 'excitement'));
     } else if (action === 'WAVE') {
       setMood('excited');
