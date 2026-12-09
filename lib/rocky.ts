@@ -208,12 +208,13 @@ const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic; own?: true }[] = [
     lines: [
       {
         say: shared.length
-          ? `${list(shared.map(([label, value]) => `${label}: ${value}`))}. Telephone on desk opens contact page.`
+          ? `Site has his ${list(shared.map(([label]) => label))}. All on contact page. Telephone on desk opens it. Open, Question?`
           : `Site has no ${list(missing, 'or')} for Rahman yet. Telephone on desk opens contact page. Open, Question?`,
         action: 'OPEN_CONTACT',
       },
     ],
     topic: 'contact',
+    own: true,
   },
   {
     ask: /\b(fist|bump)\b/,

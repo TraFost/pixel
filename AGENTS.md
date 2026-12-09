@@ -106,13 +106,13 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   His jokes are the kinds he makes in the film: a human habit or gesture taken literally, a blunt verdict said
   flat, human humour found confusing, and taking a side at once. The lines are new, not quoted from the book or film.
 - Once the language model is loaded it writes the answers about Rahman (his work, projects,
-  notes, skills, study, contact, interests, goals). The matching hand-written line from `lib/rocky.ts`,
+  notes, skills, study, interests, goals). The matching hand-written line from `lib/rocky.ts`,
   built from `content/*.ts`, is what it is given as the facts, and that line still decides which page can
   be offered. If the model answers that the site does not say, when the facts were in front of it, or its
   reply has an email address or a number that was not in the facts it was given, Rocky
   says the hand-written line instead. Until the model is loaded, or where it cannot run, the hand-written
   line is the answer. Small talk, greetings, the room, things the site does not say, private things and a
-  name the site never mentions are always hand-written. So is "Who is Rahman?" (`own` in `INTENTS`), until
+  name the site never mentions are always hand-written. So is how to contact him (`own` in `INTENTS`): Rocky names what the Contact page holds and offers to open it, and does not read the addresses or the phone number out. So is "Who is Rahman?" (also `own`), until
   the model is fine-tuned: it called Rahman an alien engineer. Three suggested questions in the box are all
   ones he answers himself: "Tell me more" while the topic has more, then the next ones in a fixed order
   (`ASKS`) that have not been answered yet, so they move on and never repeat. He remembers the topic, so "tell me more", "what
