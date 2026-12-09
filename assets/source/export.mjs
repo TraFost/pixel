@@ -82,9 +82,19 @@ blit(flatten(grace, 0), grace.width, { x: 0, y: 0, w: grace.width, h: grace.heig
 out('og.png', 1200, 630, og);
 
 const rocky = slices['actor/rocky'];
-const icon = Buffer.alloc(128 * 128 * 4);
-blit(layer('actor/rocky/wave'), W, rocky, icon, 128, 0, Math.floor((64 - rocky.h) / 2) * 2, 2);
-writeFileSync('app/icon.png', png(128, 128, icon));
+const icon = Buffer.alloc(192 * 192 * 4);
+blit(layer('actor/rocky/wave'), W, rocky, icon, 192, 0, Math.floor((64 - rocky.h) / 2) * 3, 3);
+const iconPng = png(192, 192, icon), ico = Buffer.alloc(22);
+ico.writeUInt16LE(1, 2);
+ico.writeUInt16LE(1, 4);
+ico.writeUInt8(192, 6);
+ico.writeUInt8(192, 7);
+ico.writeUInt16LE(1, 10);
+ico.writeUInt16LE(32, 12);
+ico.writeUInt32LE(iconPng.length, 14);
+ico.writeUInt32LE(22, 18);
+writeFileSync('app/icon.png', iconPng);
+writeFileSync('app/favicon.ico', Buffer.concat([ico, iconPng]));
 
 writeFileSync('components/room/room.json', JSON.stringify({
   w: W, h: H, frames: frames.length, ms: frames.reduce((sum, f) => sum + f.ms, 0),

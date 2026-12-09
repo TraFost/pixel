@@ -200,7 +200,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 | `assets/source/ase.mjs` | Small `.aseprite` reader/writer and PNG writer. RGB colour mode and Normal blending only |
 | `assets/source/seed.mjs` | Script that generated the Aseprite file |
 | `public/art/*` | **Generated** by `bun run art` |
-| `app/icon.png` | Rocky favicon. Generated from the room’s waving Rocky layer by `bun run art` |
+| `app/icon.png`, `app/favicon.ico` | **Generated.** Rocky favicon, 192px (search engines want a multiple of 48), from the room’s waving Rocky layer by `bun run art` |
 | `licenses/` | Licence texts for the four fonts (all SIL OFL 1.1) |
 | `ai/` | **Local only, git-ignored.** Model experiments, kept apart from the site: own `package.json`, excluded from the site's `tsconfig.json`. `ai/text-generation/` is the chat model, `ai/tts/` compares voices, `ai/rocky/` is Rocky as the guide. Downloads go to `ai/.cache`, audio samples to `ai/rocky/samples` and results to `ai/*/results`; those and `ai/rocky/playground` are git-ignored |
 
