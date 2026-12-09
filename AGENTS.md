@@ -3,9 +3,11 @@
 Guide for any agent working in this repo. Read it before changing files.
 
 Design (look, layout, the art and its palette) is in `DESIGN.md`; read it before any visual change.
-`.gitignore` excludes Markdown files other than this one, `DESIGN.md` and `README.md`. Do not add other
-Markdown files. What the deployed site does not need stays on this machine, git-ignored: `ai/` (the
-experiments), the experiment reports in the root (`*_REPORT.md`) and `rocky/` (Rahman's recordings).
+`.gitignore` excludes Markdown files other than this one, `DESIGN.md`, `README.md` and
+`FINE_TUNING_PLAN.md` and `FINE_TUNING_SETUP.md`. Do not add other Markdown files. What the deployed site does not need stays on this
+machine, git-ignored: `ai/` (the experiments, except the fine-tuning of Rocky's model: `ai/rocky/finetune/`
+and `ai/rocky/dataset.ts`), the experiment reports in the root (`*_REPORT.md`) and `rocky/` (Rahman's
+recordings).
 
 ## Hard rules
 
@@ -98,12 +100,15 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   ends the dialogue and he goes back to what he was doing. On a screen narrower than the room, the room
   scrolls to him, and back to where it was when the dialogue closes.
 - Rocky talks as he does in the book and the film: "I", short flat sentences, no articles or contractions,
-  "no" before a verb where English says "do not" ("No understand"), ", statement" after something he insists on, a word said
-  three times for emphasis, feelings stated outright, and ", question?" where a question ends.
+  "no" before a verb where English says "do not" ("No understand"), ", Statement!" after something he insists on, a word said
+  three times for emphasis ("Amaze, Amaze, Amaze!"), feelings stated outright, and ", Question?" where a question ends.
+  His jokes are the kinds he makes in the film: a human habit or gesture taken literally, a blunt verdict said
+  flat, human humour found confusing, and taking a side at once. The lines are new, not quoted from the book or film.
 - Once the language model is loaded it writes the answers about Rahman (his work, projects,
   notes, skills, study, contact, interests, goals). The matching hand-written line from `lib/rocky.ts`,
   built from `content/*.ts`, is what it is given as the facts, and that line still decides which page can
-  be offered. If the model answers that the site does not say, when the facts were in front of it, Rocky
+  be offered. If the model answers that the site does not say, when the facts were in front of it, or its
+  reply has an email address or a number that was not in the facts it was given, Rocky
   says the hand-written line instead. Until the model is loaded, or where it cannot run, the hand-written
   line is the answer. Small talk, greetings, the room, things the site does not say, private things and a
   name the site never mentions are always hand-written. So is "Who is Rahman?" (`own` in `INTENTS`), until
@@ -111,7 +116,11 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   ones he answers himself: "Tell me more" while the topic has more, then the next ones in a fixed order
   (`ASKS`) that have not been answered yet, so they move on and never repeat. He remembers the topic, so "tell me more", "what
   else?" or "the second one" continue it, and he remembers a name the visitor gives. A message too short
-  or vague to answer gets a question back, not a guess.
+  or vague to answer gets a question back, not a guess. A silly question (is he real, can he hear, small sums,
+  keyboard mashing, an insult) gets sarcasm, which he labels ("Is sarcasm!"). What he does not know or
+  understand he says in several ways, in turn, so the same shrug does not come twice in a row; a reply in which
+  the model says the site does not say, or invents an address or a number about Rahman, is swapped for one of
+  them (`shrug`).
 - Anything else needs the language model (LFM2.5 350M, pinned in `lib/chat.ts`), run on the visitor's CPU
   through wllama. It is 229 MB and starts downloading in the background when the dialogue
   opens; the model is not fetched before that. Where the browser reports data
@@ -202,7 +211,8 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 | `public/art/*` | **Generated** by `bun run art` |
 | `app/icon.png`, `app/favicon.ico` | **Generated.** Rocky favicon, 192px (search engines want a multiple of 48), from the room’s waving Rocky layer by `bun run art` |
 | `licenses/` | Licence texts for the four fonts (all SIL OFL 1.1) |
-| `ai/` | **Local only, git-ignored.** Model experiments, kept apart from the site: own `package.json`, excluded from the site's `tsconfig.json`. `ai/text-generation/` is the chat model, `ai/tts/` compares voices, `ai/rocky/` is Rocky as the guide. Downloads go to `ai/.cache`, audio samples to `ai/rocky/samples` and results to `ai/*/results`; those and `ai/rocky/playground` are git-ignored |
+| `ai/rocky/finetune/`, `ai/rocky/dataset.ts`, `FINE_TUNING_PLAN.md`, `FINE_TUNING_SETUP.md` | Fine-tuning Rocky's language model: the script that builds the training data from `content/*.ts`, the data, the training script for this PC (`train.py`), the Colab notebook, the benchmark questions, the plan, and the start-to-end setup guide |
+| `ai/` | **Local only, git-ignored** but for the row above. Model experiments, kept apart from the site: own `package.json`, excluded from the site's `tsconfig.json`. `ai/text-generation/` is the chat model, `ai/tts/` compares voices, `ai/rocky/` is Rocky as the guide. Downloads go to `ai/.cache`, audio samples to `ai/rocky/samples` and results to `ai/*/results`; those and `ai/rocky/playground` are git-ignored |
 
 ## Conventions
 
