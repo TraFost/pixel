@@ -151,6 +151,28 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
   60% { translate: 0 calc(-1 * var(--u)); }
   70% { translate: 0 0; }
 }
+/* Gestures move the whole of him by whole art pixels, on top of whichever pose is showing. */
+.body[data-gesture='hop'] {
+  animation: hop 380ms step-end;
+}
+.body[data-gesture='bounce'] {
+  animation: hop 280ms step-end 3;
+}
+.body[data-gesture='shake'] {
+  animation: shake 520ms step-end;
+}
+@keyframes hop {
+  0% { translate: 0 calc(-2 * var(--u)); }
+  20% { translate: 0 calc(-4 * var(--u)); }
+  40% { translate: 0 calc(-5 * var(--u)); }
+  60% { translate: 0 calc(-3 * var(--u)); }
+  80% { translate: 0 0; }
+}
+@keyframes shake {
+  0%, 40%, 80% { translate: calc(-1 * var(--u)) 0; }
+  20%, 60% { translate: var(--u) 0; }
+  90% { translate: 0 0; }
+}
 .actor button {
   position: absolute;
   bottom: 0;
@@ -262,6 +284,7 @@ left: round(down, calc((100% - var(--rw)) / 2), 1px);
   .loop,
   [data-shown] .hi,
   .bubble .cue,
+  .body[data-gesture],
   .body[data-thump] .leg {
     animation: none;
   }

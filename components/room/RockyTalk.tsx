@@ -12,7 +12,9 @@ import s from './RockyTalk.module.css';
 
 type Mood = 'listening' | 'noticing' | 'thinking' | 'talking' | 'excited' | 'confused' | 'loading' | 'goodbye';
 export type TalkPose = 'watch' | 'notice' | 'tinker' | 'talk' | 'wave';
+export type Gesture = 'hop' | 'bounce' | 'shake';
 const POSE: Record<Mood, TalkPose> = { listening: 'watch', noticing: 'notice', thinking: 'tinker', talking: 'talk', excited: 'wave', confused: 'notice', loading: 'tinker', goodbye: 'wave' };
+const GESTURE: Partial<Record<Mood, Gesture>> = { noticing: 'hop', excited: 'bounce', confused: 'shake', goodbye: 'hop' };
 
 const KEEP = 12;
 const MB = (bytes: number) => Math.round(bytes / 1e6);
@@ -23,7 +25,7 @@ type Clip = { samples: Float32Array; rate: number };
 
 const history: Turn[] = [];
 
-export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => void; bump: () => Promise<boolean>; onClose: () => void }) {
+export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose, gesture?: Gesture) => void; bump: () => Promise<boolean>; onClose: () => void }) {
   const [mood, setMood] = useState<Mood>('listening');
   const [asked, setAsked] = useState('');
   const [shown, setShown] = useState('Human! Hello hello! You ask about Rahman, Question?');
@@ -39,7 +41,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose) => v
   const run = useRef({ turn: 0, rush: -1, streaming: false, stop: null as AbortController | null, pending: '', until: 0, timers: new Map<ReturnType<typeof setTimeout>, () => void>(), audio: [] as ((clip: Clip | null) => void)[] });
 
   useEffect(() => {
-    pose(POSE[mood]);
+    pose(POSE[mood], GESTURE[mood]);
   }, [mood]);
 
   const cancel = () => {

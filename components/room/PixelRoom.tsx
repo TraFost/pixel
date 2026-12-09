@@ -8,6 +8,7 @@ import { eridian } from '@/lib/alien';
 import { play, playAlien, playVoice, PURR_SECONDS, setSound, SOUND_EVENT, soundOn, soundWanted, toggleSound } from '@/lib/sound';
 import { minutesNow, skyFor, weather, type Weather } from '@/lib/weather';
 import { hush, roomy, say, speech, startSpeech } from './brain';
+import type { Gesture } from './RockyTalk';
 import type { FromVoice } from './voice.worker';
 import room from './room.json';
 import s from './PixelRoom.module.css';
@@ -163,6 +164,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
   const [line, setLine] = useState('');
   const [talking, setTalking] = useState(false);
   const [cue, setCue] = useState(false);
+  const [gesture, setGesture] = useState<Gesture>();
   const walk = useRef<Animation[]>([]);
   const me = useRef<{ busy: boolean; held: boolean; pose: Pose; bump?: () => void }>({ busy: false, held: false, pose: 'run' });
   const rocky = room.actors.rocky;
@@ -237,6 +239,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
         onShow(spot ?? null);
         if (spot && spot !== steps[n - 1]?.spot) play(sections.find(section => section.key === spot)!.sfx);
         if (moving) act(n && n < lines.length - 1 ? 'talk' : 'wave');
+        if (moving && (!n || (spot && spot !== steps[n - 1]?.spot))) setGesture('hop');
         if (n || soundOn() || !soundWanted() || await unlocked()) {
           const coming = () => (n ? speech.state === 'on' : speech.state !== 'off'); // the hello waits for the voice to load too
           for (let waited = 0; voiced && coming() && !clips.has(said) && waited < (n ? HEAR : HOLD); waited += 100) await wait(100);
@@ -256,17 +259,34 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
       await pause(7000);
       act('sleep');
     };
+    const greetCat = async () => {
+      await go(cat);
+      act('notice');
+      setGesture('hop');
+      onMeetCat();
+      await pause(1800);
+      act('run');
+    };
     const rounds = async () => {
-      for (;;) {
+      for (let round = 0; ; round++) {
         await pause(40000);
         act('run');
         await hop({ x: bed.x + 18, y: floor });
-        await go({ x: desk.x, y: floor });
-        await hop(desk);
-        act('tinker');
-        await pause(9000);
-        act('run');
-        await hop({ x: desk.x, y: floor });
+        if (round % 2) {
+          await greetCat();
+          await go(rug);
+          act('wave');
+          setGesture('bounce');
+          await pause(2400);
+          act('run');
+        } else {
+          await go({ x: desk.x, y: floor });
+          await hop(desk);
+          act('tinker');
+          await pause(9000);
+          act('run');
+          await hop({ x: desk.x, y: floor });
+        }
         await go({ x: bed.x + 18, y: floor });
         await hop(bed);
         await settle();
@@ -277,11 +297,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
       await intro(true);
       await pause(300);
       act('run');
-      await go(cat);
-      act('notice');
-      onMeetCat();
-      await pause(1800);
-      act('run');
+      await greetCat();
       await go({ x: bed.x + 18, y: floor });
       await hop(bed);
       await settle();
@@ -343,6 +359,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
     setLine('');
     if (bumped) {
       setPose('bump');
+      setGesture('bounce');
       play('bump');
       await wait(900);
     }
@@ -359,7 +376,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
 
   return (
     <span ref={el} className={s.actor} style={{ '--w': rocky.w, '--h': rocky.h } as CSSProperties}>
-      <span className={s.body} data-thump={face === 'talk' || undefined}>
+      <span className={s.body} data-thump={face === 'talk' || undefined} data-gesture={gesture} onAnimationEnd={e => { if (e.target === e.currentTarget) setGesture(undefined); }}>
         {POSES.map(p => <span key={p} aria-hidden className={s.loop} style={{ ...strip(`rocky-${p}`), visibility: p === face ? 'visible' : 'hidden' }} />)}
         <span aria-hidden className={s.leg}><span className={s.loop} style={strip('rocky-talk')} /></span>
       </span>
@@ -373,7 +390,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
           )}
         </span>
       )}
-      {talking && <Suspense><RockyTalk pose={setPose} bump={offerFist} onClose={rest} /></Suspense>}
+      {talking && <Suspense><RockyTalk pose={(as, move) => { setPose(as); if (move) setGesture(move); }} bump={offerFist} onClose={rest} /></Suspense>}
       <button
         type="button"
         aria-label={pose === 'offer' ? 'Bump Rocky’s fist' : 'Talk to Rocky'}

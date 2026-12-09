@@ -57,8 +57,9 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 - The person asleep in the bed is decoration: no click target. Rocky keeps guard beside them.
 - Once per full page load Rocky is standing on the rug when the room appears (he does not walk in: a
   visitor should meet him at once). He waves and greets, stops by the chair to notice the cat (the cat answers with a meow and hearts), walks to the bed,
-  hops up and keeps guard beside the person, then sleeps. About every 40 seconds after that he hops down,
-  climbs onto the desk, tinkers with the computer for a while and returns to bed. Coming back from a page
+  hops up and keeps guard beside the person, then sleeps. About every 40 seconds after that he hops down
+  and does one of two things in turn, then returns to bed: he climbs onto the desk and tinkers with the
+  computer for a while, or he visits the cat again and waves from the rug with three small hops. Coming back from a page
   he is found in bed; under reduced motion he stays asleep there.
 - Hover Rocky while he walks and he stops to wave. A click on his body goes to him, even over an object.
   A "Talk" label shows under him on hover and focus, and always on a touch screen.
@@ -145,7 +146,10 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   silences both, and the words are then written out without waiting for any sound. Stop, Close and a new
   message cut it off. The recordings themselves (`rocky/`, git-ignored) are never published.
 - Poses: `watch` while listening, `notice` when a message arrives, `tinker` while thinking or loading,
-  `talk` while speaking (he thumps one leg on the floor for as long as he does), `wave` when excited or saying goodbye. Typing "fist my bump" (or the suggestion)
+  `talk` while speaking (he thumps one leg on the floor for as long as he does), `wave` when excited or saying goodbye. On top of the pose his whole body makes a gesture, in whole art
+  pixels (`data-gesture` in `PixelRoom.module.css`, none under reduced motion): one hop when a message arrives, when he says goodbye, when he meets the cat, at his hello and
+  at each new object he introduces; three quick hops when excited and after a fist bump; a shake from side to side when confused or when
+  he does not know. Typing "fist my bump" (or the suggestion)
   makes him hold out a fist under a "Fist my bump" label; click him within 8 seconds to bump it.
 - Only the hand-written lines can offer to open a page (also when the model writes the words), as the first choice (or the visitor typing "yes"). Nothing
   the model writes is ever run.
