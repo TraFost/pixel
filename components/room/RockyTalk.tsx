@@ -227,9 +227,13 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose, gest
       setFull('');
       const bumped = await bump();
       if (run.current.turn !== turn) return;
-      setShown(bumped ? 'Amaze, Amaze, Amaze!' : '');
-      setFull(bumped ? 'Amaze, Amaze, Amaze!' : '');
-      if (bumped && soundWanted()) playAlien((a, out, at) => cue(a, out, at, 'excitement'));
+      if (bumped) {
+        said = '';
+        first = true;
+        feeling = 'excitement';
+        speak('Amaze, Amaze, Amaze!');
+        await saying;
+      }
     } else if (action === 'WAVE') {
       setMood('excited');
       await new Promise(resolve => later(1600, () => resolve(null)));
