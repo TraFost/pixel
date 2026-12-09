@@ -81,7 +81,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   the lines are in chords. Opening the dialogue ends the introduction, and leaving the room stops him
   mid-line. Coming back from a page does not repeat it, even if he had not finished.
 - Point at an object with the mouse, or move keyboard focus to it, and he turns to look (`notice`) if he
-  is standing still or asleep. He says nothing: the object's label already says what it opens, and a
+  is standing still or asleep. The cat does not count: pointing at it leaves him as he is. He says nothing: the object's label already says what it opens, and a
   bubble on every hover was annoying. What each object opens is a hand-written answer in the dialogue
   ("What is in this room?").
 

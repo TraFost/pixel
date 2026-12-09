@@ -302,7 +302,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
   }, []);
 
   const text = talking ? line : hello || line;
-  const face: Pose = pointed && !talking && (pose === 'sleep' || pose === 'watch' || pose === 'tinker') ? 'notice' : pose;
+  const face: Pose = pointed && pointed !== 'cat' && !talking && (pose === 'sleep' || pose === 'watch' || pose === 'tinker') ? 'notice' : pose;
 
   useLayoutEffect(() => {
     const node = bubble.current;
