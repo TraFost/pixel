@@ -15,6 +15,11 @@ body {
   font: 1.0625rem/1.65 var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+/* Pixelify Sans draws "fi" and "fl" as one glyph that reads as an A. !important, because every `font`
+   shorthand resets this. */
+* {
+  font-variant-ligatures: no-common-ligatures !important;
+}
 
 h1,
 h2 {
