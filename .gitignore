@@ -5,10 +5,17 @@ next-env.d.ts
 package-lock.json
 
 # Kept on this machine, not needed to deploy: the experiments, their reports, the recordings and screenshots
-ai/
 /rocky/
 /*.png
 *.md
 !AGENTS.md
 !DESIGN.md
 !README.md
+!FINE_TUNING_PLAN.md
+!FINE_TUNING_SETUP.md
+ai/*
+!ai/rocky/
+ai/rocky/*
+!ai/rocky/finetune/
+!ai/rocky/dataset.ts
+ai/rocky/finetune/runs/
