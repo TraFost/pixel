@@ -171,7 +171,7 @@ const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic; own?: true }[] = [
     lines: [{ say: 'No no no. I. Am. Rocky. Cannot be other thing!', cue: 'confusion' }, { say: 'Bad idea. I stay Rocky, Statement! You ask about Rahman, Question?' }],
   },
   ...(site.phone
-    ? [{ ask: site.whatsapp ? /\b(phone|mobile|whatsapp|call him|his number|the number)\b/ : /\b(phone|mobile|call him|his number|the number)\b/, lines: [{ say: `Phone of Rahman: ${site.phone}.${site.whatsapp ? ' Is WhatsApp too.' : ''} Telephone on desk opens contact page. Open, Question?`, action: 'OPEN_CONTACT' as const }] }]
+    ? [{ ask: site.whatsapp ? /\b(phone|mobile|whatsapp|call him|his number|the number)\b/ : /\b(phone|mobile|call him|his number|the number)\b/, lines: [{ say: `Phone of Rahman is on contact page.${site.whatsapp ? ' Is WhatsApp too.' : ''} Telephone on desk opens it. Open, Question?`, action: 'OPEN_CONTACT' as const }] }]
     : []),
   {
     ask: /\b(phone|mobile|whatsapp|call him|his number|the number|salary|income|earns?|net worth|paid)\b/,
