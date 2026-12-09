@@ -278,6 +278,13 @@ const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic; own?: true }[] = [
   { ask: /\b(i'm|i am) (so |very )?tired\b/, lines: [{ say: 'You sleep enough, Question? Humans get stupid with no sleep. Is not insult. Is fact.' }] },
   { ask: /\b(chat ?gpt|siri|alexa)\b/, lines: [{ say: 'No know this one. No like this one, Statement! Room has Rocky. Is enough.' }] },
   { ask: /\bwhat do you (like|enjoy)\b|\byour (favou?rite|hobby|hobbies)\b/, lines: [{ say: 'I like fixing things. Engineer! Also fist bumps. Also cat, little bit.' }] },
+  {
+    ask: /\b(you('re| are)|u r|ur|rocky is) (so |very |really |the )?(amazing|awesome|great|cool|cute|smart|clever|funny|adorable|nice|kind|good|best)\b|\b(good job|well done|nice work|i (like|love) (you|rocky))\b/,
+    lines: [
+      { say: 'You say nice thing! I am happy happy happy! You are good human, Statement!', cue: 'excitement' },
+      { say: 'Yes yes yes! I am good guide. Also good engineer. Fist my bump, Question?', cue: 'excitement', action: 'FIST_BUMP' },
+    ],
+  },
   { ask: /\b(thanks|thank you|cheers)\b/, lines: [{ say: 'Is nothing. I am happy to help. Happy happy!' }, { say: 'You are welcome, human. Fist my bump, Question?', action: 'FIST_BUMP' }] },
   { ask: /\b(interest(s|ed)?|safety|evaluat\w*|research\w*)\b/, lines: [{ say: site.bio.interests }], topic: 'interests' },
   { ask: /\b(rain(ing|y)?|weather|storm)\b/, lines: [{ say: 'Rain outside, yes. I like sound. Radio on shelf plays it.' }] },
