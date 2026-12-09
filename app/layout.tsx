@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   description: site.description,
   openGraph: { title: site.card.title, description: site.card.description, siteName: site.card.title, type: 'website', images: [{ url: '/art/og.png?v=2', width: 1200, height: 630, alt: 'An astronaut in a red flight suit and Rocky from Project Hail Mary in pixel art, welcoming you to Rahman’s room.' }] },
   twitter: { card: 'summary_large_image', title: site.card.title, description: site.card.description },
+  verification: { google: 'Ma3A0pYyxBPexA_7eKKxXdiR1AuY1A7EtKv3KiDT9_s' },
 };
 
 export const viewport: Viewport = { themeColor: '#242a38' };
