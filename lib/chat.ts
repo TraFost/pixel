@@ -60,10 +60,13 @@ export function sentenceBuffer(onSentence: (sentence: string) => void, phrases =
   };
 }
 
-const CONTACTS = { email: site.email, GitHub: site.github, LinkedIn: site.linkedin, CV: site.cv };
+const CONTACTS = { email: site.email, [site.whatsapp ? 'phone and WhatsApp' : 'phone']: site.phone, GitHub: site.github, LinkedIn: site.linkedin, CV: site.cv };
 const shared = Object.entries(CONTACTS).filter(([, value]) => value);
 const missing = Object.keys(CONTACTS).filter(key => !CONTACTS[key as keyof typeof CONTACTS]);
 const list = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} or ${items.at(-1)}` : items[0]);
+
+// Counted from the month after his birth month: the site holds no day, so the date itself is never published.
+export const age = (now = new Date()) => now.getFullYear() - site.born.year - (now.getMonth() < site.born.month ? 1 : 0);
 
 const FACTS: { about: RegExp; facts: string }[] = [
   {
@@ -93,7 +96,7 @@ const FACTS: { about: RegExp; facts: string }[] = [
     facts: `His notes on the site: ${notes.map(note => `${note.title} (${note.summary.replace(/\.$/, '')})`).join('; ')}.`,
   },
   {
-    about: /\b(contact|email|e-mail|reach|hire|hiring|linkedin|github|cv|resume|résumé|phone|call)\b/i,
+    about: /\b(contact|email|e-mail|reach|hire|hiring|linkedin|github|cv|resume|résumé|phone|whatsapp|call)\b/i,
     facts: [
       ...shared.map(([label, value]) => `His ${label}: ${value}.`),
       missing.length ? `The site has no ${list(missing)} for him yet.` : '',
@@ -101,8 +104,12 @@ const FACTS: { about: RegExp; facts: string }[] = [
     ].filter(Boolean).join(' '),
   },
   {
-    about: /\b(history|story|background|timeline|educat\w*|stud(y|ied)|school|universit\w*|degree|before|past|employers?|compan(y|ies)|age|old|where (is|does) he (live|from)|from where|indonesia)\b/i,
-    facts: `${site.bio.path} ${site.bio.study} Anything else about his past is not on the site.`,
+    about: /\b(history|story|background|timeline|educat\w*|stud(y|ied)|school|universit\w*|degree|before|past|employers?|compan(y|ies)|age|old|born|birth\w*|where (is|does) he (live|from)|from where|indonesia)\b/i,
+    facts: `He is ${age()} years old and was born in ${site.born.place}. ${site.bio.path} ${site.bio.study} Anything else about his past is not on the site.`,
+  },
+  {
+    about: /\b(laptop|pc|specs?|hardware|gpu|graphics card|processor|cpu|ram|rig)\b/i,
+    facts: `He uses a ${site.computer.kind}: ${site.computer.parts.join(', ')}.`,
   },
   {
     about: /\b(site|website|room|pixel|cat|radio|rain|page|made this|built this)\b/i,

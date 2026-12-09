@@ -7,10 +7,13 @@ export const site = {
   role: 'Applied AI Engineer',
   headline: 'Rahman Nurudin is a software engineer based in Tangerang, Indonesia, currently working as a Data AI Engineer at Ifabula.',
   location: 'Tangerang, Indonesia',
+  born: { place: 'Tangerang', year: 2002, month: 4 },
+  computer: { kind: 'desktop PC', parts: ['AMD Ryzen 7 5700X', 'Radeon RX 6900 XT', '32 GB of memory', 'Windows 11'] },
   availability: 'I’m currently a Data AI Engineer at Ifabula. Get in touch to talk about software engineering, applied AI, or independent projects.',
 
   email: 'rahwisdilfiqrak@gmail.com',
   phone: '+62 89512907904',
+  whatsapp: true,
   github: 'https://github.com/TraFost',
   linkedin: 'https://linkedin.com/in/rahmannrdn',
   x: 'https://x.com/Nurudin1Rahman',
