@@ -11,9 +11,9 @@ import { brain, forModel, hush, roomy, say, speech, startSpeech, wake, type Turn
 import s from './RockyTalk.module.css';
 
 type Mood = 'listening' | 'noticing' | 'thinking' | 'talking' | 'excited' | 'confused' | 'loading' | 'goodbye';
-export type TalkPose = 'watch' | 'notice' | 'tinker' | 'talk' | 'wave';
+export type TalkPose = 'watch' | 'notice' | 'think' | 'talk' | 'wave' | 'cheer' | 'droop';
 export type Gesture = 'hop' | 'bounce' | 'shake';
-const POSE: Record<Mood, TalkPose> = { listening: 'watch', noticing: 'notice', thinking: 'tinker', talking: 'talk', excited: 'wave', confused: 'notice', loading: 'tinker', goodbye: 'wave' };
+const POSE: Record<Mood, TalkPose> = { listening: 'watch', noticing: 'notice', thinking: 'think', talking: 'talk', excited: 'cheer', confused: 'droop', loading: 'think', goodbye: 'wave' };
 const GESTURE: Partial<Record<Mood, Gesture>> = { noticing: 'hop', excited: 'bounce', confused: 'shake', goodbye: 'hop' };
 
 const KEEP = 12;

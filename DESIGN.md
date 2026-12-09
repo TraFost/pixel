@@ -120,7 +120,7 @@ Then the hidden layers the page needs:
 | `floor tile` | Bare floor, 480×108. The page tiles it, so it must wrap left to right and top to bottom. |
 | `state/sky/<name>` | What the window shows: `night`, `clear` (a clear night), `dawn`, `day`, `dusk`, `grey` (overcast or rainy daylight), and `rain`, the streaks alone, laid over any of them. A `state/<slice>/<name>` layer is exported on its own, cut to the `state/<slice>` slice: as one picture if its frames are all the same, otherwise as a strip of the 12 |
 | `state/clock/hour`, `state/clock/minute` | The clock's hands. Frame *n* is the hand at *n* o'clock, or at *n* × 5 minutes. The hour layer carries the face, to cover the hands drawn in the room |
-| `actor/rocky/<pose>` | Rocky's nine poses: `run`, `wave`, `sleep`, `watch`, `talk`, `offer`, `bump`, `notice`, `tinker`. Each is exported on its own with no room behind it. `actor/<name>/<pose>` layers work for any character that moves about the room. |
+| `actor/rocky/<pose>` | Rocky's twelve poses: `run`, `wave`, `sleep`, `watch`, `talk`, `offer`, `bump`, `notice`, `tinker`, `cheer` (both arms up), `think` (one claw raised and tapping, dots above him), `droop` (shell lowered, a question mark above him). Each is exported on its own with no room behind it. `actor/<name>/<pose>` layers work for any character that moves about the room. |
 
 **Slices**
 

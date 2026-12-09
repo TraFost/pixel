@@ -59,7 +59,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   visitor should meet him at once). He waves and greets, stops by the chair to notice the cat (the cat answers with a meow and hearts), walks to the bed,
   hops up and keeps guard beside the person, then sleeps. About every 40 seconds after that he hops down
   and does one of two things in turn, then returns to bed: he climbs onto the desk and tinkers with the
-  computer for a while, or he visits the cat again and waves from the rug with three small hops. Coming back from a page
+  computer for a while, or he visits the cat again and cheers from the rug with three small hops. Coming back from a page
   he is found in bed; under reduced motion he stays asleep there.
 - Hover Rocky while he walks and he stops to wave. A click on his body goes to him, even over an object.
   A "Talk" label shows under him on hover and focus, and always on a touch screen.
@@ -145,8 +145,8 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   soon as it is written, so speech starts sooner and one piece follows the next without a gap. Sound off
   silences both, and the words are then written out without waiting for any sound. Stop, Close and a new
   message cut it off. The recordings themselves (`rocky/`, git-ignored) are never published.
-- Poses: `watch` while listening, `notice` when a message arrives, `tinker` while thinking or loading,
-  `talk` while speaking (he thumps one leg on the floor for as long as he does), `wave` when excited or saying goodbye. On top of the pose his whole body makes a gesture, in whole art
+- Poses: `watch` while listening, `notice` when a message arrives, `think` while thinking or loading,
+  `talk` while speaking (he thumps one leg on the floor for as long as he does), `cheer` when excited, `droop` when confused or when he does not know, `wave` when saying goodbye. `tinker` is only for the computer on the desk. On top of the pose his whole body makes a gesture, in whole art
   pixels (`data-gesture` in `PixelRoom.module.css`, none under reduced motion): one hop when a message arrives, when he says goodbye, when he meets the cat, at his hello and
   at each new object he introduces; three quick hops when excited and after a fist bump; a shake from side to side when confused or when
   he does not know. Typing "fist my bump" (or the suggestion)

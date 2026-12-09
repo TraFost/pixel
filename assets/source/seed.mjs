@@ -277,6 +277,7 @@ function lying(breath, up = 0, lean = 0) {
 const POSES = {
   run: f => f % 6, wave: f => f % 4, sleep: f => (f < 6 ? 0 : 6), watch: f => (f < 6 ? 0 : 6),
   talk: f => f % 4, offer: f => (f < 6 ? 0 : 6), bump: f => f % 2, notice: () => 0, tinker: f => f % 4,
+  cheer: f => f % 4, think: f => f % 4, droop: f => (f < 6 ? 0 : 6),
 };
 
 function rocky(pose, f) {
@@ -289,7 +290,7 @@ function rocky(pose, f) {
   else {
     const step = f % 6, walking = pose === 'run', beat = (f >> 1) % 2;
     const body = walking ? [[-1, -1, 0, 1, 1, 0][step], [-1, 0, 1, -1, 0, 1][step]]
-      : pose === 'wave' ? [-1, beat] : pose === 'bump' ? [2, 0] : pose === 'offer' ? [1, f < 6 ? 0 : 1] : pose === 'notice' ? [1, 0] : [0, beat];
+      : pose === 'wave' ? [-1, beat] : pose === 'bump' ? [2, 0] : pose === 'offer' ? [1, f < 6 ? 0 : 1] : pose === 'notice' ? [1, 0] : pose === 'droop' ? [0, f < 6 ? 3 : 4] : pose === 'think' ? [0, 0] : [0, beat];
     const stride = set => { const p = (step + set * 3) % 6; return walking ? [[3, 1, 0, 0, 0, 0][p], [-1, -1, 0, 0, 1, 1][p]] : [0, 0]; };
     far(false, body, stride(1)); far(true, body, stride(0)); back(body, stride(0));
     shift = body;
@@ -298,6 +299,14 @@ function rocky(pose, f) {
       raised(true, body, 0, beat ? 0 : 3); raised(false, body, 0, beat ? 3 : 0);
       shift = [0, 0];
       if (f % 2) for (const [c, y] of beat ? [[36, -43], [34, -45], [38, -46]] : [[9, -43], [11, -45], [7, -46]]) at(c, y, C.amber);
+    } else if (pose === 'cheer') {
+      const swing = [-2, 0, 2, 0][f % 4];
+      raised(true, body, -swing); raised(false, body, swing);
+    } else if (pose === 'think') {
+      shoulder(true, body); forearm(true, body, [0, 0]);
+      raised(true, body, 0, beat ? 0 : 2);
+      shift = [0, 0];
+      for (let dot = 0; dot < f % 4; dot++) mark(['##', '##'], 24 + dot * 4, -36, C.amber);
     } else {
       shoulder(false, body); forearm(false, body, stride(0));
       if (pose === 'wave') raised(false, body, [-2, 0, 2, 0][f % 4]);
@@ -307,6 +316,7 @@ function rocky(pose, f) {
       if (pose === 'bump' && f % 2 === 0) for (const [c, y] of [[51, -30], [52, -29], [53, -23], [54, -23], [51, -16], [52, -17]]) at(c, y, C.g3);
       if (pose === 'talk') { mark(NOTE, 29, -38 - (f % 4), C.g3); mark(NOTE, 35, -35 - ((f + 2) % 4), C.sL); }
       if (pose === 'notice') mark(['#', '#', '#', '.', '#'], 23, -38, C.amber);
+      if (pose === 'droop') mark(['###', '..#', '.#.', '...', '.#.'], 22, -35, C.amber);
     }
   }
   cur = 0;

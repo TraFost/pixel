@@ -24,7 +24,7 @@ const WALK = 40;
 const READ = 1100;
 const HEAR = 1500;
 const HOLD = 8000;
-const POSES = ['run', 'wave', 'sleep', 'watch', 'talk', 'offer', 'bump', 'notice', 'tinker'] as const;
+const POSES = ['run', 'wave', 'sleep', 'watch', 'talk', 'offer', 'bump', 'notice', 'tinker', 'cheer', 'think', 'droop'] as const;
 type Pose = (typeof POSES)[number];
 type Point = { x: number; y: number };
 const wait = (ms: number) => new Promise<void>(done => setTimeout(done, ms));
@@ -275,7 +275,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
         if (round % 2) {
           await greetCat();
           await go(rug);
-          act('wave');
+          act('cheer');
           setGesture('bounce');
           await pause(2400);
           act('run');
