@@ -112,7 +112,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   reply has an email address or a number that was not in the facts it was given, Rocky
   says the hand-written line instead. Until the model is loaded, or where it cannot run, the hand-written
   line is the answer. Small talk, greetings, the room, things the site does not say, private things and a
-  name the site never mentions are always hand-written. So is how to contact him (`own` in `INTENTS`): Rocky names what the Contact page holds and offers to open it, and does not read the addresses or the phone number out. So is "Who is Rahman?" (also `own`), until
+  name the site never mentions are always hand-written. So is how to contact him (`own` in `INTENTS`): Rocky names what the Contact page holds and offers to open it, and does not read the addresses or the phone number out. The model is not given them either: its contact facts only name what the Contact page holds. So is "Who is Rahman?" (also `own`), until
   the model is fine-tuned: it called Rahman an alien engineer. Three suggested questions in the box are all
   ones he answers himself: "Tell me more" while the topic has more, then the next ones in a fixed order
   (`ASKS`) that have not been answered yet, so they move on and never repeat. He remembers the topic, so "tell me more", "what

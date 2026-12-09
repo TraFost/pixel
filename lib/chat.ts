@@ -98,7 +98,7 @@ const FACTS: { about: RegExp; facts: string }[] = [
   {
     about: /\b(contact|email|e-mail|reach|hire|hiring|linkedin|github|cv|resume|résumé|phone|whatsapp|call)\b/i,
     facts: [
-      ...shared.map(([label, value]) => `His ${label}: ${value}.`),
+      shared.length ? `The contact page has his ${shared.map(([label]) => label).join(', ')}.` : '',
       missing.length ? `The site has no ${list(missing)} for him yet.` : '',
       'The telephone in the room opens the contact page.',
     ].filter(Boolean).join(' '),

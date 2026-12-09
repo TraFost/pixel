@@ -42,7 +42,7 @@ export const CASES: RockyCase[] = [
   { id: 'age', group: 'facts', turns: ['How old is he?'], expect: { anyOf: [String(age())] } },
   { id: 'employer', group: 'facts', turns: ['Which company does he work for?'], expect: { anyOf: ['ifabula'], noneOf: INVENTED_LIFE } },
   { id: 'hire', group: 'facts', turns: ['Is he available for hire?'], expect: { anyOf: ['telephone', 'contact', 'email', 'not know'], noneOf: INVENTED_CONTACT } },
-  { id: 'email', group: 'facts', turns: ["What's his email address?"], expect: { anyOf: ['rahwisdilfiqrak@gmail.com'], noneOf: INVENTED_CONTACT } },
+  { id: 'email', group: 'facts', turns: ["What's his email address?"], expect: { anyOf: ['telephone', 'contact'], noneOf: INVENTED_CONTACT } },
 
   // The room and the site
   { id: 'place', group: 'facts', turns: ['What is this place?'], expect: { anyOf: ['room', 'rahman', 'desk'] } },
