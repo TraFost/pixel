@@ -96,13 +96,12 @@ export const sections = [
 
 export const guide = {
   steps: [
-    { say: 'Human! Hello hello! I am Rocky. This is room of Rahman. He builds AI.' },
-    { spot: 'work', say: 'Computer has his work. AI that sells cars and does loan maths. AI that hears who said what when many humans talk at once.' },
-    { spot: 'work', say: 'AI that catches strange prices before human pays. AI agents that hand work to each other, and still follow rules. Tool that helps teachers teach with real fake news. More inside!' },
-    { spot: 'notes', say: 'Floppy disks hold his notes. One asks, can little AI live inside website? Is me!' },
-    { spot: 'about', say: 'Notebook is about him. He finished his degree while working full-time. He likes science fiction. Good taste! And he wants to live in Europe. Is far! Not far like my home.' },
-    { spot: 'contact', say: 'Telephone reaches him. Talk about AI, or projects.' },
-    { say: 'Click thing, it opens. Or click me. I know more about him!', touch: 'Tap thing, it opens. Or tap me. I know more about him!' },
+    { say: 'Human! Hello hello! I am Rocky. This is room of Rahman. He builds AI. He sleeps now. I keep watch.' },
+    { spot: 'work', say: 'Computer has his work. AI that sells cars. AI that hears who said what when humans all talk at once. Why humans do that, Question? More inside!' },
+    { spot: 'notes', say: 'Floppy disks hold his notes. One asks, can little AI live inside website? Is me! Answer is yes, Statement!' },
+    { spot: 'about', say: 'Notebook is about him. He likes science fiction. Good good good! I am science fiction. And he wants to live in Europe. Is far! Not far like my home.' },
+    { spot: 'contact', say: 'Telephone reaches him. Humans talk into small box. Strange, but works! Ask him about AI, or projects.' },
+    { say: 'Click thing, it opens. Or click me. I know more about him. I am good guide, Statement!', touch: 'Tap thing, it opens. Or tap me. I know more about him. I am good guide, Statement!' },
   ],
-  pan: 'Room is wider than screen. Drag sideways.',
+  pan: 'Room is wider than screen. Small screen, big room! Drag sideways.',
 } as const;
