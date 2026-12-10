@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { AboutContents, Timeline } from '@/components/About';
 import { Reader } from '@/components/Reader';
 import { Screen } from '@/components/sections';
+import { Go } from '@/components/Travel';
 import { site, skills } from '@/content/site';
 import s from '@/components/About.module.css';
 
@@ -17,13 +18,18 @@ export default function About() {
             <h2><span className="num" aria-hidden>01</span>About me</h2>
             <p className={s.opening}>{site.about[0]}</p>
             {[
-              { title: 'Engineering background', paragraphs: site.about.slice(1, 2) },
-              { title: 'Questions I’m exploring', paragraphs: site.about.slice(2, 6) },
-              { title: 'Where I want to go', paragraphs: site.about.slice(6) },
+              { title: 'Engineering background', paragraphs: site.about.slice(1, 3) },
+              { title: 'Questions I’m exploring', paragraphs: site.about.slice(3, 7) },
+              {
+                title: 'Independent project: Rocky',
+                paragraphs: site.rocky,
+                more: <p>More in the <Go href="/work/pixel-room" label="Opening pixel-room.txt" sfx="page">case study on how this site is built</Go> and the <Go href="/notes#rocky-voice" label="Reading disk A:" sfx="floppy">note on Rocky’s voice</Go>.</p>,
+              },
+              { title: 'Where I want to go', paragraphs: site.about.slice(7) },
             ].map(group => (
               <div key={group.title} className={s.essayGroup}>
                 <h3>{group.title}</h3>
-                <div className="prose">{group.paragraphs.map(p => <p key={p}>{p}</p>)}</div>
+                <div className="prose">{group.paragraphs.map(p => <p key={p}>{p}</p>)}{group.more}</div>
               </div>
             ))}
           </section>
@@ -32,7 +38,7 @@ export default function About() {
             <h2><span className="num" aria-hidden>02</span>Beyond engineering</h2>
             {site.beyond.map((text, i) => (
               <div key={text} className={s.essayGroup}>
-                <h3>{['Literature', 'Philosophy', 'Games', 'Film & music', 'Robotics', 'Life abroad'][i]}</h3>
+                <h3>{['Literature', 'Philosophy', 'Games', 'Film & music', 'Robotics'][i]}</h3>
                 <div className="prose"><p>{text}</p></div>
               </div>
             ))}

@@ -6,8 +6,8 @@ Design (look, layout, the art and its palette) is in `DESIGN.md`; read it before
 `.gitignore` excludes Markdown files other than this one, `DESIGN.md`, `README.md` and
 `FINE_TUNING_PLAN.md` and `FINE_TUNING_SETUP.md`. Do not add other Markdown files. What the deployed site does not need stays on this
 machine, git-ignored: `ai/` (the experiments, except the fine-tuning of Rocky's model: `ai/rocky/finetune/`
-and `ai/rocky/dataset.ts`), the experiment reports in the root (`*_REPORT.md`) and `rocky/` (Rahman's
-recordings).
+and `ai/rocky/dataset.ts`), the experiment reports in the root (`*_REPORT.md`) and `rocky/` (the Rocky
+clips).
 
 ## Hard rules
 
@@ -139,12 +139,12 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   His spoken voice (about 33 MB) downloads in the background when the room first appears (or when the
   dialogue opens, if it has not started), under the same conditions and only while sound is on. There is
   no switch for it: with sound on he speaks in it. It is Kyutai's Pocket TTS 7M
-  speaking in a voice made from Rahman's own recordings (pinned in `lib/rocky.ts`, hosted on his Hugging
+  speaking in a voice made from short clips Rahman cut from his own recording of Rocky (pinned in `lib/rocky.ts`, hosted on his Hugging
   Face account as `thatguy2049/rocky-voice`, made by `ai/rocky/clone/export.py`), played with no effects,
   in a Web Worker on one thread, cached for offline use. It is given a clause at a time, each asked for as
   soon as it is written, so speech starts sooner and one piece follows the next without a gap. Sound off
   silences both, and the words are then written out without waiting for any sound. Stop, Close and a new
-  message cut it off. The recordings themselves (`rocky/`, git-ignored) are never published.
+  message cut it off. The clips themselves (`rocky/`, git-ignored) are never published.
 - Poses: `watch` while listening, `notice` when a message arrives, `think` while thinking or loading,
   `talk` while speaking (he thumps one leg on the floor for as long as he does), `cheer` when excited, `droop` when confused or when he does not know, `wave` when saying goodbye. `tinker` is only for the computer on the desk. On top of the pose his whole body makes a gesture, in whole art
   pixels (`data-gesture` in `PixelRoom.module.css`, none under reduced motion): one hop when a message arrives, when he says goodbye, when he meets the cat, at his hello and
@@ -160,7 +160,9 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 
 **Pages**
 - Each page is a `Screen` (`components/sections.tsx`). Back, and Esc, always go to the room. Never add
-  links from one section to another. `/work` → `/work/[slug]` is the only page-to-page link.
+  links from one section to another. `/work` → `/work/[slug]` is the only page-to-page link, apart from
+  the two Rahman asked for under About's "Independent project: Rocky": the "This room" case study and the
+  note `/notes#rocky-voice`.
 - Reading pages use `Reader`; full-screen ones (case studies, an open note, About) mark it `full`. About is one scrollable page with a single-row section index for About me, Beyond engineering, Year recap, and Technical skills. The index appears only inside the blue title bar after scrolling past the introduction; there is no index below the About title. It marks the current section, scrolls horizontally on narrow screens, and replaces the file label while preserving Back, the window dots, and progress underneath. Personal interests are visible without extra controls.
 - Work, Notes and Contact mark their content `data-fit`: with a mouse, on a screen at least 56rem wide
   and 36rem tall, their window fits the screen and the page does not scroll (`styles/global.css`).
