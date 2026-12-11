@@ -112,8 +112,8 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   reply has an email address or a number that was not in the facts it was given, Rocky
   says the hand-written line instead. Until the model is loaded, or where it cannot run, the hand-written
   line is the answer. Small talk, greetings, the room, things the site does not say, private things and a
-  name the site never mentions are always hand-written. So is how to contact him (`own` in `INTENTS`): Rocky names what the Contact page holds and offers to open it, and does not read the addresses or the phone number out. The model is not given them either: its contact facts only name what the Contact page holds. So is "Who is Rahman?" (also `own`), until
-  the model is fine-tuned: it called Rahman an alien engineer. Three suggested questions in the box are all
+  name the site never mentions are always hand-written. So is how to contact him (`own` in `INTENTS`): Rocky names what the Contact page holds and offers to open it, and does not read the addresses or the phone number out. The model is not given them either: its contact facts only name what the Contact page holds. So is "Who is Rahman?" (also `own`): the
+  untuned model called Rahman an alien engineer, and the tuned one has not been tried on it. Three suggested questions in the box are all
   ones he answers himself: "Tell me more" while the topic has more, then the next ones in a fixed order
   (`ASKS`) that have not been answered yet, so they move on and never repeat. He remembers the topic, so "tell me more", "what
   else?" or "the second one" continue it, and he remembers a name the visitor gives. A message too short
@@ -122,7 +122,8 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   understand he says in several ways, in turn, so the same shrug does not come twice in a row; a reply in which
   the model says the site does not say, or invents an address or a number about Rahman, is swapped for one of
   them (`shrug`).
-- Anything else needs the language model (LFM2.5 350M, pinned in `lib/chat.ts`), run on the visitor's CPU
+- Anything else needs the language model (LFM2.5 350M, fine-tuned by Rahman and hosted on his Hugging Face
+  account as `thatguy2049/rocky-lfm2.5-350m`, pinned in `lib/chat.ts`), run on the visitor's CPU
   through wllama. It is 229 MB and starts downloading in the background when the dialogue
   opens; the model is not fetched before that. Where the browser reports data
   saving or a 2G/3G connection, Rocky asks first instead. A question that needs the model while it loads

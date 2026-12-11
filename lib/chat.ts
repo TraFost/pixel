@@ -3,12 +3,12 @@ import { projects } from '@/content/projects';
 import { site, skills } from '@/content/site';
 
 export const MODEL = {
-  label: 'LFM2.5 350M Q4_K_M',
-  repo: 'LiquidAI/LFM2.5-350M-GGUF',
-  revision: '657e078c94084481950a2d555a941481f715536b',
-  file: 'LFM2.5-350M-Q4_K_M.gguf',
-  bytes: 229312224,
-  sha256: '7e6f72643caafc9a68256686638c4d7916f2cec76d1df478d4c3ddcd95a6aed4',
+  label: 'LFM2.5 350M Q4_K_M, fine-tuned',
+  repo: 'thatguy2049/rocky-lfm2.5-350m',
+  revision: '6e71494af6b91fd994bad9bcf11b378519aa3447',
+  file: 'rocky-Q4_K_M.gguf',
+  bytes: 229314592,
+  sha256: 'f96ed8eaa5f525a98c350761d60ba644095a4e5d7bf8986dfac7db881580eb33',
   licence: 'LFM Open License v1.0',
   template: 'https://huggingface.co/LiquidAI/LFM2.5-350M/resolve/9921cd4d82c0e3986887aa4b376f9446729ef8a3/chat_template.jinja',
 };
