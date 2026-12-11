@@ -130,7 +130,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
   caches the model, so later visits work offline, and it stays loaded until the page is left. Its prompt
   is short and says Rocky is not Rahman; the facts a message is about are added to that message only
   (`withFacts`), with an instruction to say Rahman has not shared anything else. The model's replies are
-  cut to two sentences, stripped of emoji and put into Rocky's way of talking by rule (`rockify`); the
+  stopped at the first sentence that is wrong or that the token limit cut short, stripped of emoji and put into Rocky's way of talking by rule (`rockify`); the
   prompt does not ask the model for an accent.
 - Every response carries cross-origin isolation headers (`next.config.ts`), so the model can use up to
   four threads. Without them it falls back to one.

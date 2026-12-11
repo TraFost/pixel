@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { travel } from '@/components/Travel';
 import { chord, cue, eridian, type Cue } from '@/lib/alien';
 import { MODEL, recent, sentenceBuffer, stripEmoji, withFacts } from '@/lib/chat';
-import { ACTIONS, intent, readActions, ROCKY_PROMPT, ROCKY_SENTENCES, ROCKY_VOICE, rockify, shrug, suggestions, type Action, type Line } from '@/lib/rocky';
+import { ACTIONS, intent, readActions, ROCKY_PROMPT, ROCKY_VOICE, rockify, shrug, suggestions, type Action, type Line } from '@/lib/rocky';
 import { play, playAlien, playVoice, soundWanted } from '@/lib/sound';
 import { brain, forModel, hush, roomy, say, speech, startSpeech, wake, type Turn } from './brain';
 import s from './RockyTalk.module.css';
@@ -164,9 +164,9 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose, gest
           stream: true,
           abortSignal: run.current.stop.signal,
         });
-        // Rocky says only the model's first sentences (a small model rambles). The model still finishes, and
-        // `raw` keeps all of it, so the next prompt continues exactly what it has in memory.
-        let sentences = 0, held: string[] | null = told ? [] : null;
+        // Rocky stops at the first piece that is wrong, and leaves out a sentence the token limit cut short. `raw`
+        // keeps all of it, so the next prompt continues exactly what the model has in memory.
+        let spoke = false, done = false, cut = false, held: string[] | null = told ? [] : null;
         const voice = (piece: string) => speak(rockify(readActions(piece).text));
         const unsaid = /(\bnot|n['’]t)\s+(shared|know|say|mention|have (access|information|details|any))|\bno information\b/i;
         // An address or a number that the facts did not contain is the model's own invention.
@@ -181,24 +181,33 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose, gest
         };
         const settle = () => {
           if (!held) return;
-          if (wrong(held.join(' '))) own(told!.say);
-          else held.forEach(voice);
+          if (wrong(held.join(' '))) {
+            own(told!.say);
+            done = true;
+          } else {
+            held.forEach(voice);
+            spoke = held.length > 0;
+          }
           held = null;
-          sentences = ROCKY_SENTENCES;
         };
         const pieces = sentenceBuffer(piece => {
+          if (done) return;
           const ends = /[.!?…]["')\]]*\s*$/.test(piece);
           if (held) {
             held.push(piece);
             if (ends) settle();
             return;
           }
-          if (sentences < ROCKY_SENTENCES && wrong(piece)) {
+          if (cut && !ends) return;
+          if (wrong(piece)) {
+            done = true;
+            if (spoke) return;
             feeling = 'confusion';
             own(shrug().say);
-            sentences = ROCKY_SENTENCES;
-          } else if (sentences < ROCKY_SENTENCES) voice(piece);
-          if (ends) sentences++;
+          } else {
+            voice(piece);
+            spoke = true;
+          }
         }, clauses);
         for await (const chunk of stream) {
           const delta = chunk.choices[0]?.delta.content ?? '';
@@ -206,6 +215,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose, gest
           raw += delta;
           pieces.push(stripEmoji(delta));
         }
+        cut = true;
         pieces.flush();
         settle();
       } catch (error) {

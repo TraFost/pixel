@@ -21,8 +21,6 @@ const PLAIN: [RegExp, string][] = [
   [/(^|[.!?]\s+)(?:I|You|We|He|She|They) (?:do|does|did) not (?=\w)/g, '$1No '], [/\b(?:do|does|did) not (?=\w)/g, 'no '],
 ];
 
-export const ROCKY_SENTENCES = 2;
-
 export function rockify(text: string) {
   return PLAIN.reduce((out, [from, to]) => out.replace(from, to), text.replace(/[*#`]+|^\s*[-•]\s+/gm, '').replace(/\s*\n+\s*/g, ' '))
     .replace(/(^|[.!?]\s+)(?:The|A|An) (\w)/g, (_, start: string, letter: string) => start + letter.toUpperCase())
@@ -84,10 +82,10 @@ export interface Line {
 type Topic = 'rahman' | 'work' | 'projects' | 'notes' | 'skills' | 'study' | 'contact' | 'beyond' | 'ambitions' | 'interests';
 
 const UNKNOWN = [
-  (what: string) => `No know ${what}. Is not on site. Sorry sorry.`,
+  (what: string) => `No know ${what}. Need word for that. No have word.`,
   (what: string) => `No know ${what}. Rahman did not tell me. I am engineer, not spy.`,
   (what: string) => `I search whole room for ${what}. Nothing. I ask cat. Cat says nothing. Cat never helps.`,
-  (what: string) => `No know ${what}. Site does not say, so I no guess. Guessing is bad science, Statement!`,
+  (what: string) => `No understand ${what}. Need more word. Guessing is bad science, Statement!`,
 ];
 const unknowns = (what: string): Line[] => UNKNOWN.map(say => ({ say: say(what), cue: 'confusion' }));
 export const shrug = (what = 'that') => unknowns(what)[turn(UNKNOWN) % UNKNOWN.length];
