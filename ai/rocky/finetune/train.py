@@ -18,6 +18,7 @@ DECLINES = re.compile(r"\b(does|do|did) not know|don't know|doesn't know|not kno
 args = argparse.ArgumentParser()
 args.add_argument('set', choices=['rocky', 'plain'])
 args.add_argument('--epochs', type=float, default=3)
+args.add_argument('--rank', type=int, default=16)
 args.add_argument('--trial', type=int, default=0, help='train on this many rows only and skip the tests, to time a step')
 args = args.parse_args()
 
@@ -91,7 +92,7 @@ before = [] if args.trial else run(model, 'before')
 if before:
     report(before)
 
-lora = get_peft_model(model, LoraConfig(task_type='CAUSAL_LM', r=16, lora_alpha=32, lora_dropout=0.05, target_modules='all-linear', bias='none'))
+lora = get_peft_model(model, LoraConfig(task_type='CAUSAL_LM', r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.05, target_modules='all-linear', bias='none'))
 lora.print_trainable_parameters()
 
 train_set, test_set = [encode(row) for row in train], [encode(row) for row in test]
@@ -101,7 +102,7 @@ print(f'tokens per example: mean {sum(sizes) // len(sizes)}, longest {max(sizes)
 trainer = Trainer(
     model=lora,
     args=TrainingArguments(
-        output_dir=str(out / 'checkpoints'), num_train_epochs=1 if args.trial else args.epochs, learning_rate=2e-4, lr_scheduler_type='cosine', warmup_steps=10,
+        output_dir=str(out / 'checkpoints'), num_train_epochs=1 if args.trial else args.epochs, learning_rate=2e-4, weight_decay=0.01, lr_scheduler_type='cosine', warmup_steps=10,
         per_device_train_batch_size=4, per_device_eval_batch_size=4,
         logging_steps=1 if args.trial else 10, eval_strategy='no' if args.trial else 'epoch', save_strategy='no', report_to='none', seed=7,
     ),

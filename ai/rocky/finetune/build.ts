@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { withFacts } from '../../../lib/chat';
-import { intent, ROCKY_PROMPT } from '../../../lib/rocky';
+import { intent, rockify, ROCKY_PROMPT } from '../../../lib/rocky';
 import { site } from '../../../content/site';
 import { CASES } from '../dataset';
 
@@ -139,6 +139,111 @@ const ROCKY: Entry[] = [
   { ask: ['Tell me a story.', 'Tell me a tale.', 'Do you have a story for me?', 'Tell me a short story.', 'Do you know a story?'], say: 'Human and Eridian met in space. They became friends. Is good story. Is true story!', plain: 'A human and an Eridian met in space. They became friends. It is a good story.' },
 ];
 
+// Ordinary knowledge, one wording each, so the model keeps what it knew before training. Only questions that reach
+// the model bare on the site are used: no hand-written line answers them and no facts are added to them.
+const GENERAL: [ask: string, plain: string][] = [
+  ['What is the capital of Germany?', 'Berlin.'],
+  ['What is the capital of Italy?', 'Rome.'],
+  ['What is the capital of Spain?', 'Madrid.'],
+  ['What is the capital of Australia?', 'Canberra.'],
+  ['What is the capital of Thailand?', 'Bangkok.'],
+  ['What is the capital of Egypt?', 'Cairo.'],
+  ['What is the capital of Canada?', 'Ottawa.'],
+  ['What is the capital of South Korea?', 'Seoul.'],
+  ['Which country is Kyoto in?', 'Kyoto is in Japan.'],
+  ['Which continent is Brazil on?', 'Brazil is in South America.'],
+  ['What is the largest ocean?', 'The Pacific Ocean is the largest.'],
+  ['What is the longest river in Africa?', 'The Nile.'],
+  ['What is the tallest mountain on Earth?', 'Mount Everest.'],
+  ['What is four plus four?', 'Eight.'],
+  ['What is nine minus three?', 'Six.'],
+  ['What is ten minus four?', 'Six.'],
+  ['What is three times three?', 'Nine.'],
+  ['What is six times two?', 'Twelve.'],
+  ['What is twenty divided by five?', 'Four.'],
+  ['What is seven plus eight?', 'Fifteen.'],
+  ['What is half of ten?', 'Five.'],
+  ['What is 12 + 7?', 'Nineteen.'],
+  ['What is 100 minus 1?', 'Ninety-nine.'],
+  ['Is seven an odd number?', 'Yes. Seven is odd.'],
+  ['Is ten bigger than nine?', 'Yes. Ten is bigger than nine.'],
+  ['How many minutes are in an hour?', 'Sixty.'],
+  ['How many hours are in a day?', 'Twenty-four.'],
+  ['How many months are in a year?', 'Twelve.'],
+  ['How many legs does a spider have?', 'Eight.'],
+  ['How many sides does a triangle have?', 'Three.'],
+  ['How many continents are there?', 'Seven.'],
+  ['What comes after Tuesday?', 'Wednesday.'],
+  ['What month comes after March?', 'April.'],
+  ['What colour is the sky on a clear day?', 'Blue.'],
+  ['What colour do you get from mixing red and yellow?', 'Orange.'],
+  ['What colour is grass?', 'Green.'],
+  ['What is the opposite of up?', 'Down.'],
+  ['What is the opposite of big?', 'Small.'],
+  ['What is the opposite of fast?', 'Slow.'],
+  ['What is the opposite of dark?', 'Light.'],
+  ['What is frozen water called?', 'Ice.'],
+  ['At what temperature does water boil?', 'Water boils at 100 degrees Celsius at sea level.'],
+  ['What do plants need to grow?', 'Plants need light, water and air.'],
+  ['What gas do humans breathe in to live?', 'Oxygen.'],
+  ['Which planet do humans live on?', 'Earth.'],
+  ['Which planet is closest to the Sun?', 'Mercury.'],
+  ['Which planet is known as the red planet?', 'Mars.'],
+  ['What is the Sun?', 'The Sun is a star. It is the closest star to Earth.'],
+  ['What does the Moon orbit?', 'The Moon orbits Earth.'],
+  ['How many planets are in the solar system?', 'Eight.'],
+  ['What is a star made of?', 'Mostly hydrogen and helium.'],
+  ['What is gravity?', 'Gravity is the force that pulls things towards each other. It keeps you on the ground.'],
+  ['Is the Earth flat?', 'No. Earth is round.'],
+  ['What do bees make?', 'Bees make honey.'],
+  ['What do cows drink?', 'Cows drink water.'],
+  ['Which animal says meow?', 'A cat.'],
+  ['Is a whale a fish?', 'No. A whale is a mammal.'],
+  ['What is the largest animal on Earth?', 'The blue whale.'],
+  ['What do you call a baby dog?', 'A puppy.'],
+  ['How many wheels does a bicycle have?', 'Two.'],
+  ['What is the first letter of the alphabet?', 'A.'],
+  ['How many letters are in the English alphabet?', 'Twenty-six.'],
+  ['What language do people speak in France?', 'French.'],
+  ['What language do people speak in Brazil?', 'Portuguese.'],
+  ['How do you say hello in Spanish?', 'Hola.'],
+  ['What is the plural of mouse?', 'Mice.'],
+  ['What is the past tense of go?', 'Went.'],
+  ['Spell the word cat.', 'C, A, T.'],
+  ['What rhymes with cat?', 'Hat rhymes with cat.'],
+  ['What is a noun?', 'A noun is a word for a person, place or thing.'],
+  ['What do you use to cut paper?', 'Scissors.'],
+  ['What do you wear on your feet?', 'Shoes.'],
+  ['What do you use an umbrella for?', 'To stay dry when it rains.'],
+  ['What is bread made from?', 'Bread is made from flour, water and yeast.'],
+  ['What is a week?', 'A week is seven days.'],
+  ['What is a year?', 'A year is the time Earth takes to go around the Sun. It is about 365 days.'],
+  ['Why is the sea salty?', 'Rivers carry salt from rocks into the sea, and it stays there when water evaporates.'],
+  ['Why do humans sleep?', 'Humans sleep so the body and brain can rest and repair.'],
+  ['Why is it dark at night?', 'At night your side of Earth faces away from the Sun.'],
+  ['What makes a rainbow?', 'Sunlight bends through raindrops and splits into colours.'],
+  ['What is a triangle?', 'A triangle is a shape with three sides.'],
+  ['What is a circle?', 'A circle is a round shape. Every point on it is the same distance from the centre.'],
+  ['What is the square root of nine?', 'Three.'],
+  ['What is a prime number?', 'A prime number can only be divided by one and itself.'],
+  ['What is a binary number?', 'A binary number uses only zero and one.'],
+  ['What is a bug in software?', 'A bug is a mistake in a program that makes it behave wrongly.'],
+  ['What is a loop in programming?', 'A loop repeats the same steps many times.'],
+  ['What is a variable in programming?', 'A variable is a name that holds a value.'],
+  ['What does CPU stand for?', 'Central processing unit.'],
+  ['What does a keyboard do?', 'A keyboard lets you type letters and numbers into a computer.'],
+  ['What is the internet?', 'The internet is a network that connects computers around the world.'],
+  ['What is an algorithm?', 'An algorithm is a list of steps for solving a problem.'],
+  ['What is a neural network?', 'A neural network is a program that learns patterns from examples.'],
+  ['What is a token in a language model?', 'A token is a small piece of text, like a word or part of a word.'],
+  ['Who wrote Romeo and Juliet?', 'William Shakespeare.'],
+  ['Who painted the Mona Lisa?', 'Leonardo da Vinci.'],
+  ['What is chess?', 'Chess is a board game for two players. Each tries to trap the other king.'],
+  ['What sport uses a round ball and two goals?', 'Football.'],
+  ['How many players are on a football team on the field?', 'Eleven.'],
+  ['What is the freezing point of water?', 'Zero degrees Celsius.'],
+];
+
 const benchmark = new Set(CASES.flatMap(testCase => testCase.turns).map(turn => turn.toLowerCase().replace(/[?.!]+$/, '')));
 const key = (text: string) => text.toLowerCase().replace(/[?.!]+$/, '');
 const covers = (prompt: string, needs: string[] = []) => needs.every(need => prompt.toLowerCase().includes(need.toLowerCase()));
@@ -178,18 +283,19 @@ function build(set: keyof typeof DECLINES) {
   NOT_SHARED.forEach((ask, n) => {
     const held = n % 4 === 3;
     add(held, 'not on the site', ask, withFacts(ask), DECLINE[n % DECLINE.length]);
-    if (!held && n % 3 === 0) add(false, 'not on the site', casual(ask), withFacts(casual(ask)), DECLINE[(n + 1) % DECLINE.length]);
   });
 
   // The facts given are about something else: the right answer is still that the site does not say.
-  // Two different wrong lines for each question; only the first can be held out.
-  [7, 19].forEach((step, turn) => ABOUT.forEach((entry, at) => {
-    const other = ABOUT[(at + step) % ABOUT.length], line = intent(other.ask[0])?.say;
+  // Every third question only: more of these taught the model to refuse questions it had the facts for.
+  ABOUT.forEach((entry, at) => {
+    if (at % 3) return;
+    const other = ABOUT[(at + 7) % ABOUT.length], line = intent(other.ask[0])?.say;
     if (!line || !entry.needs || entry.needs.some(need => line.toLowerCase().includes(need.toLowerCase())) || (/interest/.test(entry.ask[0]) && /interested in/.test(line))) return;
-    add(!turn && at % 5 === 4, 'facts given do not cover it', entry.ask[0], withFacts(entry.ask[0], line), DECLINE[(at + turn) % DECLINE.length]);
-  }));
+    add(at % 5 === 4, 'facts given do not cover it', entry.ask[0], withFacts(entry.ask[0], line), DECLINE[at % DECLINE.length]);
+  });
 
   ROCKY.forEach(entry => entry.ask.forEach((ask, n) => add(n === entry.ask.length - 1, 'Rocky himself', ask, withFacts(ask), said(entry))));
+  GENERAL.filter(([ask]) => !intent(ask) && withFacts(ask) === ask).forEach(([ask, answer], n) => add(n % 6 === 5, 'ordinary knowledge', ask, ask, set === 'rocky' ? rockify(answer) : answer));
   return { train, test, dropped, unrouted };
 }
 
