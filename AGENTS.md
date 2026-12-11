@@ -166,7 +166,8 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 - Work, Notes and Contact mark their content `data-fit`: with a mouse, on a screen at least 56rem wide
   and 36rem tall, their window fits the screen and the page does not scroll (`styles/global.css`).
   `data-fit="fill"` (the two lists) also makes the window as tall as the screen.
-- **Work**: ↑ ↓ move between rows. Hovering or focusing a row shows that project in the panel beside the
+- **Work**: three tabs, as Notes' filters: Work projects and Personal projects (`kind` in `content/projects.ts`; each row opens `/work/[slug]`) and Experience
+  (`experience` in `content/site.ts`, Rahman's jobs from his CV; its rows open nothing). ↑ ↓ move between rows. Hovering or focusing a row shows that project in the panel beside the
   list; on a phone or touch screen each row shows its own summary.
 - **Notes** has no per-note routes. `/notes` shows an index with category filters, laid out like Work
   (rows, and a panel for the hovered or focused note); `/notes#slug` shows

@@ -17,6 +17,14 @@
   color: inherit;
   text-decoration: none;
 }
+button.row {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
 .row:is(:hover, :focus-visible) {
   color: inherit;
   background: var(--c-cream);
@@ -77,6 +85,18 @@
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+button.row .summary {
+  display: block;
+}
+.points {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 34rem;
+  line-height: 1.5;
+}
+.points span::before {
+  content: '– ';
 }
 .tags i {
   padding: 0.2rem 0.45rem 0.25rem;
@@ -141,6 +161,9 @@
     background: var(--c-paper);
     border: 3px solid var(--c-ink);
     box-shadow: 4px 4px 0 var(--rule);
+  }
+  .row[data-active] .more > * {
+    flex-shrink: 0;
   }
   .more :global(.label),
   .big {

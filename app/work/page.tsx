@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Work', description: 'Open the projec
 
 export default function Work() {
   return (
-    <Screen section="work" title="Work" lede="Selected projects, written as case studies. Pick a file." status={`${projects.length} files · ↑ ↓ to choose`}>
+    <Screen section="work" title="Work" lede="My projects and the jobs I’ve had. Pick a file." status={`${projects.length} files · ↑ ↓ to choose`}>
       <WorkMenu />
     </Screen>
   );

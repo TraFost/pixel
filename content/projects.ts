@@ -2,6 +2,7 @@ import type { Block } from './blocks';
 
 export type Project = {
   slug: string;
+  kind: 'work' | 'personal';
   title: string;
   summary: string;
   tags: string[];
@@ -14,10 +15,11 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: 'meeting-transcription',
+    kind: 'work',
     title: 'Making meeting transcription more reliable',
     summary: 'Investigating how to make Indonesian meeting transcription more accurate, especially when several people are talking and the recording quality is unpredictable.',
     tags: ['Speech AI', 'ASR', 'Diarisation', 'Evaluation'],
-    facts: [['Year', '2026'], ['Role', 'Data AI Engineer'], ['Context', 'Professional work'], ['Stack', 'Python, TypeScript, Whisper, Faster-Whisper, WhisperX, OpenRouter, Docker']],
+    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work'], ['Stack', 'Python, TypeScript, Whisper, Faster-Whisper, WhisperX, OpenRouter, Docker']],
     glance: [
       'Compared three speech recognition models on real meeting recordings.',
       'Experimented with voice activity detection, speaker diarisation, and word-level alignment.',
@@ -92,10 +94,11 @@ export const projects: Project[] = [
   },
   {
     slug: 'sales-agent',
+    kind: 'work',
     title: 'An automotive sales agent with retrieval',
     summary: 'Building an AI sales assistant that can retrieve product information, calculate financing options, and keep context throughout customer conversations.',
     tags: ['Agents', 'RAG', 'Tool calling', 'Backend'],
-    facts: [['Year', '2026'], ['Role', 'Data AI Engineer'], ['Context', 'Professional work in financial services'], ['Stack', 'TypeScript, Bun, PostgreSQL, Redis, OpenRouter, Groq, hybrid RAG']],
+    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work in financial services'], ['Stack', 'TypeScript, Bun, PostgreSQL, Redis, OpenRouter, Groq, hybrid RAG']],
     glance: [
       'Five tools for vehicle recommendations, promotions, financing, specifications, and budget-based searches.',
       'Separate general and vehicle-specific customer preferences, used across conversations and in follow-ups.',
@@ -173,6 +176,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'takar',
+    kind: 'personal',
     title: 'Takar',
     summary: 'Helping procurement teams review purchasing documents, compare prices, and inspect potential pricing irregularities before committing to a purchase.',
     tags: ['Procurement', 'Document processing', 'Applied AI', 'Hackathon'],
@@ -238,6 +242,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'porden',
+    kind: 'personal',
     title: 'Porden',
     summary: 'Exploring how independent AI agents can hand tasks over to each other while keeping constraints, authorisation, and accountability intact.',
     tags: ['Agentic AI', 'Authorisation', 'Safety', 'Open source'],
@@ -316,6 +321,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'lentera',
+    kind: 'personal',
     title: 'Lentera',
     summary: 'An AI-powered media and information literacy toolkit that helps Indonesian teachers make classroom materials from real misinformation cases.',
     tags: ['Education', 'AI safety', 'Grounding', 'Misinformation'],
@@ -389,6 +395,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'pixel-room',
+    kind: 'personal',
     title: 'This room',
     summary: 'A pixel-art portfolio inspired by the computers and games I grew up with.',
     tags: ['Creative coding', 'Pixel art', 'Web', 'Experiments'],
