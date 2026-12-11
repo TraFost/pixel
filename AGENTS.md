@@ -161,9 +161,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 
 **Pages**
 - Each page is a `Screen` (`components/sections.tsx`). Back, and Esc, always go to the room. Never add
-  links from one section to another. `/work` → `/work/[slug]` is the only page-to-page link, apart from
-  the two Rahman asked for under About's "Independent project: Rocky": the "This room" case study and the
-  note `/notes#rocky-voice`.
+  links from one section to another. `/work` → `/work/[slug]` is the only page-to-page link.
 - Reading pages use `Reader`; full-screen ones (case studies, an open note, About) mark it `full`. About is one scrollable page with a single-row section index for About me, Beyond engineering, Year recap, and Technical skills. The index appears only inside the blue title bar after scrolling past the introduction; there is no index below the About title. It marks the current section, scrolls horizontally on narrow screens, and replaces the file label while preserving Back, the window dots, and progress underneath. Personal interests are visible without extra controls.
 - Work, Notes and Contact mark their content `data-fit`: with a mouse, on a screen at least 56rem wide
   and 36rem tall, their window fits the screen and the page does not scroll (`styles/global.css`).

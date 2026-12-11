@@ -40,12 +40,6 @@ export const site = {
     'Another subject I’d love to explore further is robotics, particularly human-robot interaction. I’m curious about how our relationship with computers might change as intelligent systems become part of our physical environment.',
   ],
 
-  rocky: [
-    'Rocky, the one on five legs in my room, is my biggest independent project, separate from my job. I wanted to see how much of a conversational character could run inside the visitor’s browser, with no server of mine and nothing typed leaving the page.',
-    'His language model is LFM2.5 350M, which I fine-tuned myself, a 229 MB download that runs on the visitor’s own CPU through wllama, which compiles llama.cpp to WebAssembly. His spoken voice is Kyutai’s Pocket TTS 7M, which I exported to ONNX myself and run in a Web Worker, in a voice made from a few short clips I cut from my own recording of Rocky. I turned the clips into an 82 KB voice file once, on my own machine, so visitors never download them or the part of the model that listens to them.',
-    'A model this small gets facts wrong, so common questions get answers I wrote from this site’s content, and the model is handed those as its facts. If its reply has a number or an email address that wasn’t in them, Rocky says my answer instead. I also fine-tuned it with LoRA on his personality and my facts, four runs on my PC. The first three picked up his way of talking but refused questions they had the answer to. The fourth, trained on fewer “I don’t know” examples, gets my facts right more often than the original, and it is the one the site uses. On the voice side, one noisy recording was enough to confuse it: leaving it out brought the words Whisper misheard from 18% to about 4%.',
-  ],
-
   bio: {
     who: 'Rahman Nurudin is a software engineer based in Tangerang, Indonesia, currently working as a Data AI Engineer at Ifabula.',
     employer: 'Ifabula is the company he works for. Its head office is in Green Lake City, Tangerang, Indonesia.',
