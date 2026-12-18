@@ -9,7 +9,7 @@ export const site = {
   location: 'Tangerang, Indonesia',
   born: { place: 'Tangerang', year: 2002, month: 4 },
   computer: { kind: 'desktop PC', parts: ['AMD Ryzen 7 5700X', 'Radeon RX 6900 XT', '32 GB of memory', 'Windows 11'] },
-  availability: 'I’m currently an AI Data Engineer at Ifabula. Get in touch to talk about software engineering, applied AI, or independent projects.',
+  availability: 'I’m working as an AI Data Engineer at Ifabula right now. Always happy to talk about engineering, AI, or something you’re building.',
 
   email: 'rahwisdilfiqrak@gmail.com',
   phone: '+62 89512907904',
@@ -19,31 +19,49 @@ export const site = {
   x: 'https://x.com/Nurudin1Rahman',
   cv: '/cv.pdf',
 
-  about: [
-    'I’m Rahman Nurudin, a software engineer based in Tangerang, Indonesia, currently working as an AI Data Engineer at Ifabula.',
-    'I come from a software engineering background, having worked across healthcare, retail, education, and financial services before specialising in applied AI. My experience building and maintaining production applications has shaped how I approach AI systems, particularly when they interact with existing software, business processes, and real users.',
-    'So my work with AI has been engineering work: building systems and keeping them running for the people who use them. My formal research experience is my undergraduate thesis. Through research, I’d like to explore AI evaluation, LLM reliability, and what it takes to build dependable AI systems, and to understand the problems behind the systems I build, not only work around them.',
-    'Much of my current work revolves around AI agents, retrieval systems, and speech processing. I’m interested in what happens when these systems encounter situations their developers didn’t anticipate. A conversation can change direction unexpectedly, a retrieval system can return the wrong information, or a transcription error can affect an entire downstream process. Understanding how these failures propagate has become an increasingly important part of my work.',
-    'I’ve developed a particular interest in AI evaluation and safety through these experiences. I want to understand how much confidence we can place in a system’s output, how we can measure its limitations, and what it takes to make it dependable enough for people to use in their everyday work.',
-    'Outside my professional work, I enjoy exploring ideas through independent projects. Recently, I’ve been experimenting with inter-agent communication, small language models, and running speech synthesis directly in the browser. Some of those experiments are running inside this website.',
-    'What keeps me interested in engineering is how often a seemingly simple problem leads somewhere unexpected. I’ll start investigating an incorrect timestamp in a transcript and end up spending hours learning about audio processing or the assumptions made by another part of the system. I enjoy following those questions, especially when they take me into areas I know very little about.',
-    'One of my biggest personal ambitions is to live and work abroad, particularly in Europe. I’ve spent most of my life in Tangerang, and I’ve always been curious about what life could look like somewhere else. I’ve already worked remotely for companies based in Singapore and Hong Kong, and built applications for Korean clients, and I enjoyed working across those differences. Now I want to experience different cultures in person and work alongside people whose experiences and perspectives differ from mine.',
-    'Professionally, I hope to grow into an engineer who can take responsibility for larger systems and eventually lead engineering teams. I want to develop the judgment needed to make difficult technical decisions and help other engineers grow in their own careers.',
-    'There’s still so much about computers that I want to understand. I hope that, even years into my career, I’ll still find myself excited about discovering something I didn’t know the day before.',
-  ],
+  about: {
+    intro: 'Hey, I’m Rahman. I’m a software engineer from Tangerang, Indonesia. Right now I’m an AI Data Engineer at Ifabula.',
+    parts: [
+      {
+        title: 'How I got here',
+        paragraphs: [
+          'I started on the frontend in 2023, moved into backend work, and got into AI in 2026. Along the way I’ve built things for healthcare, retail, education and financial services.',
+          'So I came to AI as a software engineer, and that’s still how I work. A lot of my time goes into the ordinary engineering around a model: the data it gets, retries, permissions, and what happens when something fails halfway.',
+          'My only formal research so far is my undergraduate thesis. I’d like to do more of it, mostly on AI evaluation and LLM reliability. I want to understand the problems behind the systems I build, not only work around them.',
+        ],
+      },
+      {
+        title: 'Questions I’m exploring',
+        paragraphs: [
+          'These days I mostly work on AI agents, retrieval and speech. The part I keep coming back to is what happens when these systems meet something nobody planned for. A conversation changes direction. Retrieval returns the wrong thing. One transcription error breaks everything after it.',
+          'That’s how I got into evaluation and safety. I want to know how much I can trust an output, how to measure where a system stops working, and what it takes before people can depend on it at work.',
+          'Outside work I try things on my own: agents handing tasks to other agents, small language models, speech synthesis in the browser. Some of it is running on this site.',
+          'I like how a small problem turns into a different one. I’ll start with a wrong timestamp in a transcript and a few hours later I’m reading about audio processing.',
+        ],
+      },
+      {
+        title: 'Where I want to go',
+        paragraphs: [
+          'I want to live and work abroad, ideally in Europe. I’ve spent most of my life in Tangerang and I’m curious what life looks like somewhere else. I’ve worked remotely for companies in Singapore and Hong Kong, and built apps for Korean clients, and I liked it. Now I want to do it in person.',
+          'At work I want to own bigger systems and eventually lead a team. That means getting better at hard technical calls, and helping other engineers grow.',
+          'There’s still a lot about computers I don’t understand. I hope that never stops being exciting.',
+        ],
+      },
+    ],
+  },
 
   beyond: [
-    'I’ve always had an interest in literature, particularly poetry and philosophical fiction. I’m drawn to writing that explores human nature, existence, and the complexities of everyday life. I enjoy revisiting a piece of writing years later and discovering how differently I understand it.',
-    'That interest extends into philosophy and psychology. I find questions about consciousness, identity, ambition, and the way people make sense of their lives particularly interesting.',
-    'I grew up playing The Sims and The Sims 2. I still have a fondness for atmospheric games, interactive environments, and psychological horror, particularly stories that find something unsettling in otherwise ordinary situations.',
-    'I enjoy films, especially science fiction and character-driven stories. I’m also interested in Japanese alternative rock and enjoy discovering music from different periods and cultures.',
-    'Another subject I’d love to explore further is robotics, particularly human-robot interaction. I’m curious about how our relationship with computers might change as intelligent systems become part of our physical environment.',
+    'I’ve always liked literature, mostly poetry and philosophical fiction: writing about human nature, existence, and ordinary life. I like going back to something years later and reading it differently.',
+    'Same with philosophy and psychology: consciousness, identity, ambition, how people make sense of their lives.',
+    'I grew up on The Sims and The Sims 2. I still like atmospheric games and psychological horror, especially the kind that finds something unsettling in an ordinary situation.',
+    'I like films, mostly science fiction and character-driven stories. I’m into Japanese alternative rock, and I like finding music from other periods and cultures.',
+    'I’d love to get into robotics someday, especially human-robot interaction. I’m curious how our relationship with computers changes once they’re in the room with us.',
   ],
 
   bio: {
     who: 'Rahman Nurudin is a software engineer based in Tangerang, Indonesia, currently working as an AI Data Engineer at Ifabula.',
     employer: 'Ifabula is the company he works for. Its head office is in Green Lake City, Tangerang, Indonesia.',
-    work: 'He joined Ifabula in September 2026 as an AI Data Engineer, working on agents for financial services, retrieval systems, speech processing, and production reliability issues. His agent work includes tools, product knowledge retrieval, customer context, backend workflows, and conversation evaluation cases. His speech work includes Indonesian meeting transcription, speaker attribution, model comparisons, segmentation, and word-level alignment experiments. Earlier in 2026, he was an AI Full-Stack Engineer at the Applied Artificial Intelligence Laboratory, a Hong Kong-based company, working on educational applications, agentic editing workflows, and automated content quality checks. His frontend and backend engineering experience spans healthcare, retail, education, and financial services.',
+    work: 'He joined Ifabula in September 2026 as an AI Data Engineer, working on agents for financial services, retrieval systems, speech processing, and production reliability issues. His agent work includes tools, product knowledge retrieval, customer context, backend workflows, and conversation evaluation cases. His speech work includes Indonesian meeting transcription, speaker attribution, model comparisons, segmentation, and word-level alignment experiments. He also built a proof of concept that scores sales chats and calls against a sales script, and a prototype that checks scanned documents before they are indexed. Earlier in 2026, he was an AI Full-Stack Engineer at the Applied Artificial Intelligence Laboratory, a Hong Kong-based company, working on educational applications, agentic editing workflows, and automated content quality checks. His frontend and backend engineering experience spans healthcare, retail, education, and financial services.',
     path: 'He started using computers at around four, playing The Sims and The Sims 2 and installing software himself. After vocational school in 2020, he worked in manufacturing for almost two years. He joined a full-stack development bootcamp in December 2022 and got his first developer job in April 2023 at Healstation Indonesia. He later worked at Ubersnap in 2024, Wong Makmur Sejati in 2025, and the Applied Artificial Intelligence Laboratory and Ifabula in 2026.',
     study: 'He studied Informatics Engineering at Universitas Muhammadiyah Tangerang. He graduated in October 2025 with a GPA of 3.70.',
     interests: 'He is interested in AI evaluation, safety, and understanding how failures propagate through AI systems in real-world environments. He wants to measure the limitations of their outputs and understand what makes them dependable for everyday work. His background is primarily in software engineering, and his AI work is engineering experience. His formal research experience is his undergraduate thesis; through research he would like to explore AI evaluation, LLM reliability, and dependable AI systems. Outside his professional work, he builds independent projects and experiments with inter-agent communication, small language models, and browser-based speech synthesis. Some of these experiments run on this website.',
@@ -60,10 +78,12 @@ export const experience: { role: string; company: string; place: string; when: s
     place: 'Tangerang, hybrid',
     when: '09/2026 – present',
     points: [
-      'Built an AI sales assistant with five tools for product recommendations, financing, and customer inquiries.',
-      'Automated customer qualification and follow-ups using four lead-scoring signals.',
-      'Developed automated sales compliance assessments covering 45 SOP criteria, tested across 101 image and audio cases.',
-      'Benchmarked three speech recognition models, identifying an alternative achieving 99% word accuracy versus 54% on a reviewed meeting.',
+      'Built an AI sales assistant with five tools for vehicle recommendations, promotions, financing, specifications and budget searches.',
+      'Automated customer qualification and follow-ups with four lead-scoring signals.',
+      'Built a proof of concept that labels prospects from WhatsApp screenshots and scores recorded sales calls against 45 script criteria, run on 51 screenshots and 50 calls.',
+      'Compared three speech recognition models on real meetings. On one reviewed meeting the best got 98.7% of words right and the worst 53.5%.',
+      'Fixed speaker names and timestamps in a meeting bot for Google Meet, Zoom and Teams, and added structured minutes.',
+      'Prototyped a quality gate that checks and repairs scanned documents before OCR.',
     ],
   },
   {
@@ -72,9 +92,10 @@ export const experience: { role: string; company: string; place: string; when: s
     place: 'Hong Kong SAR, remote',
     when: '04/2026 – 09/2026',
     points: [
-      'Built an AI-powered exam editor and automated content quality assessments with multi-provider fallbacks.',
-      'Developed personalised remedial learning and interactive mathematics and economics visualisations.',
-      'Migrated legacy AI features into a unified application architecture to simplify maintenance.',
+      'Built an AI exam question editor with tool calling and streaming edits, for writing and revising questions from text and images. Its edits go to a draft first.',
+      'Built automated quality checks for AI-generated content, with quality gates and fallbacks across several model providers.',
+      'Built similar-question generation, personalised remedial practice from students’ mistakes, and interactive maths and economics visualisations.',
+      'Moved the old app’s AI features into one application so they’re easier to maintain.',
     ],
   },
   {
@@ -83,8 +104,8 @@ export const experience: { role: string; company: string; place: string; when: s
     place: 'Indonesia, remote',
     when: '11/2025 – 03/2026',
     points: [
-      'Built production management systems with approval workflows, access controls, and audit records.',
-      'Reduced document access latency by 40% and wallet connection failures by 25% across separate projects.',
+      'Built production management systems with approval workflows, access controls and audit records.',
+      'Cut document access latency by 40% and wallet connection failures by 25%, on separate projects.',
     ],
   },
   {
@@ -93,9 +114,9 @@ export const experience: { role: string; company: string; place: string; when: s
     place: 'Jakarta, Indonesia',
     when: '04/2025 – 11/2025',
     points: [
-      'Supported 5,000+ monthly operations, reducing administrative overhead by 40%.',
-      'Automated scheduling and reporting, saving 10+ staff hours weekly.',
-      'Reduced background processing failures by 40% through improved error handling.',
+      'Supported 5,000+ operations a month and cut admin overhead by 40%.',
+      'Automated scheduling and reporting, saving 10+ staff hours a week.',
+      'Cut background job failures by 40% with better error handling.',
     ],
   },
   {
@@ -104,8 +125,8 @@ export const experience: { role: string; company: string; place: string; when: s
     place: 'Singapore, remote',
     when: '10/2024 – 04/2025',
     points: [
-      'Improved performance for 6,000+ daily users, raising Lighthouse scores from 70 to 90+ and contributing to 15% organic traffic growth.',
-      'Reduced UI defects by 30% and contributed to a 25% increase in user engagement.',
+      'Made the app faster for 6,000+ daily users. Lighthouse scores went from 70 to 90+, which helped organic traffic grow 15%.',
+      'Cut UI defects by 30% and helped lift user engagement by 25%.',
     ],
   },
   {
@@ -114,8 +135,8 @@ export const experience: { role: string; company: string; place: string; when: s
     place: 'Jakarta, hybrid',
     when: '04/2023 – 10/2024',
     points: [
-      'Delivered 7+ production applications across healthcare, retail, and content management for Korean clients.',
-      'Reduced POS order processing latency by 60% and code duplication by 40%.',
+      'Shipped 7+ production apps for Korean clients, across healthcare, retail and content management.',
+      'Cut POS order processing latency by 60% and code duplication by 40%.',
     ],
   },
 ];

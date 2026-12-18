@@ -3,7 +3,7 @@ import { Screen } from '@/components/sections';
 import { WorkMenu } from '@/components/Work';
 import { projects } from '@/content/projects';
 
-export const metadata: Metadata = { title: 'Work', description: 'Open the project files: what Rahman built, how it works, and the decisions behind the code.' };
+export const metadata: Metadata = { title: 'Work', description: 'What Rahman has built at work and on his own, and the jobs he’s had.' };
 
 export default function Work() {
   return (

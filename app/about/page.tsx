@@ -5,22 +5,18 @@ import { Screen } from '@/components/sections';
 import { site, skills } from '@/content/site';
 import s from '@/components/About.module.css';
 
-export const metadata: Metadata = { title: 'About', description: `Meet ${site.fullName}, the engineer behind the room. A little background, a few detours, and the questions that keep him curious.` };
+export const metadata: Metadata = { title: 'About', description: `Who ${site.fullName} is, how he got into AI, and where he wants to go next.` };
 
 export default function About() {
   return (
-    <Screen section="about" title="About" lede="Background, experience, and technical interests." status="4 sections">
+    <Screen section="about" title="About" lede="Who I am, how I got here, and what I’m into." status="4 sections">
       <div className={s.notebook}>
         <AboutContents />
         <Reader full>
           <section id="about-me" className="chapter" tabIndex={-1}>
             <h2><span className="num" aria-hidden>01</span>About me</h2>
-            <p className={s.opening}>{site.about[0]}</p>
-            {[
-              { title: 'Engineering background', paragraphs: site.about.slice(1, 3) },
-              { title: 'Questions I’m exploring', paragraphs: site.about.slice(3, 7) },
-              { title: 'Where I want to go', paragraphs: site.about.slice(7) },
-            ].map(group => (
+            <p className={s.opening}>{site.about.intro}</p>
+            {site.about.parts.map(group => (
               <div key={group.title} className={s.essayGroup}>
                 <h3>{group.title}</h3>
                 <div className="prose">{group.paragraphs.map(p => <p key={p}>{p}</p>)}</div>
