@@ -301,6 +301,12 @@ body:has(main.home) {
 .prose p:last-child {
   margin-bottom: 0;
 }
+.prose .squares {
+  margin: 0 0 1.15rem;
+}
+.prose .squares:last-child {
+  margin-bottom: 0;
+}
 
 .code {
   margin: 2rem 0;

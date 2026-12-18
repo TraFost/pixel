@@ -62,6 +62,7 @@ export function Screen({ section, file, eyebrow, title, lede, facts, sprite, sta
 export function Prose({ blocks }: { blocks: Block[] }) {
   return blocks.map((block, i) => {
     if (typeof block === 'string') return <p key={i}>{block}</p>;
+    if ('list' in block) return <ul key={i} className="squares">{block.list.map(item => <li key={item}>{item}</li>)}</ul>;
     if ('figure' in block) return <Figure key={i} name={block.figure} caption={block.caption} />;
     if ('table' in block) {
       const [head, ...rows] = block.table;
