@@ -17,77 +17,77 @@ export const projects: Project[] = [
     slug: 'meeting-transcription',
     kind: 'work',
     title: 'Making meeting transcription more reliable',
-    summary: 'Investigating how to make Indonesian meeting transcription more accurate, especially when several people are talking and the recording quality is unpredictable.',
+    summary: 'A meeting bot for Google Meet, Zoom and Teams, and the work of getting its Indonesian transcripts, speaker names and timestamps right.',
     tags: ['Speech AI', 'ASR', 'Diarisation', 'Evaluation'],
-    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work'], ['Stack', 'Python, TypeScript, Whisper, Faster-Whisper, WhisperX, OpenRouter, Docker']],
+    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work'], ['Stack', 'TypeScript, Node.js, React, PostgreSQL, Docker, Whisper, ElevenLabs Scribe, OpenRouter']],
     glance: [
-      'Compared three speech recognition models on real meeting recordings.',
-      'Experimented with voice activity detection, speaker diarisation, and word-level alignment.',
-      'Investigated transcription errors and how they affect a downstream sales compliance assessment.',
+      'A bot joins the call, records it, and gives back a transcript with speaker names, then minutes with follow-up items.',
+      'I compared three speech models on real meetings by counting the words each one got wrong.',
+      'Most of the work turned out to be speaker names and timestamps, not the model.',
     ],
     sections: [
       {
-        heading: 'Problem',
+        heading: 'The problem',
         body: [
-          'Getting a transcript from a meeting recording sounds straightforward until you start dealing with actual conversations.',
-          'People interrupt each other, switch between Indonesian and English, speak away from their microphones, and sometimes share the same audio input. Background noise makes things even more complicated.',
-          'The transcript was also being used by another AI system to assess whether certain sales procedures had been followed. A missing sentence or a wrongly attributed speaker could change the final assessment.',
+          'Getting a transcript from a meeting sounds easy until you deal with real conversations. People interrupt each other, switch between Indonesian and English, talk away from the mic, and sometimes share one microphone.',
+          'We have a meeting assistant. A bot joins the call, records it, and gives back a transcript with speaker names, then minutes with action items. The bot is a fork of Vexa, an open-source meeting bot. I worked on the fork and on the app in front of it.',
+          'The transcript isn’t the end of it. The minutes are written from it, and every action item needs an owner. A missing sentence or a wrong speaker name ends up in the minutes.',
         ],
       },
       {
-        heading: 'Constraints',
+        heading: 'How it works',
         body: [
-          'The system had to handle Indonesian conversations with occasional English terminology. Audio quality varied between meetings, and the recordings we had were imperfect.',
-          'We also had to think about processing cost, latency, and how much complexity we were adding to the pipeline.',
+          { list: [
+            'Zoom is transcribed live, one audio channel per participant. Teams is live from one mixed track.',
+            'Google Meet is transcribed after the meeting. Audio is uploaded per channel during the call, then the speech is packed into windows of at most 27 seconds, one request per window.',
+            'After the meeting the full recording is transcribed again in 10-minute chunks with a 2-second overlap, with speaker separation and word timings. That version replaces the live one when it’s ready.',
+            'The minutes follow a fixed structure: attendees, agenda, summary, action plan, follow-up items. An action owner has to be someone on the participant list.',
+            'Minutes export to DOCX, and there’s an external API with hashed, rate-limited keys.',
+          ] },
+          { code: `join call → capture audio per participant
+  → transcribe (live, or after the meeting)
+  → names and timestamps
+  → re-transcribe the full recording
+  → minutes and follow-up items`, caption: 'The flow, simplified. Not the internal design.' },
         ],
       },
       {
-        heading: 'Architecture',
+        heading: 'What went wrong',
         body: [
-          'The processing flow collects meeting audio, finds the parts with speech, transcribes them, and ties the resulting text to speakers and timestamps.',
-          'I explored approaches involving voice activity detection to find speech, automatic speech recognition for the transcript, speaker diarisation to find speaker changes, forced alignment for more precise word timestamps, and the downstream step that runs the sales compliance assessment.',
-          { code: `audio capture
-  → speech segmentation
-  → transcription
-  → speaker attribution and alignment
-  → downstream assessment`, caption: 'A conceptual processing flow. These pieces were tried in separate experiments; this is not one finished production architecture.' },
-        ],
-      },
-      {
-        heading: 'My part',
-        body: [
-          'I investigated transcription quality, compared models, worked on speech segmentation and alignment experiments, and debugged cases where speakers or timestamps came out wrong.',
-          'I replayed actual Google Meet recordings through different speech recognition models, completing 71 successful API requests during the comparison.',
-          'I also investigated speech being assigned to the wrong meeting participant, several speech segments being combined into long recordings, timing differences between audio and speaker detection, and missing recordings or transcription results.',
-          'I changed the batch processing to preserve the boundaries between separate speech clips and map transcript timestamps back to the original recording. I also worked on assigning transcripts to the participant associated with an audio channel, rather than relying only on a changing speaker indicator.',
-        ],
-      },
-      {
-        heading: 'Trade-offs',
-        body: [
-          'A more accurate model can cost more to run. Smaller audio segments make processing easier, but they can also remove context the model needs to recognise a sentence correctly.',
-          'Diarisation adds another layer of uncertainty, particularly when several speakers come through the same microphone.',
-          'A lot of the work was figuring out which component was responsible for a particular error before deciding what to change.',
+          'These are the bugs I spent most of my time on. Almost none of them were about the model.',
+          { list: [
+            'Wrong speaker on Google Meet. Two people talking over each other were labelled as one person. The capture was stamping the highlighted participant’s name on audio from every channel. Now a name is only counted on frames loud enough to be speech, and a name that clearly owns a channel names everything on it.',
+            'Tiny requests. Replaying one stored meeting showed 12 windows had turned into 140 requests, 115 of them under 3 seconds. Clips that short came back tagged as Spanish, Basque or Icelandic. Now each window is decoded once and the result is mapped back to the turns.',
+            'Stretched timestamps. One line covered 55 seconds for 14 seconds of speech. Lines are now timed only on audio that was really captured, and a segment that crosses a join is split using word timings.',
+            'Invented text. On silence or noise the models write things like “Terima kasih.” I limited Meet to Indonesian and English, dropped results in an unexpected script or language, stopped sending tails under half a second, and removed lines that are only a stock phrase.',
+            'Names swapped in long meetings. Over a 48-minute meeting the live clock and the recording clock drifted apart by about 3.6 minutes, and the matching only allowed 30 seconds. The offset is now followed through the call using matching words.',
+            'A whole model’s output thrown away. One model reports Indonesian as “ind” and my language guard expected “id”.',
+          ] },
         ],
       },
       {
         heading: 'Results',
         body: [
-          'I compared Whisper large-v3-turbo, Deepgram Nova-3 and ElevenLabs Scribe v2 using actual Google Meet recordings. For the first comparison, I used a transcript reviewed by a meeting participant.',
-          'I counted words each model got wrong, missed, or added incorrectly. The original scorer used 458 words after cleaning the text and splitting it into words. Word accuracy here means 100% minus the word error rate: the number of errors divided by the number of reference words.',
-          { table: [['Model', 'Word error rate', 'Word accuracy'], ['Whisper large-v3-turbo', '46.5%', '53.5%'], ['Deepgram Nova-3', '29.7%', '70.3%'], ['ElevenLabs Scribe v2', '1.3%', '98.7%']], caption: 'Original strict scores and their corresponding word accuracy. The reference started from Scribe’s output and included the participant’s corrections, so it was not an independent reference.' },
-          'The second recording was harder to understand. A blind listening test hid the model names while passages with different outputs were reviewed. The scoring also included passages where the outputs already agreed.',
-          { table: [['Model', 'Strict word accuracy', 'Word variants accepted'], ['Whisper large-v3-turbo', '66.3%', '67.5%'], ['Deepgram Nova-3', '69.1%', '71.6%'], ['ElevenLabs Scribe v2', '80.7%', '85.2%']], caption: 'Converted from the original strict and lenient word error rates. The listening review scored 54 passages, including 10 containing only noise, against 243 reference words.' },
-          'The ranges come from two scoring rules. Strict scoring compares the cleaned words directly. The more forgiving version treats a fixed list of Indonesian forms, such as “nggak” and “gak” or “tau” and “tahu”, as equivalent. These are differences in scoring, not statistical confidence intervals.',
-          'Scribe performed best on the recordings we evaluated. The number of reviewed recordings was limited, and successful API requests are not the same as independently reviewed recordings. These results are not a general verdict on Indonesian speech recognition.',
+          'I compared Whisper large-v3-turbo, Deepgram Nova-3 and ElevenLabs Scribe v2 on real Google Meet recordings. I counted the words each model got wrong, missed or added. Word accuracy here is 100% minus the word error rate.',
+          { table: [['Model', 'Word error rate', 'Word accuracy'], ['Whisper large-v3-turbo', '46.5%', '53.5%'], ['Deepgram Nova-3', '29.7%', '70.3%'], ['ElevenLabs Scribe v2', '1.3%', '98.7%']], caption: 'A four-minute meeting with three people, 453 reference words. The reference started from Scribe’s own output plus a participant’s corrections, so it favours Scribe.' },
+          'The second recording was harder to hear. For that one I ran a blind listening test: the model names were hidden while someone reviewed the passages where the outputs differed.',
+          { table: [['Model', 'Strict word accuracy', 'Word variants accepted'], ['Whisper large-v3-turbo', '66.3%', '67.5%'], ['Deepgram Nova-3', '69.1%', '71.6%'], ['ElevenLabs Scribe v2', '80.7%', '85.2%']], caption: '54 passages, 10 of them only noise, 243 reference words, one listener. The second column treats a fixed list of Indonesian forms, such as “nggak” and “gak”, as the same word.' },
+          { list: [
+            'The filter for invented text took one meeting from 13 invented lines to 4, and its word error from 26.7% to 18.6%. That’s a 221-word reference with about 6 points of noise between runs.',
+            'The drift fix took one long meeting from 70% of 242 lines matching the bot’s speaker to 100% of 243. The reference there is the bot’s own labels, not a person.',
+          ] },
+          'Scribe did best on what we tested. But it’s a few short meetings, so this isn’t a verdict on Indonesian speech recognition. I have no measured result for the minutes, or for word error on Zoom and Teams.',
         ],
       },
       {
-        heading: 'Lessons',
+        heading: 'What I learned',
         body: [
-          'I first thought improving transcription would mostly come down to finding a better model. After working with real recordings, I started paying more attention to the quality of the input, the segmentation, and how the transcript would eventually be used.',
-          'A transcript can look perfectly readable and still contain errors that matter to the system downstream.',
-          'I’d like to explore more rigorous ways to evaluate these systems.',
+          { list: [
+            'I thought this would mostly be about finding a better model. It was mostly about the input, the segmentation, and what the transcript is used for afterwards.',
+            'A transcript can read perfectly well and still be wrong in the one place that matters.',
+            'Look at the audio capture before changing the model. Sometimes the information was already lost earlier in the pipeline.',
+          ] },
+          'I’d like to learn more rigorous ways to evaluate this.',
         ],
       },
     ],
@@ -96,80 +96,310 @@ export const projects: Project[] = [
     slug: 'sales-agent',
     kind: 'work',
     title: 'An automotive sales agent with retrieval',
-    summary: 'Building an AI sales assistant that can retrieve product information, calculate financing options, and keep context throughout customer conversations.',
-    tags: ['Agents', 'RAG', 'Tool calling', 'Backend'],
-    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work in financial services'], ['Stack', 'TypeScript, Bun, PostgreSQL, Redis, OpenRouter, Groq, hybrid RAG']],
+    summary: 'An AI sales assistant that answers from company data, works out financing with a calculator, scores leads, and takes applications that a salesperson approves.',
+    tags: ['Agents', 'RAG', 'Tool calling', 'Guardrails'],
+    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work in financial services'], ['Stack', 'TypeScript, Bun, Hono, React, PostgreSQL, pgvector, OpenRouter']],
     glance: [
-      'Five tools for vehicle recommendations, promotions, financing, specifications, and budget-based searches.',
-      'Separate general and vehicle-specific customer preferences, used across conversations and in follow-ups.',
-      'Deterministic rules for lead scoring, and human approval for selected actions.',
+      'Answers about vehicles, prices and promotions come from indexed company data. Financing comes from a calculator, not the model.',
+      'Lead scoring is four signals and plain code. The model only proposes, and every field has to be backed by what the customer really said.',
+      'Answers are held back until the guardrail and grounding checks pass.',
     ],
     sections: [
       {
-        heading: 'Problem',
+        heading: 'The problem',
         body: [
-          'A sales assistant needs to understand more than the customer’s latest message.',
-          'It needs product information, pricing, financing calculations, and previous conversations. Some of its actions also have consequences for the business, particularly when customer information or applications are involved.',
-          'The challenge was working out which decisions the model should make and which ones needed explicit application logic.',
+          'A sales assistant needs more than the customer’s last message. It needs product information, prices, financing calculations and what was said before. Some of what it does matters to the business, especially around customer data and applications.',
+          'So the real question was which decisions to give the model and which to keep in ordinary code.',
         ],
       },
       {
-        heading: 'Constraints',
+        heading: 'How it works',
         body: [
-          'Product information could change over time. Financial calculations had to be consistent, and customer context had to survive across conversations.',
-          'Certain actions needed human review. Model providers could also go down or hit rate limits.',
-        ],
-      },
-      {
-        heading: 'Architecture',
-        body: [
-          'The system combines an LLM-based agent with retrieval, specialised tools, persistent customer memory, and backend workflows.',
-          'Product knowledge comes from hybrid retrieval. The agent calls tools when it needs information or a calculation.',
-          'Lead scoring and some workflow transitions are explicit application rules. Follow-up jobs run separately from the conversational agent.',
-          'Customer memory kept the customer’s name and phone number, general budget, and budgets and preferred financing periods for individual vehicles. This information also supported customer follow-ups.',
-          'I used the phone number to find the customer record and link it to a conversation. When the conversation concerned one vehicle, the memory tool could return that vehicle’s preferences together with the general customer details.',
+          { list: [
+            'An LLM agent that calls a tool when it needs information or a calculation. The first version had five vehicle tools: recommendations, promotions, financing, specifications and budget searches. Later I replaced the lookups with one search over indexed company data.',
+            'Retrieval is hybrid: a vector search and a Postgres full-text search, with the two rankings merged.',
+            'Financing comes from a calculator tool.',
+            'Lead scoring uses four signals: product interest, purchase intent, pricing interest and a demo request. The model proposes what changed. A second model has to find support for every field in the customer’s actual message. Code computes the score. If the support isn’t there, nothing is saved and the lead is marked for review.',
+            'A financing application waits for a salesperson to approve or reject it, and a rejection needs a reason.',
+            'Guardrails check the input, the retrieved text, the tool arguments and the output for prompt injection, secrets and personal data such as ID numbers.',
+            'If the grounding check itself breaks, the answer is withheld and the customer gets a fixed “I can’t confirm that” message.',
+          ] },
           { code: `                 knowledge retrieval
                           │
-   specialised tools ── agent ── customer memory
+   specialised tools ── agent ── guardrails
                           │
-     business rules · human review · background jobs`, caption: 'A conceptual view of what the agent is connected to. Not the internal design.' },
+     business rules · human review · lead scoring`, caption: 'A conceptual view of what the agent is connected to. Not the internal design.' },
+          'I built this one on my own, from the first retrieval experiment to the review screens.',
         ],
       },
       {
-        heading: 'My part',
+        heading: 'What went wrong',
         body: [
-          'I worked on the agent’s tools, retrieval, customer memory, lead scoring, automated follow-ups, fallback between model providers, and backend integration.',
-          'I also wrote evaluation cases to see how the agent behaved in different conversation scenarios.',
-          'One problem I handled was separating a customer’s general preferences from the details of a particular vehicle. Someone might have a general monthly budget of Rp5 million but only want to spend Rp4 million per month on one vehicle. I stored those preferences separately so one did not replace the other.',
-          'I made the memory instructions distinguish a budget stated by the customer from a price or payment produced by a financing calculation. A calculated payment should not become a customer preference just because it appeared in the conversation.',
-          'The implementation allowed an existing vehicle preference to be updated or removed. Updating its budget did not require replacing its financing period. For follow-ups, I loaded the saved preferences and the latest application details so the message could refer to what the customer had discussed.',
-          'The five vehicle tools covered recommendations, promotions, financing, specifications, and budget-based searches. I also worked on financing calculations, retrieval testing, and follow-up automation.',
-        ],
-      },
-      {
-        heading: 'Trade-offs',
-        body: [
-          'Giving an agent more tools increases what it can do, but it also gives it more chances to pick the wrong tool or do something unexpected.',
-          'Retrieval quality depends on how the source information is represented. Adding more documents can make the relevant one harder to find.',
-          'For financial calculations and workflow decisions, explicit application logic made the behaviour easier to reason about.',
+          { list: [
+            '“I don’t know” for things that were in the data. The similarity cutoff was 0.7 while real chat questions scored 0.2 to 0.5, and the keyword search needed every word to match.',
+            'Electric vehicles couldn’t be found. The keyword parser dropped words shorter than five characters, so “EV” vanished. And 8,000-character chunks mixed several vehicle records with boilerplate. I switched to one record per chunk and deleted the length filter.',
+            'Memory saved things nobody said. “If my budget were 6 million” got stored as a budget, and a general budget and a budget for one vehicle overwrote each other. I separated the two and added a check per field: did the customer really state this? It was still unstable in my tests (12 or 13 of 16 cases), so I removed that design. The current version only saves short free-text preferences.',
+            'A guard blocked normal questions. Financing questions scored about 0.99 as “restricted information”. Over 40 test cases the best setting got 34 right. I dropped the semantic checks and kept the pattern-based ones.',
+            'The follow-up job talked to itself. Each follow-up re-qualified its own session every 30 seconds. I made it require a customer message after the last assistant message. The scheduler was switched off in the later rebuild.',
+            'Scanned PDFs crashed the OCR step. Spreading a whole file’s bytes into one function call overflowed the stack.',
+          ] },
+          'Things I tried and took out: rolling compression of long chats, rotating models on rate limits, a hosted memory service, a planning layer and a reranker. For the last two my notes say extra latency and no reliable gain.',
         ],
       },
       {
         heading: 'Results',
         body: [
-          'What got built: five specialised agent tools, four deterministic lead-scoring signals, persistent customer memory, automated follow-up workflows, human review for selected customer application actions, and fallback handling between model providers.',
-          'Those are capabilities, not outcomes. I don’t have conversion or revenue figures to share.',
-          'During retrieval testing, I investigated electric-vehicle information that existed in the source documents but was not being found. Short terms such as “EV” were dropped from keyword searches, and repeated background text mixed several vehicle records into large chunks. I changed the document processing to keep smaller records with their vehicle details. The saved notes still called for another check of the vehicle searches after reprocessing.',
-          'A later validation record reports 100 passing automated tests covering areas including financing, scoring, permissions, and submission review, with seven live tests excluded. The financing test checked that the calculation used the retrieved vehicle price and recognised a payment target that was not met. A separate live lead-extraction evaluation recorded 14 out of 14 cases and 18 out of 18 expected fields, with no unexpected extractions.',
-          'Those checks covered different parts of the application at different stages. They do not prove the earlier customer-memory implementation worked across conversations: the memory test document records what to check, but has no saved pass or fail result.',
+          'I don’t have conversion or revenue numbers. What I have is what the tests say.',
+          { list: [
+            'Regression suite: 100 tests passing, with 7 live tests left out of that run.',
+            'Lead extraction, live, on an earlier set of lead fields: 14 of 14 cases and 18 of 18 expected fields.',
+            'Lead extraction on the latest saved run, with the four signals: 14 of 18 cases passed and 9 of 18 expected fields matched, with nothing unexpected extracted. All 4 failed cases were the model provider returning nothing.',
+            'Lead routing on that run: 6 of 7 cases.',
+            'Retrieval: on 18 questions over one document, changing a common-word cutoff took recall at 15 from 0.53 to 0.47, so I reverted it.',
+          ] },
+          'I also wrote test sets for retrieval, grounding and the guardrails that have no saved result, so I’m not claiming anything from them.',
         ],
       },
       {
-        heading: 'Lessons',
+        heading: 'What I learned',
         body: [
-          'This project made me more interested in the boundary between probabilistic model behaviour and deterministic software.',
-          'I spent quite a lot of time on ordinary engineering problems: data consistency, retries, permissions, and what happens when an external service fails halfway through an operation.',
-          'The memory work made the scope of a preference important: remembering a number is not enough if the agent loses which vehicle it belongs to.',
+          { list: [
+            'For money and workflow, plain rules were much easier to reason about than a model. The model is good at reading the conversation. I’d rather it hands the rest to a tool with a clear input and output.',
+            'A lot of the work was ordinary engineering: data consistency, retries, permissions, and what happens when an outside service fails halfway through.',
+            'Retrieval quality mostly came down to how the source data was cut up. Adding more documents can make the right one harder to find.',
+            'Remembering a number isn’t enough if the agent loses track of which vehicle it belongs to.',
+          ] },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'sales-review',
+    kind: 'work',
+    title: 'Scoring sales chats and calls',
+    summary: 'A proof of concept that reads WhatsApp screenshots and recorded sales calls, rebuilds the conversation, labels how interested the customer is, and checks the call against the sales script.',
+    tags: ['Vision', 'Speech AI', 'Grounding', 'Evaluation'],
+    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work in financial services'], ['Stack', 'Next.js, TypeScript, Python, Faster-Whisper, WhisperX, OpenRouter']],
+    glance: [
+      'Takes one to three WhatsApp screenshots, or one recorded call, and rebuilds who said what, in order.',
+      'The customer’s label comes from fixed rules, and every reason has to quote the customer word for word.',
+      'Calls are scored against 45 sales script criteria. I audited the output for all 50 test calls and every one had a problem.',
+    ],
+    sections: [
+      {
+        heading: 'The problem',
+        body: [
+          'A sales team talks to customers on WhatsApp and on the phone. To know which customers are worth a follow-up, and whether the salesperson followed the script, someone has to read every chat and listen to every call.',
+          'This proof of concept does the first pass. It rebuilds the conversation, labels the customer’s interest with a reason, and for calls it scores the salesperson against the script, with the supporting quote highlighted in the transcript.',
+        ],
+      },
+      {
+        heading: 'How it works',
+        body: [
+          'Screenshots:',
+          { list: [
+            'Small screenshots are upscaled and dark-theme ones are inverted before anything reads them.',
+            'A vision model returns each chat bubble with its side, its position and what it replies to.',
+            'Plain rules do the rest: sort by position, drop interface text, put quoted replies back under their parent, remove the overlap between screenshots, and set the speaker from the bubble’s side.',
+          ] },
+          'Calls:',
+          { list: [
+            'Faster-Whisper large-v3 transcribes the call. Long calls go in 25-second chunks with a 2-second overlap.',
+            'WhisperX aligns each word to the audio, a diarisation model separates the voices, and each word gets a speaker.',
+            'A language model decides which voice is the salesperson and which is the customer.',
+          ] },
+          'Both:',
+          { list: [
+            'A correction step fixes obvious recognition mistakes. It can reformat digits but never change their value. Anything touching a “no”, a commitment or an amount is held for review. It can’t add or drop speech.',
+            'A model reads the customer’s intent. The final label comes from fixed rules.',
+            'Every piece of evidence has to be an exact quote from one customer turn. It gets one retry, then the unsupported field is downgraded.',
+            'For calls, a model splits the call into opening, offer and closing and judges each of the 45 criteria. Rules then confirm the quote really exists where the model says it does.',
+          ] },
+        ],
+      },
+      {
+        heading: 'What went wrong',
+        body: [
+          { list: [
+            'Quoted replies. WhatsApp shows the message you’re replying to inside your bubble. The vision model read those as extra customer turns and sometimes put answers before questions. My first fix made it worse (18 of 20 cases completed, down from 20 of 20), so I rolled it back and redid it.',
+            'Dark screenshots and swapped roles. Fixed by inverting dark images and taking the speaker from the side of the bubble.',
+            'Short customer replies disappeared. In speaker separation, overlapping windows were outvoting brief replies. I found it by scoring against intervals labelled by hand.',
+            'The label changed between runs on the same input. One case came back as hot, then as follow-up. I compared the model’s label with plain rules on all 51 screenshot cases and they agreed on 51 of 51. So the model was only adding randomness, and I moved the label to rules.',
+            'I rewrote the correction step four times: one model call, then a gate, then a dictionary with word-level repair, then windowed spans.',
+            'A small local model I tried for the label scored 6 of 24 on held-out synthetic cases and got all 4 reviewed real cases wrong. I removed it.',
+            'A faster speech model looked slightly better on 11 reviewed excerpts (a rough edit rate of 31.3% against 33.6%). It also turned a customer’s “no” into a “yes”. We stayed on large-v3.',
+          ] },
+        ],
+      },
+      {
+        heading: 'Results',
+        body: [
+          'The test set is 51 screenshots and 50 recorded calls, about 248 minutes of audio. They’re inputs, not answers. Only three cases have a label from the business side, so there’s no accuracy number.',
+          'What I do have is an audit of the stored output for all 50 calls: 2,250 script judgements and 2,675 transcript turns.',
+          { list: [
+            'Not one call passed clean.',
+            '49 of 50 had a problem in the script scoring.',
+            '12 had a speaker labelling problem, and 6 a classification problem.',
+            'The score arithmetic was right on all 50.',
+          ] },
+          'Nobody listened to the audio for that audit, and I did it before moving the label to rules.',
+          'For screenshots, two full runs gave the same labels on all 51. A review of 42 changed cases found 33 real extraction problems. My note at the time said “not ready to freeze”.',
+        ],
+      },
+      {
+        heading: 'What I learned',
+        body: [
+          { list: [
+            'Agreement isn’t accuracy. Two runs matching, or a model matching my rules, doesn’t mean either is right.',
+            'One wrong “yes” matters more than ten misspelled words. The average error rate hides that.',
+            'Without labelled cases you can keep building and never know if it works.',
+          ] },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'document-gate',
+    kind: 'work',
+    title: 'A quality gate for scanned documents',
+    summary: 'A prototype that checks scanned documents before a search chatbot reads them, repairs what it can show it improved, and says which ones need a person.',
+    tags: ['Document processing', 'OCR', 'RAG', 'Computer vision'],
+    facts: [['Year', '2026'], ['Role', 'AI Data Engineer'], ['Context', 'Professional work, prototype'], ['Stack', 'Python, OpenCV, PyMuPDF, RapidOCR, FastAPI, Next.js']],
+    glance: [
+      'Checks each file for tilt, dark or yellowed paper, faded ink, upside-down pages and missing text.',
+      'Every fix is measured before and after and only kept if the number got better. The original file is never changed.',
+      'Caught 187 of 212 damaged samples, with false alarms on 6 of 15 clean files.',
+    ],
+    sections: [
+      {
+        heading: 'The problem',
+        body: [
+          'A chatbot that answers from documents is only as good as the text it reads. Scanned permits arrive tilted, dark, yellowed, upside down, or as pictures with no text at all. OCR reads them badly and the chatbot answers from bad text.',
+          'The gate is the first step, before OCR and indexing. It checks every incoming file, repairs what it safely can, and gives a verdict.',
+        ],
+      },
+      {
+        heading: 'How it works',
+        body: [
+          'Every fix follows the same loop: measure, apply, measure again. If the number didn’t improve, the fix is thrown away.',
+          { list: [
+            'Tilted pages are straightened.',
+            'Sideways and upside-down pages are turned. For upside down, OCR reads the longest lines both ways, and the page only flips if one way is clearly more confident.',
+            'Dark, shadowed and yellowed paper is evened out.',
+            'Faded ink gets its contrast stretched.',
+            'Blurry or noisy pages are sharpened or filtered. The change is reverted if it eats more than a quarter of the ink.',
+            'Blank pages are marked and skipped.',
+            'Cut-off text and torn or crumpled pages are only flagged. The gate doesn’t pretend it can repair them.',
+            'A PDF page that’s mostly image with almost no text is marked as needing OCR.',
+          ] },
+          'The verdict is ready, fixed, needs review or rejected. The system never declares a document failed by itself. Only a person can, with a reason.',
+          'Every page gets a log: what was measured, what was kept with its before and after, and what was reverted and why.',
+          'A teammate built the web interface, which shows before and after side by side. The gate engine, the readiness flow and the log are mine.',
+        ],
+      },
+      {
+        heading: 'What went wrong',
+        body: [
+          { list: [
+            'The yellow paper fix never stuck. Whitening left the paper slightly less bright, so my own keep rule threw the fix away. It also shifted logo colours. I changed it to one gain per colour channel, which keeps logos and stamps, and relaxed the rule.',
+            'Then the yellow fix hit a colour map: yellow content on white paper. Really yellowed pages have almost no pure white inside them, and the map had plenty. That became the test.',
+            'Mixed PDFs skipped pages. If a file had any page without text, only those pages were checked.',
+            'The garbled-text check flagged real document numbers, units and acronyms. I added exclusions, and the message now quotes the tokens it didn’t like.',
+            'Glare detection. I tried three rules, all failed, and I dropped it.',
+          ] },
+        ],
+      },
+      {
+        heading: 'Results',
+        body: [
+          'I scored it on 212 damaged files and 15 clean ones.',
+          { list: [
+            '187 of 212 damaged files were caught.',
+            '6 of 15 clean files raised a false alarm.',
+          ] },
+          'What those numbers don’t say:',
+          { list: [
+            '“Caught” means fixed or flagged, not correctly repaired.',
+            '128 of the 187 come from a single photo set.',
+            'I tuned the thresholds on these same files.',
+            'That run checked two pages per PDF.',
+          ] },
+          'It’s a prototype. Nothing downstream uses its output yet, and I haven’t measured whether OCR reads the repaired pages better.',
+        ],
+      },
+      {
+        heading: 'What I learned',
+        body: [
+          { list: [
+            'A fix you can’t measure is a guess. Measuring before and after is the only reason I trust what the gate keeps.',
+            'I’d rather flag a crumpled page for a person than have the gate quietly make it worse.',
+            'Six false alarms on fifteen clean files is too many.',
+          ] },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'exam-editor',
+    kind: 'work',
+    title: 'AI tools for exam questions',
+    summary: 'AI features for an education product: an editor that revises exam questions through tool calls, automated checks on generated content, and remedial practice built from students’ mistakes.',
+    tags: ['Education', 'Agents', 'Tool calling', 'Quality checks'],
+    facts: [['Year', '2026'], ['Role', 'AI Full Stack Engineer'], ['Context', 'Professional work in education, remote']],
+    glance: [
+      'An agent that edits exam questions through tool calls, from text or images, and streams its work.',
+      'Its edits go to a draft that someone reviews before anything is applied.',
+      'No numbers to share from this job. The feedback on my work was good.',
+    ],
+    sections: [
+      {
+        heading: 'The job',
+        body: [
+          'From April to September 2026 I worked remotely for a Hong Kong company that builds AI for education. I was an AI Full Stack Engineer, so I worked on the AI and on the app around it.',
+          'I worked on six things there. All of them had to fit into an application that already existed.',
+        ],
+      },
+      {
+        heading: 'What I built',
+        body: [
+          'The exam question editor:',
+          { list: [
+            'An agent that edits exam questions by calling tools.',
+            'It takes text and images as input.',
+            'Responses stream, so you see the edit as it’s written.',
+            'It’s draft-first: the AI’s changes go to a draft, and someone reviews them before they’re applied.',
+          ] },
+          'Content auditing:',
+          { list: [
+            'A pipeline that audits educational content automatically.',
+            'Quality gates decide what gets through.',
+            'Fallbacks across several model providers, so a failed call has somewhere else to go.',
+          ] },
+          'Practice and learning:',
+          { list: [
+            'Similar-question generation: given an existing exam question, make more like it.',
+            'Remedial learning built from a student’s own mistakes, shown inside the app.',
+            'Interactive visualisers for maths and economics.',
+          ] },
+          'The sixth was a migration. I moved the old app’s AI features into the main application in the monorepo, so they’re easier to maintain.',
+        ],
+      },
+      {
+        heading: 'What made it hard',
+        body: [
+          { list: [
+            'An AI edit can’t go straight onto an exam question. It needs a review and approval step, which is why the editor is draft-first.',
+            'Tool calls had to stay in step with the app’s state.',
+            'Streaming and drafts together made that state harder to manage.',
+            'AI output needed quality checks and a fallback before anyone could rely on it.',
+          ] },
+        ],
+      },
+      {
+        heading: 'How it went',
+        body: [
+          'I don’t have numbers from this job that I can share, and the code belongs to the company.',
+          'The feedback on my work was good. In September 2026 I joined Ifabula as an AI Data Engineer.',
         ],
       },
     ],
@@ -178,64 +408,66 @@ export const projects: Project[] = [
     slug: 'takar',
     kind: 'personal',
     title: 'Takar',
-    summary: 'Helping procurement teams review purchasing documents, compare prices, and inspect potential pricing irregularities before committing to a purchase.',
+    summary: 'A tool that helps procurement teams check purchasing documents, compare prices, and spot the ones that look off before they buy.',
     tags: ['Procurement', 'Document processing', 'Applied AI', 'Hackathon'],
     facts: [['Period', 'April–August 2026'], ['Recognition', 'PIDI DIGDAYA X 2026 Semifinalist · Bank Indonesia and OJK'], ['Context', 'Team project'], ['Stack', 'Next.js, TypeScript, Convex, OpenRouter, Tavily']],
     links: [['Website', 'https://takar.vercel.app/'], ['Repository', 'https://github.com/TraFost/takar']],
     glance: [
-      'Extracts purchasing items and compares proposed prices with available market information.',
-      'Lets users inspect sources, vendor price history, and findings before making a decision.',
-      'Includes a WhatsApp AI assistant. Our team reached the PIDI DIGDAYA X 2026 semifinals.',
+      'Reads a purchasing document and pulls out the items, quantities and prices.',
+      'Compares each price with market listings and the vendor’s past prices, and shows where every number came from.',
+      'Has a WhatsApp assistant. Our team reached the PIDI DIGDAYA X 2026 semifinals.',
     ],
     sections: [
       {
-        heading: 'Problem',
+        heading: 'The problem',
         body: [
-          'Procurement teams need to decide whether proposed prices are reasonable. The information they need can be spread across purchasing documents, market listings, and previous transactions.',
-          'We built Takar to bring that information together and flag items that needed a closer look. A price difference is a reason to review a purchase, not proof of wrongdoing.',
+          'Procurement teams have to decide if a quoted price is reasonable. What they need to check it is scattered across purchasing documents, market listings and past transactions.',
+          'Takar puts those in one place and flags the items worth a second look. A price gap is a reason to review a purchase. It isn’t proof that anyone did something wrong.',
         ],
       },
       {
-        heading: 'Constraints',
+        heading: 'How it works',
         body: [
-          'Documents do not always describe items consistently. A useful price comparison needs to refer to the right product, including its model and specifications.',
-          'Market information is not always available. The system needed to say when it had insufficient data rather than present a missing price as evidence that a purchase was reasonable.',
+          { list: [
+            'Pull the items, quantities and prices out of the document.',
+            'Look for the same product on the market and compare.',
+            'Show the finding next to its source document, the comparison prices and the links.',
+            'The reviewer approves, rejects, holds or escalates it. Reports can be exported.',
+          ] },
+          'Vendor price history adds context from earlier transactions. There’s also a WhatsApp assistant for asking about procurement data and sending documents in.',
         ],
       },
       {
-        heading: 'Architecture',
+        heading: 'What I did',
         body: [
-          'The workflow extracts items, quantities, and prices from a document, looks for market comparisons, and presents findings for review. External market information provides the benchmark; vendor price history gives the reviewer additional context from previous transactions.',
-          'Users can inspect the source document, comparison prices, and source links, then approve, reject, hold, or escalate a finding. Reports can be exported for further review.',
-          'The WhatsApp assistant provides another way to ask about procurement information and submit documents for analysis.',
+          { list: [
+            'Document extraction, including document numbers, dates and vendor details.',
+            'Keeping each price search tied to the original product and its specs.',
+            'The findings and review screens, vendor price history and report exports.',
+            'The WhatsApp assistant.',
+          ] },
         ],
       },
       {
-        heading: 'My part',
+        heading: 'What was hard',
         body: [
-          'I worked on document extraction, including document numbers, dates, and vendor details, and on keeping price searches tied to the original product and its specifications.',
-          'I also worked on the findings and review screens, vendor price history, report exports, and the WhatsApp assistant. The review screens made source prices and missing-data explanations available for users to inspect.',
-        ],
-      },
-      {
-        heading: 'Trade-offs',
-        body: [
-          'A market listing can look relevant while describing a different model, condition, or specification. Finding a price is only useful when the comparison itself makes sense.',
-          'Previous transactions can provide context, but they are not an independent guarantee of a fair price. We kept external market comparisons and human review central to the workflow.',
+          'Documents don’t describe items the same way twice. A market listing can look right and still be a different model, condition or spec. Finding a price is only useful if the comparison makes sense.',
+          'Sometimes there’s no market data at all. The system had to say so, not treat a missing price as a sign the purchase was fine. The review screens show the source prices and explain what’s missing.',
+          'Past transactions help, but they don’t guarantee a fair price. So the market comparison and the human reviewer stay at the centre.',
         ],
       },
       {
         heading: 'Results',
         body: [
-          'The project includes document processing, market price comparisons, findings and review screens, vendor price history, report exports, and a WhatsApp assistant. Our team reached the semifinals of PIDI DIGDAYA X 2026, organised by Bank Indonesia and OJK.',
-          'The repository includes two sample procurement budget PDFs, labelled as reasonable and anomalous, and automated extraction checks using example purchasing documents. Those checks use simulated model responses, including purchase-order details and product identity. They do not establish extraction accuracy on real documents.',
-          'I do not have a verified detection-accuracy result or measured procurement savings to report.',
+          'Our team reached the semifinals of PIDI DIGDAYA X 2026, organised by Bank Indonesia and OJK.',
+          'The repository has two sample procurement budget PDFs, one labelled reasonable and one anomalous, and automated extraction checks. Those checks run on simulated model responses, so they don’t say how accurate extraction is on real documents.',
+          'I don’t have a verified detection accuracy or any measured savings.',
         ],
       },
       {
-        heading: 'Lessons',
+        heading: 'What I learned',
         body: [
-          'This work made it clear how much a price comparison depends on identifying the right item and showing where the evidence came from. Missing information also needs to be visible so the person reviewing the purchase can decide what to check next.',
+          'A price comparison is only as good as the item match behind it, and people need to see where the evidence came from. Missing information has to be visible too, so the reviewer knows what to check next.',
         ],
       },
     ],
@@ -244,39 +476,34 @@ export const projects: Project[] = [
     slug: 'porden',
     kind: 'personal',
     title: 'Porden',
-    summary: 'Exploring how independent AI agents can hand tasks over to each other while keeping constraints, authorisation, and accountability intact.',
+    summary: 'An experiment in how independent AI agents can hand tasks over to each other and still keep the limits, the approvals and a record of what happened.',
     tags: ['Agentic AI', 'Authorisation', 'Safety', 'Open source'],
     facts: [['Year', '2026'], ['Event', 'Cognizant Open Agentic Web Challenge'], ['Role', 'AI development'], ['Stack', 'TypeScript, Bun, Hono, PostgreSQL, Drizzle, Next.js']],
     links: [['Repository', 'https://github.com/Clauseware/porden'], ['Hackathon', 'https://cognizant-agenticweb.devpost.com/']],
     glance: [
-      'Structured task handoffs between independent agents.',
-      'Explicit acceptance criteria, versioned terms, and approval requirements.',
-      'Signed receipts, and ways to handle execution outcomes nobody is sure about.',
+      'Structured task handoffs between agents that belong to different organisations.',
+      'Acceptance criteria, versioned terms and approvals are written down, not assumed.',
+      'Signed receipts, and a way to handle outcomes nobody is sure about.',
     ],
     sections: [
       {
-        heading: 'Problem',
+        heading: 'The problem',
         body: [
-          'Imagine an AI agent working for a merchant that needs another agent to arrange a delivery.',
-          'The merchant authorises a delivery costing $500. During the handoff, the receiving agent finds out that fulfilling the request would cost $550.',
-          'What happens next? Can it go ahead? Who needs to approve the new terms? How do both organisations know what was originally agreed?',
-          'I got interested in this while exploring how agents might work together across websites and organisations.',
+          'Say an AI agent working for a merchant needs another agent to arrange a delivery. The merchant approved $500. During the handoff, the other agent finds out it will cost $550.',
+          'Now what? Can it go ahead? Who approves the new price? How do both sides know what was agreed in the first place?',
+          'I got into this while looking at how agents might work together across websites and organisations.',
         ],
       },
       {
-        heading: 'Constraints',
+        heading: 'How it works',
         body: [
-          'The agents may belong to different organisations, follow different policies, and have different permissions.',
-          'The receiving agent needs enough context to understand the task, including its constraints and acceptance criteria. Changes to the agreed terms have to be handled explicitly.',
-          'There also has to be a way to understand what happened when an operation fails or its outcome becomes uncertain.',
-        ],
-      },
-      {
-        heading: 'Architecture',
-        body: [
-          'Porden explores these problems with structured handoff packets, explicit lifecycle states, approval records, and signed receipts.',
-          'It provides APIs and an SDK that independent systems can use to exchange task information.',
-          'The receiving side can inspect the request, restate its understanding, accept or refuse the task, and ask for changes where needed.',
+          'Porden is a set of APIs and an SDK that two separate systems use to pass a task between them.',
+          { list: [
+            'The task travels as a structured handoff packet, with its constraints and acceptance criteria.',
+            'The receiving side reads it, restates what it understood, then accepts, refuses or asks for changes.',
+            'Changed terms get a new version and need approval.',
+            'Every step has an explicit state, and finished work comes back with a signed receipt.',
+          ] },
           { code: `await client.createHandoff({
   requestId: crypto.randomUUID(),
   receiverOrganizationId,
@@ -289,32 +516,38 @@ export const projects: Project[] = [
         ],
       },
       {
-        heading: 'My part',
+        heading: 'What I did',
         body: [
-          'I was responsible for the AI development side of Porden: the agent workflows, the structured interactions, and how agents read task constraints and respond to changes in a handoff.',
-          'I also helped set the technical direction, particularly around authorisation boundaries, execution safety, and making agent behaviour easier to inspect.',
+          'I did the AI side: the agent workflows, the structured interactions, and how an agent reads the constraints and reacts when the terms change.',
+          'I also helped set the technical direction, mostly around authorisation boundaries, execution safety, and making agent behaviour easy to inspect.',
         ],
       },
       {
-        heading: 'Trade-offs',
+        heading: 'What was hard',
         body: [
-          'We wanted it to be useful across different industries, which made it tempting to design something very broad. For the hackathon, we focused on a small set of handoff scenarios that show the underlying problem.',
-          'Another challenge was deciding how much responsibility belongs to the agent and how much should be enforced by the protocol and the application.',
+          'The agents can belong to different organisations, with different policies and permissions. And things fail, so there had to be a way to tell what happened when an operation breaks or nobody knows if it went through.',
+          'We wanted it to work for any industry, which pushes you towards designing something huge. For the hackathon we picked a few handoff scenarios that show the problem.',
+          'The other hard question was how much to leave to the agent, and how much the protocol and the application should enforce no matter what the agent thinks.',
         ],
       },
       {
         heading: 'Results',
         body: [
-          'The project has structured task proposals, versioned terms and acceptance criteria, approval and refusal, signed execution receipts, and handling for cancellation and uncertain outcomes.',
-          'It doesn’t solve agent authorisation, and nobody is using it in industry. It’s a working exploration of the problem.',
+          { list: [
+            'Structured task proposals.',
+            'Versioned terms and acceptance criteria.',
+            'Approval and refusal.',
+            'Signed execution receipts.',
+            'Handling for cancellation and uncertain outcomes.',
+          ] },
+          'It doesn’t solve agent authorisation, and nobody is using it in industry. It’s a working experiment.',
         ],
       },
       {
-        heading: 'Lessons',
+        heading: 'What I learned',
         body: [
-          'This project made me curious about how much of agent reliability can be improved through better system design.',
-          'An agent may understand an instruction perfectly well and still need something outside it that defines what it is allowed to do.',
-          'There’s a lot more I’d like to explore here, especially how to evaluate the way agents behave when instructions change or conflict.',
+          'An agent can understand an instruction perfectly well and still need something outside it that says what it’s allowed to do.',
+          'It made me curious how much of agent reliability is really a system design problem. Next I’d like to look at how to evaluate agents when instructions change or conflict.',
         ],
       },
     ],
@@ -323,72 +556,160 @@ export const projects: Project[] = [
     slug: 'lentera',
     kind: 'personal',
     title: 'Lentera',
-    summary: 'An AI-powered media and information literacy toolkit that helps Indonesian teachers make classroom materials from real misinformation cases.',
+    summary: 'An AI toolkit that helps Indonesian teachers make classroom material from real misinformation cases.',
     tags: ['Education', 'AI safety', 'Grounding', 'Misinformation'],
     facts: [['Year', '2026'], ['Event', 'UNESCO Youth Hackathon'], ['Role', 'Software Engineer'], ['Stack', 'React, TypeScript, Supabase, OpenRouter, Tavily, Cloudflare Pages']],
     links: [['Live app', 'https://jenjang.pages.dev/']],
     glance: [
-      'Generates lesson plans from existing Indonesian fact-checking sources.',
-      'A public claim checker that is allowed to say it isn’t sure.',
-      'Teachers can revise what it generates, and students get interactive quizzes.',
+      'Writes lesson plans from existing Indonesian fact-checking sources.',
+      'A public claim checker that’s allowed to say it isn’t sure.',
+      'Teachers can revise everything, and students get interactive quizzes.',
     ],
     sections: [
       {
-        heading: 'Problem',
+        heading: 'The problem',
         body: [
-          'Misinformation spreads quickly in Indonesia, particularly through social media and messaging apps.',
-          'Teachers who want to discuss it in class have to find relevant examples, verify them, and turn them into something students can follow.',
-          'We wanted to see how AI could make that easier without bringing more misinformation into the classroom.',
+          'Misinformation spreads fast in Indonesia, mostly through social media and messaging apps.',
+          'A teacher who wants to talk about it in class has to find a relevant example, verify it, and turn it into something students can follow. We wanted AI to make that easier without bringing more misinformation into the classroom.',
         ],
       },
       {
-        heading: 'Constraints',
+        heading: 'How it works',
         body: [
-          'The main audience was Indonesian teachers, including people on low-end Android phones and slow connections.',
-          'The materials had to fit the Indonesian curriculum, and the misinformation examples had to come from existing sources.',
-          'Teachers also needed to be able to check and revise the generated material before sharing it with students.',
-        ],
-      },
-      {
-        heading: 'Architecture',
-        body: [
-          'The main workflow is verify before teach: search for relevant misinformation cases, pull information from fact-checking sources, check the claim in a separate model step, generate the lesson grounded in the retrieved source, then let the teacher review and revise it.',
-          'The same grounding is reused when generating quizzes or revising lessons.',
-          'The public claim checker follows a similar retrieve-and-verify flow. When it can’t find enough trusted evidence, it says the result is uncertain.',
+          'The main flow is verify before teach.',
           { code: `search cases
   → retrieve fact-checks
   → verify the claim (separate model step)
   → generate the lesson from the source
   → teacher reviews and revises`, caption: 'Verify before teach: the order the lesson workflow runs in.' },
+          'Quizzes and lesson revisions reuse the same sources. The public claim checker follows the same retrieve-then-verify flow. When it can’t find enough trusted evidence, it says the result is uncertain.',
         ],
       },
       {
-        heading: 'My part',
+        heading: 'What I did',
         body: [
-          'I helped build the application and its AI workflows: lesson generation, source grounding, claim verification, conversational revision, and the ways teachers review what comes out.',
+          'I helped build the app and its AI workflows: lesson generation, source grounding, claim verification, revising a lesson by chat, and the ways a teacher reviews what comes out.',
         ],
       },
       {
-        heading: 'Trade-offs',
+        heading: 'What was hard',
         body: [
-          'The app depends on the quality and availability of existing fact-checking sources.',
-          'Some claims have little coverage, and retrieval can return irrelevant results. The system has to handle those cases without presenting unsupported conclusions as facts.',
-          'We also wanted it to stay usable on slow connections, which shaped how lessons and quizzes are shared.',
+          { list: [
+            'The audience was Indonesian teachers, some on low-end Android phones and slow connections. That shaped how lessons and quizzes are shared.',
+            'Material had to fit the Indonesian curriculum, and every misinformation example had to come from an existing source.',
+            'It all depends on fact-checking sources that already exist. Some claims have barely any coverage, and retrieval sometimes returns something irrelevant. The app has to handle that without presenting a guess as a fact.',
+          ] },
         ],
       },
       {
         heading: 'Results',
         body: [
-          'It has AI-generated lesson plans, source-grounded misinformation examples, conversational lesson revision, public claim checking, ways to dispute a source or report content, interactive quizzes with shareable links, engagement statistics for teachers, and Indonesian and English interfaces.',
-          'There is no measured detection accuracy or classroom impact to report yet.',
+          { list: [
+            'AI-generated lesson plans with source-grounded misinformation examples.',
+            'Lesson revision by chat.',
+            'Public claim checking, and ways to dispute a source or report content.',
+            'Interactive quizzes with shareable links, and engagement statistics for teachers.',
+            'Indonesian and English interfaces.',
+          ] },
+          'There’s no measured detection accuracy or classroom impact to report yet.',
         ],
       },
       {
-        heading: 'Lessons',
+        heading: 'What I learned',
         body: [
-          'Building Lentera made me think more about what happens when generated information is used for teaching.',
-          'Where a claim comes from matters. Teachers also need enough information to decide whether they agree with what the system produced.',
-          'I’d like to find ways to evaluate the grounding and verification steps more systematically.',
+          'When generated text is used for teaching, where a claim comes from matters a lot. Teachers need enough information to decide if they agree with what the system produced.',
+          'I’d like to find a proper way to evaluate the grounding and verification steps.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'rocky',
+    kind: 'personal',
+    title: 'Fine-tuning Rocky',
+    summary: 'A 350M language model fine-tuned to play the alien in this room, with a voice made from a recording, both running in the visitor’s browser.',
+    tags: ['Small language models', 'Fine-tuning', 'Evaluation', 'On-device AI'],
+    facts: [['Year', '2026'], ['Role', 'Solo, built with an AI coding assistant'], ['Model', 'LFM2.5 350M, 229 MB'], ['Stack', 'Python, transformers, peft (LoRA), llama.cpp, wllama, Pocket TTS, ONNX Runtime']],
+    links: [['Model on Hugging Face', 'https://huggingface.co/thatguy2049/rocky-lfm2.5-350m'], ['Voice on Hugging Face', 'https://huggingface.co/thatguy2049/rocky-voice']],
+    glance: [
+      'LFM2.5 350M, fine-tuned with LoRA on 811 examples built from this site’s content. It runs on the visitor’s CPU.',
+      'Four training runs. I threw away the first three because my own benchmark said they made the site slightly worse.',
+      'A guard drops any answer with a number or an email address that wasn’t in the facts.',
+    ],
+    sections: [
+      {
+        heading: 'What it is',
+        body: [
+          'Rocky is the alien in the room. Click him and you can ask about me. His answers come from a small language model running in your browser, and he says them out loud in his own voice. Nothing you type leaves the page.',
+          { list: [
+            'Language model: LFM2.5 350M by Liquid AI, fine-tuned by me. 229 MB, on the CPU through wllama, which is llama.cpp compiled to WebAssembly.',
+            'Voice: Kyutai’s Pocket TTS, the 7M model, about 33 MB, with ONNX Runtime in a Web Worker.',
+            'Facts: the site hands the model the facts a question is about, together with the question. The model doesn’t have to remember me.',
+          ] },
+        ],
+      },
+      {
+        heading: 'Why fine-tune',
+        body: [
+          'The untouched model got my facts wrong and fell out of character. Asked where my company is, it said “Ifabula is city in Indonesia”. Asked who I am, it once said I’m an alien engineer.',
+          'So I wrote question and answer pairs from this site’s content, in Rocky’s way of talking, and trained a LoRA adapter on my PC.',
+          'I have an AMD card. It worked in a short trial, then the PC restarted in the middle of the first full run. So all four runs were on the CPU.',
+          { table: [['', 'Run 1', 'Run 2', 'Run 3', 'Run 4'], ['Examples trained on', '379', '620', '819', '811'], ['Passes over the data', '3', '3', '2', '2'], ['Time on the CPU', '1 h 36', 'about 2 h 40', '2 h 14', '2 h 41']], caption: 'Runs 1 to 3 kept adding data: more wordings of each question, more “the site doesn’t say” examples, casual wordings, some ordinary knowledge.' },
+          'Run 4 came after I read how other people fine-tune small models. I cut the refusal examples from 144 to 81, added 70 general knowledge questions and used a smaller adapter.',
+        ],
+      },
+      {
+        heading: 'How I measured it',
+        body: [
+          { list: [
+            'Held-out questions: wordings I kept out of training. They only check that the model answers when it has the facts and refuses when it doesn’t.',
+            'A benchmark of 44 short conversations, each run twice, so 88. It checks my facts, admitting when the site doesn’t say something, and staying in character.',
+            'The benchmark runs three ways: the model alone, my hand-written answers first, and the site’s real flow with the guard.',
+          ] },
+          { table: [['', 'Untouched', 'Run 4'], ['Held-out questions', '110 of 144', '137 of 144'], ['Benchmark, model alone', '51 of 88', '72 of 88'], ['Benchmark, the site’s real flow', '82 of 88', '83 of 88']], caption: 'The untouched model against run 4, the one the site uses.' },
+        ],
+      },
+      {
+        heading: 'What went wrong',
+        body: [
+          { list: [
+            'Runs 1 to 3 looked great on the held-out questions. On the benchmark, run the way I thought the site worked, runs 2 and 3 scored 80 of 88 against 84 for the untouched model. I shipped none of them.',
+            'The model learned to say “Rahman has not shared that” too often. I’d added those examples so it would stop making things up, and it started using them on questions it had the answer to.',
+            'My held-out questions were written the same way as the training data, so of course it did well on them. I trusted them too much.',
+            'My benchmark was wrong too. One mode showed my hand-written answer whenever one matched. On the real site the model writes the answer and mine is only its facts. So that row was mostly grading my own writing. I added a mode that follows what the site really does.',
+          ] },
+        ],
+      },
+      {
+        heading: 'Results',
+        body: [
+          'On the site’s real flow, run 4 and the untouched model are level: 83 against 82 of 88. That isn’t a real difference with a sample this small.',
+          'What changed is the kind of mistake. The untouched model said false things: it named a previous workplace as my current one, and answered “6” when asked what I’ve built. Run 4 mostly shrugs at something it could have answered. The guard had to step in 16 times for the untouched model and 6 times for run 4.',
+          'So run 4 is what Rocky uses now. It still isn’t great. It made up a favourite book for me, and it thinks six times two is six. I also never tried run 3 on the corrected benchmark, so I can’t say it wouldn’t have been good enough too.',
+          'The guard came out of the testing. I noticed the untouched model invents things too: it gave me an age and a laptop that aren’t mine. Now if an answer has a number or an email address that wasn’t in the facts, the site throws it away and uses a line I wrote myself.',
+        ],
+      },
+      {
+        heading: 'The voice',
+        body: [
+          'The voice is made from short clips I cut from my own recording of Rocky. Pocket TTS doesn’t need training to learn a voice. You give it a few seconds of audio as a reference.',
+          { list: [
+            'I ran the clips through the model once on my own machine and saved the result as an 82 KB voice file. Visitors never download the 40 MB part that listens to audio.',
+            'I couldn’t find a browser-ready export of the small models, so I exported it to ONNX myself.',
+            'The first version was bad. Rocky kept swallowing the first word of a sentence. So I had Whisper transcribe what he said and counted the words it got wrong.',
+          ] },
+          { table: [['Voice made from', 'Length', 'Words misheard'], ['All four clips', '19.3 s', '17.9%'], ['Clips 1, 2 and 3', '9.6 s', '8.2%'], ['Clips 1 and 3', '7.0 s', '4.4%'], ['Clip 1 alone', '4.6 s', '5.6%']], caption: 'The 7M model in Kyutai’s own code, three passes over the same 27 lines (429 words), with Whisper base as the listener.' },
+          'One clip had noise behind the voice, and that was enough to confuse the model. The site uses two clips, about seven seconds. It still gets around 4% of words wrong in that test, against under 2% for the voices Kyutai ships.',
+        ],
+      },
+      {
+        heading: 'What I learned',
+        body: [
+          { list: [
+            'Check that the benchmark measures what the product really does before believing its numbers.',
+            'More data isn’t automatically better. Too many refusal examples taught the model to refuse, and one noisy clip made the voice worse.',
+            'Almost three hours a run makes it hard to try ideas. I’d still like to train on the GPU once my PC stops restarting.',
+          ] },
         ],
       },
     ],
@@ -402,29 +723,35 @@ export const projects: Project[] = [
     facts: [['Year', '2026'], ['Role', 'Creator: concept, art direction, and engineering with AI assistance'], ['Stack', 'Next.js, React, Web Audio, wllama, ONNX Runtime'], ['Art', '480×270, 29 colours']],
     glance: [
       'The whole site is one 480×270 Aseprite file, shown only at whole-pixel scales.',
-      'Click targets and animated regions are stored in the art file, so they cannot drift from the drawing.',
+      'Click targets and animated regions are stored in the art file, so they can’t drift from the drawing.',
       'Next.js and React, plus wllama and ONNX Runtime to run Rocky’s language model and voice in the browser. No image, audio or animation library.',
     ],
     sections: [
       {
-        heading: 'Problem',
+        heading: 'Why a room',
         body: [
           'I wanted somewhere to keep my projects and writing, and I wanted to enjoy building it.',
-          'I’ve always liked the feeling of exploring a game, clicking on random objects and finding things hidden inside them. A portfolio is usually a grid of cards. I wanted one that felt like a place: a desk at night, a CRT still on, rain on the window.',
+          'I’ve always liked exploring a game, clicking on random objects and finding things hidden inside them. A portfolio is usually a grid of cards. I wanted a place: a desk at night, a CRT still on, rain on the window.',
           'A pixel room is easy to make charming and hard to make usable. Someone hiring needs to reach the work in one click, on a phone, with a keyboard, with the sound off. The room had to be an extra way in, never the only way.',
         ],
       },
       {
-        heading: 'Constraints',
+        heading: 'Rules I set',
         body: [
-          'No dependency without a reason: the site runs on Next.js and React, and adds the libraries that run Rocky’s language model and voice. Every section has its own URL. Everything works with JavaScript off. The palette starts from seven colours. Sound can always be switched off.',
+          { list: [
+            'No dependency without a reason. The site runs on Next.js and React, plus the libraries that run Rocky’s language model and voice.',
+            'Every section has its own URL.',
+            'Everything works with JavaScript off.',
+            'The palette starts from seven colours.',
+            'Sound can always be switched off.',
+          ] },
         ],
       },
       {
-        heading: 'My part',
+        heading: 'What I did',
         body: [
-          'I came up with the concept, planned the experience, directed the visual design, and built it with an AI coding assistant. The room is an ongoing personal project.',
-          'It is also where I try things: Rocky is an experiment in how much of a conversational character can run directly in the browser.',
+          'I came up with the concept, planned the experience, directed the visual design, and built it with an AI coding assistant. I’m still working on it.',
+          'It’s also where I try things. Rocky is an experiment in how much of a conversational character can run directly in the browser.',
         ],
       },
       {
@@ -454,10 +781,11 @@ export const projects: Project[] = [
       {
         heading: 'Rocky talks',
         body: [
-          'Click Rocky and he stops to talk. Until the language model has loaded, common questions (who Rahman is, his projects, how to reach him) get answers written by hand from this site’s own content. Once it has loaded, the model writes most of those answers itself, with the hand-written one given to it as the facts. Three suggested questions move on as each is answered, and “tell me more” carries on where he left off.',
-          'Anything else goes to a small language model, LFM2.5 350M, which I fine-tuned on Rocky’s way of talking and on this site’s content, running on the visitor’s own computer through wllama, which compiles llama.cpp to WebAssembly. Nothing typed leaves the page. The model is a 229 MB download. It starts in the background when the dialogue opens, unless the browser reports data saving or a slow connection, in which case Rocky asks first. The browser then keeps it, and later visits start offline. The site sends cross-origin isolation headers so the model can use several threads; without them it runs on one, slowly.',
-          'The facts a question is about are added to that question, with an instruction to say Rahman has not shared anything else. The model’s reply is put into Rocky’s way of talking by rule, and stops at the first sentence that says the site does not say or invents a number. A model this small still gets things wrong: if it says the site does not cover something that was in the facts it was given, or its reply has an email address or a number that was not in them, Rocky falls back to the hand-written answer, and only those answers decide which page he can offer to open.',
-          'Until his voice is there Rocky speaks in chords, one per word. The voice (about 33 MB) downloads in the background when the room opens, and once it is there he greets and speaks in a voice made from short clips I cut from my own recording of Rocky, with Kyutai’s Pocket TTS: its smallest English models, converted to run with ONNX Runtime in a Web Worker. The clips were turned into a voice once, before publishing, so only the result is downloaded. Each clause is spoken as soon as it is written.',
+          'Click Rocky and he stops to talk. Before the language model has loaded, common questions (who I am, my projects, how to reach me) get answers I wrote by hand from this site’s content. Once it has loaded, the model writes most of them, with my answer handed to it as the facts. Three suggested questions move on as each is answered, and “tell me more” carries on where he left off.',
+          'The model is LFM2.5 350M, which I fine-tuned on Rocky’s way of talking and on this site’s content. It runs on your own computer through wllama, which compiles llama.cpp to WebAssembly, so nothing you type leaves the page. It’s a 229 MB download that starts in the background when the dialogue opens, unless the browser reports data saving or a slow connection, in which case Rocky asks first. The browser keeps it, and later visits start offline. The site sends cross-origin isolation headers so the model can use several threads; without them it runs on one, slowly.',
+          'The model’s reply is put into Rocky’s way of talking by rule. If it says the site doesn’t cover something that was in the facts, or it has an email address or a number that wasn’t in them, Rocky falls back to my hand-written answer. Only those answers decide which page he can offer to open.',
+          'Until his voice is there Rocky speaks in chords, one per word. The voice (about 33 MB) downloads in the background when the room opens. Each clause is spoken as soon as it is written.',
+          'How I fine-tuned the model, made the voice and tested both is in its own file, “Fine-tuning Rocky”.',
         ],
       },
       {
@@ -472,9 +800,9 @@ export const projects: Project[] = [
         ],
       },
       {
-        heading: 'Lessons',
+        heading: 'What I learned',
         body: [
-          'I underestimated how many little details go into making a room feel alive. The sound, the way objects answer when you touch them, and how the transitions feel all add up.',
+          'I underestimated how many little details go into making a room feel alive. The sound, the way objects answer when you touch them, how the transitions feel. It all adds up.',
           'I’ve enjoyed working on something where I can take my time over those details.',
         ],
       },
