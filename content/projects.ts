@@ -410,12 +410,12 @@ export const projects: Project[] = [
     title: 'Takar',
     summary: 'A tool that helps procurement teams check purchasing documents, compare prices, and spot the ones that look off before they buy.',
     tags: ['Procurement', 'Document processing', 'Applied AI', 'Hackathon'],
-    facts: [['Period', 'April–August 2026'], ['Recognition', 'PIDI DIGDAYA X 2026 Semifinalist · Bank Indonesia and OJK'], ['Context', 'Team project'], ['Stack', 'Next.js, TypeScript, Convex, OpenRouter, Tavily']],
+    facts: [['Period', 'April–August 2026'], ['Recognition', 'PIDI DIGDAYA X 2026 Semifinalist · Bank Indonesia and OJK'], ['Role', 'Initiated and led the team'], ['Stack', 'Next.js, TypeScript, Convex, OpenRouter, Tavily']],
     links: [['Website', 'https://takar.vercel.app/'], ['Repository', 'https://github.com/TraFost/takar']],
     glance: [
       'Reads a purchasing document and pulls out the items, quantities and prices.',
       'Compares each price with market listings and the vendor’s past prices, and shows where every number came from.',
-      'Has a WhatsApp assistant. Our team reached the PIDI DIGDAYA X 2026 semifinals.',
+      'Has a WhatsApp assistant. I started the project and led the team to the PIDI DIGDAYA X 2026 semifinals.',
     ],
     sections: [
       {
@@ -440,6 +440,7 @@ export const projects: Project[] = [
       {
         heading: 'What I did',
         body: [
+          'Takar was my idea, and I led the team that built it. My own parts:',
           { list: [
             'Document extraction, including document numbers, dates and vendor details.',
             'Keeping each price search tied to the original product and its specs.',
@@ -478,7 +479,7 @@ export const projects: Project[] = [
     title: 'Porden',
     summary: 'An experiment in how independent AI agents can hand tasks over to each other and still keep the limits, the approvals and a record of what happened.',
     tags: ['Agentic AI', 'Authorisation', 'Safety', 'Open source'],
-    facts: [['Year', '2026'], ['Event', 'Cognizant Open Agentic Web Challenge'], ['Role', 'AI development'], ['Stack', 'TypeScript, Bun, Hono, PostgreSQL, Drizzle, Next.js']],
+    facts: [['Year', '2026'], ['Event', 'Cognizant Open Agentic Web Challenge'], ['Role', 'Initiated and led the project; AI development'], ['Stack', 'TypeScript, Bun, Hono, PostgreSQL, Drizzle, Next.js']],
     links: [['Repository', 'https://github.com/Clauseware/porden'], ['Hackathon', 'https://cognizant-agenticweb.devpost.com/']],
     glance: [
       'Structured task handoffs between agents that belong to different organisations.',
@@ -518,8 +519,8 @@ export const projects: Project[] = [
       {
         heading: 'What I did',
         body: [
-          'I did the AI side: the agent workflows, the structured interactions, and how an agent reads the constraints and reacts when the terms change.',
-          'I also helped set the technical direction, mostly around authorisation boundaries, execution safety, and making agent behaviour easy to inspect.',
+          'Porden started as my idea, and I led the project. I set the technical direction, mostly around authorisation boundaries, execution safety, and making agent behaviour easy to inspect.',
+          'I also built the AI side: the agent workflows, the structured interactions, and how an agent reads the constraints and reacts when the terms change.',
         ],
       },
       {
@@ -558,7 +559,7 @@ export const projects: Project[] = [
     title: 'Lentera',
     summary: 'An AI toolkit that helps Indonesian teachers make classroom material from real misinformation cases.',
     tags: ['Education', 'AI safety', 'Grounding', 'Misinformation'],
-    facts: [['Year', '2026'], ['Event', 'UNESCO Youth Hackathon'], ['Role', 'Software Engineer'], ['Stack', 'React, TypeScript, Supabase, OpenRouter, Tavily, Cloudflare Pages']],
+    facts: [['Year', '2026'], ['Event', 'UNESCO Youth Hackathon'], ['Role', 'Initiated and led the team; software engineer'], ['Stack', 'React, TypeScript, Supabase, OpenRouter, Tavily, Cloudflare Pages']],
     links: [['Live app', 'https://jenjang.pages.dev/']],
     glance: [
       'Writes lesson plans from existing Indonesian fact-checking sources.',
@@ -588,7 +589,7 @@ export const projects: Project[] = [
       {
         heading: 'What I did',
         body: [
-          'I helped build the app and its AI workflows: lesson generation, source grounding, claim verification, revising a lesson by chat, and the ways a teacher reviews what comes out.',
+          'Lentera was my idea, and I led the team. I also built the app and its AI workflows: lesson generation, source grounding, claim verification, revising a lesson by chat, and the ways a teacher reviews what comes out.',
         ],
       },
       {
