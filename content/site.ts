@@ -75,7 +75,7 @@ export const experience: { role: string; company: string; place: string; when: s
   {
     role: 'AI Data Engineer (Applied AI Engineering)',
     company: 'PT. Ifabula Digital Kreasi',
-    place: 'Tangerang, hybrid',
+    place: 'Tangerang, remote',
     when: '09/2026 – present',
     points: [
       'Built an AI sales assistant with five tools for vehicle recommendations, promotions, financing, specifications and budget searches.',
