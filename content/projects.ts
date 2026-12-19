@@ -479,7 +479,7 @@ export const projects: Project[] = [
     title: 'Porden',
     summary: 'An experiment in how independent AI agents can hand tasks over to each other and still keep the limits, the approvals and a record of what happened.',
     tags: ['Agentic AI', 'Authorisation', 'Safety', 'Open source'],
-    facts: [['Year', '2026'], ['Event', 'Cognizant Open Agentic Web Challenge'], ['Role', 'Initiated and led the project; AI development'], ['Stack', 'TypeScript, Bun, Hono, PostgreSQL, Drizzle, Next.js']],
+    facts: [['Year', '2026'], ['Event', 'Cognizant Open Agentic Web Challenge'], ['Role', 'Initiated and led the project; AI and backend'], ['Stack', 'TypeScript, Bun, Hono, PostgreSQL, Drizzle, Next.js']],
     links: [['Repository', 'https://github.com/Clauseware/porden'], ['Hackathon', 'https://cognizant-agenticweb.devpost.com/']],
     glance: [
       'Structured task handoffs between agents that belong to different organisations.',
@@ -520,7 +520,7 @@ export const projects: Project[] = [
         heading: 'What I did',
         body: [
           'Porden started as my idea, and I led the project. I set the technical direction, mostly around authorisation boundaries, execution safety, and making agent behaviour easy to inspect.',
-          'I also built the AI side: the agent workflows, the structured interactions, and how an agent reads the constraints and reacts when the terms change.',
+          'I also built the AI and the backend. For the AI, that meant the agent workflows, the structured interactions, and how an agent reads the constraints and reacts when the terms change.',
         ],
       },
       {
