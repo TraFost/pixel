@@ -51,9 +51,9 @@ export const notes: Note[] = [
     body: [
       'I’ve been spending quite a lot of time on meeting transcription lately.',
       'One thing I noticed is how easy it is to look at a transcript and assume it’s accurate because the sentences make sense.',
-      'In one of our experiments, we compared Whisper large-v3-turbo, Deepgram Nova-3, and ElevenLabs Scribe v2 against a transcript reviewed by someone who was in the meeting. The difference between them was surprisingly large.',
+      'I compared Whisper large-v3-turbo, Deepgram Nova-3, and ElevenLabs Scribe v2 against a transcript reviewed by someone who was in the meeting. The difference between them was surprisingly large.',
       'Whisper got 53.5% of the words right, Deepgram 70.3%, and Scribe 98.7%. I counted wrong, missing and extra words against the reference. One catch: the reference started as Scribe’s own output plus the participant’s corrections, so it leans towards Scribe.',
-      'We also tested a harder recording with a blind listening review. Scribe scored 80.7–85.2%, Deepgram 69.1–71.6%, and Whisper 66.3–67.5%. The lower number is strict word matching. The higher one accepts a fixed list of Indonesian word variants as the same word. So the range comes from the scoring rule. It isn’t a confidence interval.',
+      'I also tested a harder recording with a blind listening review. Scribe scored 80.7–85.2%, Deepgram 69.1–71.6%, and Whisper 66.3–67.5%. The lower number is strict word matching. The higher one accepts a fixed list of Indonesian word variants as the same word. So the range comes from the scoring rule. It isn’t a confidence interval.',
       'That second recording was useful because it showed how differently the models behave once the input gets harder.',
       'There’s also the question of what happens after transcription. In our case, another AI system used the transcript to assess whether certain procedures had been followed during the meeting. A missing sentence could change the outcome of that assessment.',
       'So I’ve started paying more attention to individual errors, especially the ones that change the meaning of a conversation or drop information another system depends on.',

@@ -30,7 +30,7 @@ export const projects: Project[] = [
         heading: 'The problem',
         body: [
           'Getting a transcript from a meeting sounds easy until you deal with real conversations. People interrupt each other, switch between Indonesian and English, talk away from the mic, and sometimes share one microphone.',
-          'We have a meeting assistant. A bot joins the call, records it, and gives back a transcript with speaker names, then minutes with action items. The bot is a fork of Vexa, an open-source meeting bot. I worked on the fork and on the app in front of it.',
+          'The product is a meeting assistant. A bot joins the call, records it, and gives back a transcript with speaker names, then minutes with action items. The bot is a fork of Vexa, an open-source meeting bot. The reliability work and the model comparison were mine.',
           'The transcript isn’t the end of it. The minutes are written from it, and every action item needs an owner. A missing sentence or a wrong speaker name ends up in the minutes.',
         ],
       },
@@ -49,6 +49,19 @@ export const projects: Project[] = [
   → names and timestamps
   → re-transcribe the full recording
   → minutes and follow-up items`, caption: 'The flow, simplified. Not the internal design.' },
+        ],
+      },
+      {
+        heading: 'What I did',
+        body: [
+          'I worked on the Vexa fork and on the app in front of it. The reliability work and the model comparison were mine.',
+          { list: [
+            'On the fork I built Google Meet’s post-meeting transcription: the bot keeps the captured audio, then the speech is transcribed after the call. I added the language guard, the filter for invented text, and the Meet speaker fixes.',
+            'I added Zoom and Teams links, and re-transcription of the full recording after those meetings. For Zoom and Meet I transcribed each speaker’s own audio channel.',
+            'I named speakers from the separated voices, including long meetings where the live clock and the recording clock drifted apart.',
+            'I wrote the structured minutes and follow-up items, the DOCX export, and an external API with hashed, rate-limited keys. I also added the bot activity log.',
+            'I compared Whisper large-v3-turbo, Deepgram Nova-3 and ElevenLabs Scribe v2 on real meetings.',
+          ] },
         ],
       },
       {
@@ -76,7 +89,7 @@ export const projects: Project[] = [
             'The filter for invented text took one meeting from 13 invented lines to 4, and its word error from 26.7% to 18.6%. That’s a 221-word reference with about 6 points of noise between runs.',
             'The drift fix took one long meeting from 70% of 242 lines matching the bot’s speaker to 100% of 243. The reference there is the bot’s own labels, not a person.',
           ] },
-          'Scribe did best on what we tested. But it’s a few short meetings, so this isn’t a verdict on Indonesian speech recognition. I have no measured result for the minutes, or for word error on Zoom and Teams.',
+          'Scribe did best on what I tested. But it’s a few short meetings, so this isn’t a verdict on Indonesian speech recognition. I have no measured result for the minutes, or for word error on Zoom and Teams.',
         ],
       },
       {
