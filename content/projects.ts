@@ -641,7 +641,7 @@ export const projects: Project[] = [
     slug: 'rocky',
     kind: 'personal',
     title: 'Fine-tuning Rocky',
-    summary: 'A 350M language model fine-tuned to play the alien in this room, with a voice made from a recording, both running in the visitor’s browser.',
+    summary: 'A 350M language model fine-tuned to play the alien on this site, with a voice made from a recording, both running in the visitor’s browser.',
     tags: ['Small language models', 'Fine-tuning', 'Evaluation', 'On-device AI'],
     facts: [['Year', '2026'], ['Role', 'Solo, built with an AI coding assistant'], ['Model', 'LFM2.5 350M, 229 MB'], ['Stack', 'Python, transformers, peft (LoRA), llama.cpp, wllama, Pocket TTS, ONNX Runtime']],
     links: [['Model on Hugging Face', 'https://huggingface.co/thatguy2049/rocky-lfm2.5-350m'], ['Voice on Hugging Face', 'https://huggingface.co/thatguy2049/rocky-voice']],
@@ -731,99 +731,18 @@ export const projects: Project[] = [
   {
     slug: 'pixel-room',
     kind: 'personal',
-    title: 'This room',
-    summary: 'A pixel-art portfolio inspired by the computers and games I grew up with.',
+    title: 'My portfolio',
+    summary: 'I wanted a portfolio that felt more like poking around a game than scrolling a list of cards.',
     tags: ['Creative coding', 'Pixel art', 'Web', 'Experiments'],
-    facts: [['Year', '2026'], ['Role', 'Creator: concept, art direction, and engineering with AI assistance'], ['Stack', 'Next.js, React, Web Audio, wllama, ONNX Runtime'], ['Art', '480×270, 29 colours']],
-    glance: [
-      'The whole site is one 480×270 Aseprite file, shown only at whole-pixel scales.',
-      'Click targets and animated regions are stored in the art file, so they can’t drift from the drawing.',
-      'Next.js and React, plus wllama and ONNX Runtime to run Rocky’s language model and voice in the browser. No image, audio or animation library.',
-    ],
     sections: [
       {
-        heading: 'Why a room',
+        heading: 'About',
         body: [
-          'I wanted somewhere to keep my projects and writing, and I wanted to enjoy building it.',
-          'I’ve always liked exploring a game, clicking on random objects and finding things hidden inside them. A portfolio is usually a grid of cards. I wanted a place: a desk at night, a CRT still on, rain on the window.',
-          'A pixel room is easy to make charming and hard to make usable. Someone hiring needs to reach the work in one click, on a phone, with a keyboard, with the sound off. The room had to be an extra way in, never the only way.',
-        ],
-      },
-      {
-        heading: 'Rules I set',
-        body: [
-          { list: [
-            'No dependency without a reason. The site runs on Next.js and React, plus the libraries that run Rocky’s language model and voice.',
-            'Every section has its own URL.',
-            'Everything works with JavaScript off.',
-            'The palette starts from seven colours.',
-            'Sound can always be switched off.',
-          ] },
-        ],
-      },
-      {
-        heading: 'What I did',
-        body: [
-          'I came up with the concept, planned the experience, directed the visual design, and built it with an AI coding assistant. I’m still working on it.',
-          'It’s also where I try things. Rocky is an experiment in how much of a conversational character can run directly in the browser.',
-        ],
-      },
-      {
-        heading: 'Where the art lives',
-        body: [
-          'The room is one Aseprite file: 480×270, seventeen layers, a twelve-frame loop and a palette of 29 colours. Named slices mark the click targets and the regions that animate. The build reads that file directly and writes the images the page uses, so Aseprite is only needed for drawing.',
-          'The first version of every layer was typed, not drawn. A script stored a material and a brightness for each pixel, let three light sources (lamp, monitor, window) raise the brightness, and picked colours from each material’s ramp with a narrow dither. That gave consistent lighting to start from. The file is laid out so that each layer can be redrawn by hand, one at a time, without touching code.',
-          { figure: 'pipeline', caption: 'From the drawing to the page. Press a step.' },
-        ],
-      },
-      {
-        heading: 'Click targets that cannot drift',
-        body: [
-          'The click targets are slices in the same file as the art, and the hover outlines are a hidden layer in it. Move the telephone in Aseprite, move its slice with it, and the page follows on the next build.',
-          'Each object is a plain link. Click one and the screen dissolves into big pixels spreading out from it, a one-line loader shows (the computer boots, the disk is read, the telephone dials), and the page dissolves back in. Without JavaScript it is still a link.',
-          { code: '"contact": { "x": 327, "y": 110, "w": 45, "h": 19 }', caption: 'The telephone’s click target in room.json, written by the build from the slice in the art file.' },
-        ],
-      },
-      {
-        heading: 'Filling the screen',
-        body: [
-          'The room fills the window, but only at whole numbers of screen pixels per art pixel, so nothing shimmers. Whatever the art does not cover is filled by carrying the room on. The wall’s edge column repeats sideways. The floor is a tile whose planks wrap, so it continues in every direction without a seam.',
-          'On a phone held upright the room is wider than the screen. It starts centred on the desk and you drag to look around.',
-          { figure: 'scale', caption: 'The print above the lamp, scaled to fit and snapped to a whole step. Drag the slider.' },
-        ],
-      },
-      {
-        heading: 'Rocky talks',
-        body: [
-          'Click Rocky and he stops to talk. Before the language model has loaded, common questions (who I am, my projects, how to reach me) get answers I wrote by hand from this site’s content. Once it has loaded, the model writes most of them, with my answer handed to it as the facts. Three suggested questions move on as each is answered, and “tell me more” carries on where he left off.',
-          'The model is LFM2.5 350M, which I fine-tuned on Rocky’s way of talking and on this site’s content. It runs on your own computer through wllama, which compiles llama.cpp to WebAssembly, so nothing you type leaves the page. It’s a 229 MB download that starts in the background when the dialogue opens, unless the browser reports data saving or a slow connection, in which case Rocky asks first. The browser keeps it, and later visits start offline. The site sends cross-origin isolation headers so the model can use several threads; without them it runs on one, slowly.',
-          'The model’s reply is put into Rocky’s way of talking by rule. If it says the site doesn’t cover something that was in the facts, or it has an email address or a number that wasn’t in them, Rocky falls back to my hand-written answer. Only those answers decide which page he can offer to open.',
-          'Until his voice is there Rocky speaks in chords, one per word. The voice (about 33 MB) downloads in the background when the room opens. Each clause is spoken as soon as it is written.',
-          'How I fine-tuned the model, made the voice and tested both is in its own file, “Fine-tuning Rocky”.',
-        ],
-      },
-      {
-        heading: 'Trade-offs',
-        body: [
-          'Typed sprites are consistent but stiff. Furniture comes out well; anything organic wants a hand, which is why the source is now a file an artist can open.',
-          'The print above the lamp uses fixed colours. At 42×32 pixels the room’s light map dithered it into mud, so it is the one object the lamp does not light.',
-          'The window follows Tangerang. Its sky is one of six pictures, chosen by the local time and by the weather Open-Meteo reports, it rains in the room only while it rains there, and the wall clock shows the local time in five-minute steps. The room’s own light does not change, so at noon the lamp is still on.',
-          'There is no navigation bar. Every page has one way out, back to the room, so moving between sections costs an extra click. In return nothing sits on top of the room.',
-          'Sound is on by default, which browsers only permit after a first click or key press. The radio on the shelf switches it off, and so does the M key.',
-          'Animation is six small sprite strips (rain, steam, a text cursor, the sleeper’s z’s, notes from the radio, the cat’s tail) cut from the twelve frames and stepped by CSS, plus one more for the cat when it is petted. Rocky has nine strips of his own, one per pose. He is standing on the rug when the room appears. A script has him wave, meet the cat and settle on the bed, and now and then sends him to the desk to tinker; every step lands on a whole art pixel. Click him and he stops to talk. They all stop when the system asks for reduced motion.',
-        ],
-      },
-      {
-        heading: 'What I learned',
-        body: [
-          'I underestimated how many little details go into making a room feel alive. The sound, the way objects answer when you touch them, how the transitions feel. It all adds up.',
-          'I’ve enjoyed working on something where I can take my time over those details.',
-        ],
-      },
-      {
-        heading: 'Credits',
-        body: [
-          'Concept, planning and art direction by Rahman, built with an AI coding agent. The print is fan art of Guts, from Kentaro Miura’s Berserk, and the visitor on five legs is fan art of Rocky, from Andy Weir’s Project Hail Mary. The social preview shows Rocky beside an astronaut in Grace’s red flight suit from the same book, with its own Aseprite source. Rocky’s language model is LFM2.5 350M by Liquid AI, fine-tuned for this site, and his spoken voice runs on Kyutai’s Pocket TTS.',
+          'I’ve always liked exploring a game. Clicking on random objects, opening things, finding whatever’s hidden inside. Most portfolios are a grid of cards, and I wanted this one to feel more like a place: a desk at night, the monitor still on, rain on the window.',
+          'It still has to be easy to get to the work. One click, on a phone, with a keyboard, with the sound off. The room is just a nicer way in.',
+          'I came up with the idea, planned how it should feel, and directed the look. An AI coding assistant helped me build it, and I’m still working on it.',
+          'Rocky started as a small experiment: how much of a character I could run in the browser. I wrote more about that in “Fine-tuning Rocky”.',
+          'The print above the lamp is fan art of Guts, from Kentaro Miura’s Berserk. Rocky is fan art of the alien from Andy Weir’s Project Hail Mary, and the picture that shows up when someone shares the site has him next to an astronaut in Grace’s red flight suit from the same book. His language model is LFM2.5 350M by Liquid AI, which I fine-tuned, and his voice runs on Kyutai’s Pocket TTS.',
         ],
       },
     ],
