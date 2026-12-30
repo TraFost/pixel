@@ -81,5 +81,6 @@ export const say = (text: string, options?: SpeakOptions) => worker?.postMessage
 
 export function hush() {
   worker?.postMessage({ type: 'hush', turn: speech.turn } satisfies ToVoice);
+  speech.turn++;
   stopVoice();
 }

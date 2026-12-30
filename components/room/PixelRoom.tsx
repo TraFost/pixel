@@ -210,14 +210,16 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
         const pin = import('@/lib/rocky').then(m => m.ROCKY_VOICE);
         const ask = async () => {
           const { speaker } = await pin;
+          if (!alive || speech.turn !== turn) return;
           lines.forEach(line => say(line, { voice: speaker }));
         };
         speech.heard = message => {
+          if (!alive) return;
           if (message.type === 'ready') ask();
           if (message.type === 'audio' && message.turn === turn) clips.set(message.text, message);
         };
         if (speech.state === 'on') ask();
-        else if (speech.state === 'off') pin.then(startSpeech);
+        else if (speech.state === 'off') pin.then(spec => { if (alive) startSpeech(spec); });
       }
       const unlocked = async () => {
         setCue(true);
@@ -241,8 +243,13 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
         if (moving) act(n && n < lines.length - 1 ? 'talk' : 'wave');
         if (moving && (!n || (spot && spot !== steps[n - 1]?.spot))) setGesture('hop');
         if (n || soundOn() || !soundWanted() || await unlocked()) {
+          if (!alive) throw new Error('left the room');
           const coming = () => (n ? speech.state === 'on' : speech.state !== 'off'); // the hello waits for the voice to load too
-          for (let waited = 0; voiced && coming() && !clips.has(said) && waited < (n ? HEAR : HOLD); waited += 100) await wait(100);
+          for (let waited = 0; voiced && coming() && !clips.has(said) && waited < (n ? HEAR : HOLD); waited += 100) {
+            await wait(100);
+            if (!alive) throw new Error('left the room');
+          }
+          if (!alive || speech.turn !== turn) throw new Error('left the room');
           const clip = clips.get(said), spoken = clip && playVoice(clip.samples, clip.rate);
           const sung = !voiced && soundWanted() ? playAlien((a, out, now) => eridian(a, out, now, said)) : undefined;
           const heard = spoken ? spoken.starts + spoken.seconds : sung ? sung.starts + sung.made.seconds : 0;
@@ -313,6 +320,7 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
     return () => {
       alive = false;
       walk.current.forEach(a => a.cancel());
+      speech.heard = () => {};
       hush();
     };
   }, []);
@@ -342,7 +350,6 @@ function Rocky({ pointed, wide, onShow, onMeetCat }: { pointed: Spot | null; wid
     self.busy = true;
     walk.current.forEach(a => a.pause());
     hush();
-    speech.turn++;
     setHello('');
     setTalking(true);
   };

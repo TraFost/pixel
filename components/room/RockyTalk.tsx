@@ -53,7 +53,6 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose, gest
     now.until = 0;
     now.audio.splice(0).forEach(heard => heard(null));
     hush();
-    speech.turn++;
   };
   const later = (ms: number, act: () => void) => {
     const now = run.current, timer = setTimeout(() => {
@@ -79,7 +78,7 @@ export function RockyTalk({ pose, bump, onClose }: { pose: (pose: TalkPose, gest
       if (now.turn !== turn) return;
       if (now.rush !== turn) {
         mark('audio');
-        const played = made ? playVoice(made.samples, made.rate) : undefined;
+        const played = made && now.turn === turn ? playVoice(made.samples, made.rate) : undefined;
         const sung = played ? undefined : playAlien((a, out, at) => eridian(a, out, at, piece));
         queued = played?.starts ?? sung?.starts;
         seconds = played?.seconds ?? sung?.made.seconds ?? seconds;
