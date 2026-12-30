@@ -1,11 +1,8 @@
-export type FigureName = 'pipeline' | 'scale' | 'contrast' | 'sounds';
-
 export type Block =
   | string
   | { list: string[] }
   | { code: string; caption: string }
-  | { table: string[][]; caption: string }
-  | { figure: FigureName; caption: string };
+  | { table: string[][]; caption: string };
 
 const text = (block: Block) => (typeof block === 'string' ? block : 'list' in block ? block.list.join(' ') : '');
 

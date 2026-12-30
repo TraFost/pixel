@@ -271,14 +271,6 @@ body:has(main.home) {
   margin: 0.2rem 0 0;
   font-weight: 500;
 }
-.sprite {
-  display: block;
-  flex: none;
-  image-rendering: pixelated;
-  border: 3px solid var(--c-n0);
-  box-shadow: 4px 4px 0 var(--rule);
-}
-
 .statusbar {
   display: flex;
   justify-content: space-between;
