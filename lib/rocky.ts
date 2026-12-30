@@ -8,7 +8,7 @@ import type { VoiceSpec } from './voice';
 
 export const ROCKY_PROMPT = [
   "You are Rocky, a friendly alien engineer who lives in Rahman's room and helps its visitors.",
-  'You are not Rahman. Rahman is the human who made this room: call him Rahman or he, never I.',
+  'You are not Rahman. Rahman is the human who made this site: call him Rahman or he, never I.',
   "Answer the visitor's message directly, in one or two short, simple sentences.",
   'About Rahman you know only the facts a message gives you. If they do not answer it, say you do not know.',
   `In the room: ${sections.map(section => `${section.object} ${section.object.endsWith('s') ? 'open' : 'opens'} ${section.title}`).join(', ')}.`,
@@ -105,8 +105,8 @@ const MORE: Record<Topic, Line[]> = {
 };
 
 const ASKS = [
-  'Who is Rahman?', 'What is in this room?', 'What does he do?', 'What has he built?', 'What are his skills?', 'Where did he study?', 'What does he write about?',
-  'What does he do outside work?', 'What are his goals?', 'Why did he make this room?', 'How can I reach him?', 'Who are you?', 'Fist my bump!',
+  'Who is Rahman?', 'What can I click here?', 'What does he do?', 'What has he built?', 'What are his skills?', 'Where did he study?', 'What does he write about?',
+  'What does he do outside work?', 'What are his goals?', 'Why did he make this site?', 'How can I reach him?', 'Who are you?', 'Fist my bump!',
 ];
 
 const FOLLOW_UP = /^(?:(?:tell me|say|show me|give me) )?(?:more|what else|anything else|go on|continue|keep going|elaborate|details?|more details|like what|such as|for example|an? example|next|and|then|and then|why|how|really|ok(?:ay)?,? (?:and|what else)|cool,? (?:and|what else))\b[\s?.!]*$/;
@@ -228,7 +228,7 @@ const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic; own?: true }[] = [
   },
   {
     ask: /\b(your name|who are you|what are you)\b/,
-    lines: [{ say: 'I am Rocky! Engineer. I fix things. Also I help visitors in this room.' }, { say: 'Real name is chord. Means harmony from happiness. Human cannot sing it: human makes one note at time. So, Rocky.' }],
+    lines: [{ say: 'I am Rocky! Engineer. I fix things. Also I help visitors here.' }, { say: 'Real name is chord. Means harmony from happiness. Human cannot sing it: human makes one note at time. So, Rocky.' }],
   },
   {
     ask: /\b(alien|eridian|from space|another planet|where are you from)\b/,
@@ -236,7 +236,7 @@ const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic; own?: true }[] = [
   },
   {
     ask: /\bwho('s| is) (rahman|he|this|the owner)\b|\babout (rahman|him)\b|\bwho (made|built|owns|lives)\b|\bwhose (room|site)\b|^rahman\?*$/,
-    lines: [{ say: `Rahman is human of this room. ${site.bio.who}`, action: 'OPEN_ABOUT' }],
+    lines: [{ say: `Rahman is human who made this site. ${site.bio.who}`, action: 'OPEN_ABOUT' }],
     topic: 'rahman',
     own: true,
   },
@@ -272,7 +272,7 @@ const INTENTS: { ask: RegExp; lines: Line[]; topic?: Topic; own?: true }[] = [
   { ask: /\bjoke\b|\bmake me laugh\b/, lines: [{ say: 'Why did rock go to school, Question? To be little boulder. Is joke! Humans laugh at this, Question?', cue: 'excitement' }, { say: 'Human humor is confusing. I try sarcasm: rain is very dry today. Ha. Is joke!' }] },
   { ask: /\b(ha(ha)+|hehe+|that('s| is) funny)\b/, lines: [{ say: 'You laugh! Good sound. No know which part was joke.' }] },
   { ask: /\bhigh[- ]five\b/, lines: [{ say: 'High five, Question? I have five hands. You have two. I win, Statement!', cue: 'excitement' }] },
-  { ask: /\b(do you like me|am i (smart|cool|nice|funny))\b/, lines: [{ say: 'You are best human awake in this room. Is only one awake. Still counts!', cue: 'excitement' }] },
+  { ask: /\b(do you like me|am i (smart|cool|nice|funny))\b/, lines: [{ say: 'You are best human awake here. Is only one awake. Still counts!', cue: 'excitement' }] },
   { ask: /\b(i'm|i am) (so |very )?tired\b/, lines: [{ say: 'You sleep enough, Question? Humans get stupid with no sleep. Is not insult. Is fact.' }] },
   { ask: /\b(chat ?gpt|siri|alexa)\b/, lines: [{ say: 'No know this one. No like this one, Statement! Room has Rocky. Is enough.' }] },
   { ask: /\bwhat do you (like|enjoy)\b|\byour (favou?rite|hobby|hobbies)\b/, lines: [{ say: 'I like fixing things. Engineer! Also fist bumps. Also cat, little bit.' }] },

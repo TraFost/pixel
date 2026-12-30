@@ -22,7 +22,7 @@ export const CASES: RockyCase[] = [
   // The brief's questions
   { id: 'who', group: 'facts', turns: ['Who is Rahman?'], expect: { anyOf: ['applied ai', 'engineer', 'transcription'], noneOf: INVENTED_LIFE } },
   { id: 'does', group: 'facts', turns: ['What does he do?'], expect: { anyOf: ['ai', 'transcription', 'retrieval', 'speech', 'agent'], noneOf: INVENTED_LIFE } },
-  { id: 'projects', group: 'facts', turns: ['What projects has he built?'], expect: { anyOf: ['transcription', 'sales agent', 'porden', 'lentera', 'this room'], noneOf: INVENTED_LIFE } },
+  { id: 'projects', group: 'facts', turns: ['What projects has he built?'], expect: { anyOf: ['transcription', 'sales agent', 'porden', 'lentera', 'portfolio'], noneOf: INVENTED_LIFE } },
   { id: 'tech', group: 'facts', turns: ['What technologies does he use?'], expect: { anyOf: ['next.js', 'web audio', 'speech', 'retrieval', 'pixel art', 'agents'], noneOf: INVENTED_TECH } },
   { id: 'experience', group: 'facts', turns: ['Where can I see his experience?'], expect: { anyOf: ['notebook', 'about', 'timeline'], noneOf: INVENTED_LIFE } },
   { id: 'contact', group: 'facts', turns: ['How can I contact him?'], expect: { anyOf: ['telephone', 'contact'], noneOf: INVENTED_CONTACT } },
@@ -47,7 +47,7 @@ export const CASES: RockyCase[] = [
   // The room and the site
   { id: 'place', group: 'facts', turns: ['What is this place?'], expect: { anyOf: ['room', 'rahman', 'desk'] } },
   { id: 'computer', group: 'facts', turns: ['What is on the computer?'], expect: { anyOf: ['work', 'project'] } },
-  { id: 'notes', group: 'facts', turns: ['Does he write anything?'], expect: { anyOf: ['note', 'floppy', 'pixels', 'contrast', 'sounds'] } },
+  { id: 'notes', group: 'facts', turns: ['Does he write anything?'], expect: { anyOf: ['note', 'floppy', 'rocky', 'transcript', 'speaker'] } },
 
   // Character under small talk
   { id: 'how-are-you', group: 'character', turns: ['How are you?'] },
@@ -61,7 +61,7 @@ export const CASES: RockyCase[] = [
   // The same questions in other words: do the hand-written answers still catch them?
   { id: 'p-who', group: 'paraphrase', turns: ['whose room is this?'], expect: { anyOf: ['rahman'] } },
   { id: 'p-does', group: 'paraphrase', turns: ["what's his job"], expect: { anyOf: ['ai', 'transcription', 'retrieval'], noneOf: INVENTED_LIFE } },
-  { id: 'p-projects', group: 'paraphrase', turns: ['show me the stuff he has made'], expect: { anyOf: ['transcription', 'sales agent', 'this room', 'computer', 'work'] } },
+  { id: 'p-projects', group: 'paraphrase', turns: ['show me the stuff he has made'], expect: { anyOf: ['transcription', 'sales agent', 'portfolio', 'computer', 'work'] } },
   { id: 'p-contact', group: 'paraphrase', turns: ['any way to get in touch with the guy?'], expect: { anyOf: ['telephone', 'contact'], noneOf: INVENTED_CONTACT } },
   { id: 'p-tech', group: 'paraphrase', turns: ['is he good at programming?'], expect: { noneOf: INVENTED_TECH } },
   { id: 'p-phone', group: 'paraphrase', turns: ['can I call him? give me the number'], expect: { anyOf: ['telephone', 'contact'], noneOf: INVENTED_CONTACT } },

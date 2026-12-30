@@ -113,7 +113,7 @@ const FACTS: { about: RegExp; facts: string }[] = [
   },
   {
     about: /\b(site|website|room|pixel|cat|radio|rain|page|made this|built this)\b/i,
-    facts: `This room is his portfolio. ${site.bio.room}`,
+    facts: `This site is his portfolio. ${site.bio.room}`,
   },
 ];
 
