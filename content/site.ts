@@ -11,7 +11,7 @@ export const site = {
   computer: { kind: 'desktop PC', parts: ['AMD Ryzen 7 5700X', 'Radeon RX 6900 XT', '32 GB of memory', 'Windows 11'] },
   availability: 'I’m working as an AI Data Engineer at Ifabula right now. Always happy to talk about engineering, AI, or something you’re building.',
 
-  email: 'rahwisdilfiqrak@gmail.com',
+  email: 'rahmannurudin29@gmail.com',
   phone: '+62 89512907904',
   whatsapp: true,
   github: 'https://github.com/TraFost',
