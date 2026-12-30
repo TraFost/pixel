@@ -84,7 +84,7 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 - Point at an object with the mouse, or move keyboard focus to it, and he turns to look (`notice`) if he
   is standing still or asleep. The cat does not count: pointing at it leaves him as he is. He says nothing: the object's label already says what it opens, and a
   bubble on every hover was annoying. What each object opens is a hand-written answer in the dialogue
-  ("What is in this room?").
+  ("What can I click here?").
 
 **Talking to Rocky**
 - Click Rocky at any time, mid-walk included, and he stops and a dialogue box opens: a translator, as in
@@ -190,14 +190,13 @@ bun run art:seed   # DANGER: regenerates the Aseprite file from a script. See "C
 |---|---|
 | `content/site.ts` | Name, contact details, about text, bio for the chatbots, skills, timeline, the four sections, what Rocky says about the room (`guide`) |
 | `content/projects.ts`, `content/notes.ts` | Case studies and notes, as typed data |
-| `content/blocks.ts` | What a chapter or note body is made of: paragraphs, code, tables, figures |
+| `content/blocks.ts` | What a chapter or note body is made of: paragraphs, lists, code, tables |
 | `app/` | Routes. `layout.tsx` loads fonts and mounts the transition overlay |
 | `components/room/PixelRoom.tsx` (+ `.module.css`) | The room, hotspots, radio, cat, Rocky, his greeting and what he says about each object |
 | `components/room/room.json` | **Generated.** Sizes and boxes for hotspots, loops and crops |
 | `components/Travel.tsx` (+ `.module.css`) | Page transition, `Go` link, `Back` button, sound boot, M key |
-| `components/sections.tsx` | Page window (`Screen`), art crops (`Sprite`), body renderer (`Prose`) |
+| `components/sections.tsx` | Page window (`Screen`) and body renderer (`Prose`) |
 | `components/Reader.tsx` | Reading progress, chapter list, reveal on scroll |
-| `components/Figure.tsx` | The interactive figures, by name |
 | `components/Work.tsx`, `Notes.tsx`, `About.tsx`, `Contact.tsx` | The interactive part of each page (each with its CSS Module) |
 | `components/Lost.tsx` (+ `.module.css`) | The game on the 404 page |
 | `lib/weather.ts` | The time and weather in Tangerang, and which sky the window shows |
@@ -238,10 +237,7 @@ Match these. If you are unsure how to do something, find where the repo already 
 
 **Content blocks**
 - A chapter or note body is a list of blocks (`content/blocks.ts`): a string is a paragraph,
-  `{ code, caption }` is a snippet, `{ table, caption }` is a table (first row is the header),
-  `{ figure, caption }` is an interactive figure.
-- A new figure is a new name in `FigureName` and a component in `Figure.tsx`. A figure must show
-  something true about the site, work from the keyboard, and announce its result in text.
+  `{ list }` is a bulleted list, `{ code, caption }` is a snippet, `{ table, caption }` is a table (first row is the header).
 
 **Styling**
 - A component with its own behaviour gets a CSS Module next to it (`PixelRoom`, `Travel`). Page styling
@@ -284,7 +280,7 @@ Once Rahman starts drawing in Aseprite, stop using the seed script.
   details out.
 - Rocky's answers repeat `content/*.ts`. Never add facts about Rahman to
   `lib/chat.ts` or `lib/rocky.ts` that the site does not show.
-- Text on the site about how it was built must stay true. When behaviour changes, update the "This room"
+- Text on the site about how it was built must stay true. When behaviour changes, update the "My portfolio"
   case study and the notes in the same change.
 
 ## Checking your work

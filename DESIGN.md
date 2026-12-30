@@ -131,7 +131,7 @@ Then the hidden layers the page needs:
 | `cat` | Click target for the cat. Taller than the cat: the hearts need the headroom |
 | `state/sky`, `state/clock` | The window's glass and the clock's face: where the `state/…` layers are cut from and shown |
 | `loop/steam`, `loop/caret`, `loop/zzz`, `loop/notes`, `loop/tail` | Animated regions, played across the 12 frames. `loop/notes` is hidden while sound is off, so frame 1 must have no notes in it |
-| `crop/print` | The print, shown on the "This room" case study |
+| `crop/print` | The print above the lamp |
 | `actor/rocky` | The box Rocky's poses are cut from. He stands two pixels above its bottom edge, in the middle |
 | `stop/rocky/rug`, `cat`, `bed`, `desk` | Places he goes: his box lands with the middle of its bottom edge on the middle of the slice's. The order he visits them in is the script in `Rocky` (`PixelRoom.tsx`) |
 
@@ -169,4 +169,4 @@ top-right pixel is the wall colour used above the art.
 - The print above the lamp is fan art of Guts, from Kentaro Miura's *Berserk*, and the visitor is fan art
   of Rocky, from Andy Weir's *Project Hail Mary* (a faceted sandstone boulder on five thick limbs, each
   an upper arm, an elbow knuckle and a forearm on a three-fingered hand; green mineral at the joints;
-  no face). Keep both credits in the "This room" case study.
+  no face). Keep both credits in the "My portfolio" case study.
