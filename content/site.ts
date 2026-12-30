@@ -78,13 +78,10 @@ export const experience: { role: string; company: string; place: string; when: s
     place: 'Tangerang, remote',
     when: '09/2026 – present',
     points: [
-      'Designed the AI architecture for an enterprise client’s document chatbot on Azure: an agent for each permit type, role-based access, citations checked in code, and an evaluation plan. The design started from a diagnosis: in 14 of 16 wrong answers, the right document had already been retrieved.',
-      'Built an AI sales assistant with five tools for vehicle recommendations, promotions, financing, specifications and budget searches, backed by hybrid RAG.',
-      'Automated customer qualification and follow-ups with four lead-scoring signals, checked with 100 automated tests and a live extraction evaluation that got 14 of 14 cases right.',
-      'Built a proof of concept that labels prospects from WhatsApp screenshots and scores recorded sales calls against 45 script criteria, run on 51 screenshots and 50 calls, with every judgement tied to an exact quote.',
-      'Compared three speech recognition models on real Indonesian meetings. In a blind listening review, the best got 80.7% of words right and the other two 66–69%.',
-      'Fixed speaker names and timestamps in a meeting bot for Google Meet, Zoom and Teams, and added structured minutes.',
-      'Prototyped a quality gate that checks and repairs scanned documents before OCR. It caught 187 of 212 damaged samples.',
+      'Designed the AI architecture for a client’s document chatbot, after finding that in 14 of 16 wrong answers the right document had already been retrieved.',
+      'Built an AI sales assistant with retrieval, and a proof of concept that scores sales chats and calls.',
+      'Worked on meeting transcription: Zoom and Teams, re-transcription after the meeting, speaker names and timestamps, structured minutes, and a comparison of three speech models.',
+      'Prototyped a quality gate that checks scanned documents before OCR.',
     ],
   },
   {

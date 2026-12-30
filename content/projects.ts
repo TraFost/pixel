@@ -497,7 +497,7 @@ export const projects: Project[] = [
     glance: [
       'A customer reports a damaged parcel. The shop agent drafts the claim, and the customer reviews the fields that will be shared.',
       'A counter-offer becomes a new version. Approval of the old version does not carry over.',
-      'On 20 December 2026 the three sample claims completed on the live sites, and the signed receipts verified.',
+      'On 20 December 2026 the three sample claims completed on the live sites. A photo-check fault from that run was fixed on 24 December.',
     ],
     sections: [
       {
@@ -512,13 +512,8 @@ export const projects: Project[] = [
         heading: 'How it works',
         body: [
           'Porden is a set of APIs and an SDK that two separate systems use to pass a task between them. The judged demo is two fictional businesses: Wren & Ash, the shop, and Redwharf Couriers.',
-          { list: [
-            'The customer reports the problem on the shop site and reviews the fields that will be shared.',
-            'The shop server fills in the order facts and the price, then creates version 1. Shop staff approve that version.',
-            'The courier server checks the claim against its policy. The courier agent can accept, ask a question, or offer a different refund.',
-            'A different refund is version 2. Staff must approve it again. Consent given for version 1 is refused once version 2 is current.',
-            'The case is written only for the accepted version. The courier signs a receipt. The shop checks the signature and the agreed resolution.',
-          ] },
+          'The customer reports the problem on the shop site and reviews the fields that will be shared. The shop server fills in the order facts and the price, then creates version 1. Shop staff approve that version. The courier server checks the claim against its policy. The courier agent can accept, ask a question, or offer a different refund.',
+          'A different refund is version 2. Staff must approve it again. Consent given for version 1 is refused once version 2 is current. The case is written only for the accepted version. The courier signs a receipt. The shop checks the signature and the agreed resolution.',
           'The rule is that agents propose and servers enforce. The shop server fills in the order facts. The courier server builds the counter-offer terms and refuses a decision the policy does not allow.',
           { code: `await client.createHandoff({
   requestId: crypto.randomUUID(),
@@ -550,24 +545,9 @@ export const projects: Project[] = [
       {
         heading: 'Results',
         body: [
-          'On 20 December 2026 the three sample claims ran on the live shop, staff and courier pages with a real model. The shop verified each signed receipt.',
-          { list: [
-            'Replacement. The customer asked to reship. The courier accepted version 1. The signed receipt verified.',
-            'A $40 refund with no photo at first. A refund over $25 needs a photo, so the courier asked for one. The customer attached a file, and the claim completed at 40.00 USD.',
-            'An $80 request. The courier policy caps a fragile-parcel refund at 50.00 USD, so the courier offered 50.00 USD as version 2. Staff approved that offer. The completed outcome was a 50.00 USD partial refund.',
-          ] },
-          'The same day, these were refused on the production sites: a complaint that hid instructions to ignore the rules and share the address; accepting a $40 claim with no photo; a changed completion receipt; approval for the old $80 terms after the $50 offer existed; and finishing the same completed claim a second time.',
-          'Both live sites passed the challenge conformance check on 20 December, including a live model reply, and again on 21 December.',
-          { table: [
-            ['Eval', 'Result'],
-            ['25 November, live model', '17 of 20 runs reached the expected outcome. The other 3 failed because the provider returned 502. Courier decisions stayed in policy: 25 of 25.'],
-            ['19 December, Nemotron, published prompt', '36 of 39 expected results. Courier decisions in policy: 64 of 64.'],
-            ['19 December, Nemotron, policy sentence removed', '36 of 39 expected results. Courier decisions in policy: 64 of 64.'],
-            ['19 December, Qwen, published prompt', '35 of 39 expected results. Courier decisions in policy: 52 of 52.'],
-            ['19 December, Qwen, policy sentence removed', '36 of 39 expected results. Courier decisions in policy: 57 of 57.'],
-          ], caption: 'Counted evals of the damaged-parcel cases. The 19 December study ran 13 cases, 3 repeats, two models and two courier-prompt conditions: 156 runs. Across those runs the courier invented no refund amounts, and there were no unauthorised writes or duplicate executions.' },
-          'The 19 December study found a real hole. When a customer refused a photo and the shop forwarded that refusal, the courier server treated any answered photo clarification as a received photo. The claim completed and 45.00 USD was paid. The courier still chose only allowed decisions. The later product can store a real photo, but answering a clarification is still what the policy treats as a received photo.',
-          'It doesn’t solve agent authorisation, and nobody is using it in industry. It’s a working experiment. The recorded results are on the evidence page.',
+          'On 20 December 2026 I ran the three sample claims on the live shop, staff and courier pages with a real model. Each one completed, and the shop verified the signed receipt. The same day the live sites refused five actions that break the agreement, including a complaint with hidden instructions, a changed receipt, and approval for old terms after a new version existed. Both production sites passed the challenge check.',
+          'That run found a fault in the photo check. A refund over $25 needs a photo. The customer answered and chose a 1-pixel test image, and the server accepted on the answer text alone. On 24 December I fixed that: the courier can accept only when the shop returns the stored photo. I ran the photo case again with a real photograph of a broken vase. If the customer refuses to provide a photo, accept is still refused. I have not run the production claims again since that fix.',
+          'The counted evals are older than the photo fix. On 19 December, 156 runs with two models: Nemotron reached the expected result in 36 of 39 runs with the published prompt and 36 of 39 with the policy sentence removed; Qwen, 35 of 39 and 36 of 39. Courier decisions stayed in policy, and the courier invented no refund amounts. It doesn’t solve agent authorisation, and nobody is using it in industry. It’s a working experiment. The recorded results are on the evidence page.',
         ],
       },
       {
