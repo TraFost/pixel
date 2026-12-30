@@ -276,7 +276,7 @@ Once Rahman starts drawing in Aseprite, stop using the seed script.
 ## Content rules
 
 - Change `content/*.ts` only with Rahman's input.
-- The two employer case studies keep clients, internal product names, customer data and proprietary
+- The employer case studies (`kind: 'work'`) keep clients, internal product names, customer data and proprietary
   details out.
 - Rocky's answers repeat `content/*.ts`. Never add facts about Rahman to
   `lib/chat.ts` or `lib/rocky.ts` that the site does not show.
